@@ -103,6 +103,14 @@ run = "bun run check-links"
 description = "Scan for secrets in the working tree (gitleaks detect)"
 run = "bun run scan-secrets"
 
+[tasks.ledger-check]
+description = "Validate the AGENTS.md rule->enforcer ledger"
+run = "tools/ledger.sh check"
+
+[tasks.store-coverage]
+description = "Every server-backed store is on both refetch paths (WS + refetchAll)"
+run = "tools/check-store-coverage.sh"
+
 [tasks.type-check]
 description = "Type-check all packages"
 run = "bun run type-check"

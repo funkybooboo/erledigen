@@ -38,6 +38,12 @@ jobs:
             - name: Scan for secrets
               run: mise run scan-secrets
 
+            - name: Rule ledger check
+              run: mise run ledger-check
+
+            - name: Store coverage check
+              run: mise run store-coverage
+
             - name: Type check
               run: mise run type-check
 

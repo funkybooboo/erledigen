@@ -8,7 +8,8 @@ Svelte 5 runes).
 This file is only a router. Every piece of project knowledge -- workflow,
 standards, architecture, gotchas -- lives in the documentation, shared by
 humans and agents alike. Do not add content here; update the docs and keep
-these pointers accurate.
+these pointers accurate. (One exception: the rule ledger at the bottom is
+agent rules with their enforcers, validated by `mise run ledger-check`.)
 
 ## Start here
 
@@ -36,3 +37,17 @@ these pointers accurate.
   "Notes" in tests/README.md
 - Sharing a checkout with another session (avoid; use `wt`) -- safety rules:
   "Appendix: Sharing a Single Checkout" in git-workflow.md
+
+## Rule ledger
+
+Each row pairs a recurring defect class with what enforces it now.
+Managed by `tools/ledger.sh`; validated on every PR by CI. The proof
+column names the historical defect commit(s) the enforcer was proven
+against.
+
+| rule | enforcer | proof |
+|---|---|---|
+| server-backed stores sit on both refetch paths (WS restore subscription + refetchAllStores) | tools/check-store-coverage.sh via mise run store-coverage | 511783e |
+| release steps self-guard: verdict wait, main checkout before fast-forward, UTC stamps, committed version stamp | tools/release.sh and tools/changelog.sh guarded sequence | e4ce67b afa2c9c 49cd652 9f7a624 |
+| the roadmap is the sole plan-of-record; doc claims catch up in the release close-out | roadmap-as-sole-tracker structure (plans/roadmap.md) | 93152c6 267c9e1 458a766 |
+| image builds are exercised on every PR, not just at release | CI e2e job builds compose.test.yaml images from scratch | f7af575 |
