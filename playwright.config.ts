@@ -56,6 +56,18 @@ export default defineConfig({
             use: {
                 baseURL: E2E_BASE_URL,
                 ...devices['Desktop Chrome'],
+                // Emulate the OS reduced-motion setting (USE-6): the
+                // client downgrades every smooth scroll to an instant one
+                // under it, so day-list navigation is deterministic in
+                // headless docker, where smooth animations never complete.
+                // Without this, any navigation target inside the loaded
+                // window (a date band -- the calendar spec's 15th of next
+                // month from mid-November through mid-January) takes the
+                // smooth branch and the settle poll never passes in CI;
+                // the out-of-window branch always jumped instantly and
+                // passed. Exercising the reduced-motion path here is
+                // coverage, not a workaround.
+                reducedMotion: 'reduce',
             },
         },
     ],
