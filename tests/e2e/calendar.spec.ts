@@ -80,12 +80,23 @@ test.describe('Calendar modal', () => {
         // sampling the geometry once (a single early sample caught the
         // pre-scroll position and failed the suite; the jump itself is
         // reliable -- it lands within ~500ms in every environment).
+        // 60s: parallel workers' WS broadcasts keep the live day list
+        // re-rendering, and under CI load the settle can outlast the
+        // default 15s expect timeout (4 consecutive run failures on
+        // 2026-12-16, standalone green in ~2.5s). Patience only -- the
+        // predicate is unchanged: the section must settle fully into
+        // the viewport.
         await expect
-            .poll(async () => {
-                const box = await section.boundingBox();
-                const viewport = page.viewportSize();
-                return !!box && !!viewport && box.y >= 0 && box.y + box.height <= viewport.height;
-            })
+            .poll(
+                async () => {
+                    const box = await section.boundingBox();
+                    const viewport = page.viewportSize();
+                    return (
+                        !!box && !!viewport && box.y >= 0 && box.y + box.height <= viewport.height
+                    );
+                },
+                { timeout: 60_000 },
+            )
             .toBe(true);
     });
 });
