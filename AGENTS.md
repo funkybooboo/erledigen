@@ -35,6 +35,9 @@ agent rules with their enforcers, validated by `mise run ledger-check`.)
   "Domain Model Notes" in architecture.md
 - Running tests or e2e -- flake triage and the isolated verification stack:
   "Notes" in tests/README.md
+- Restore/realtime path (ADR-009) -- the TLA+ model of what each screen
+  shows, and how to re-run it:
+  [restore-model/README.md](docs/build/architecture/restore-model/README.md)
 - Sharing a checkout with another session (avoid; use `wt`) -- safety rules:
   "Appendix: Sharing a Single Checkout" in git-workflow.md
 
