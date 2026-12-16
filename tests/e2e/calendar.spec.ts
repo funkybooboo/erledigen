@@ -32,6 +32,18 @@ test.describe('Calendar modal', () => {
         await expect(monthName).toHaveText(original ?? '');
     });
 
+    test('minimap months announce plain years, never grouped numbers', async ({ page }) => {
+        await hydrated(page);
+
+        // The i18n adapter formats NUMBER params through
+        // Intl.NumberFormat, which groups -- passing the year as a number
+        // rendered "Dec 2,024" in the accessible name (USE-13). yearOf
+        // returns a string now; pin the format so a number never sneaks
+        // back in.
+        const firstMonth = page.locator('.month-row').first();
+        await expect(firstMonth).toHaveAttribute('aria-label', /^[A-Za-z]{3} \d{4}$/);
+    });
+
     test('the Today button selects today and closes the modal', async ({ page }) => {
         await hydrated(page);
         await page.getByRole('button', { name: 'Calendar', exact: true }).click();

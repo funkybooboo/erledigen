@@ -33,8 +33,13 @@
         }).format(new Date(Date.UTC(y, m - 1, 15)));
     }
 
-    function yearOf(monthKey: string): number {
-        return Number(monthKey.slice(0, 4));
+    // String on purpose: i18n params interpolate strings verbatim but
+    // format numbers through Intl.NumberFormat, which groups -- a number
+    // here rendered "Dec 2,024" in the button's accessible name. Every
+    // consumer (year header, header comparison, aria labels) wants the
+    // plain four digits.
+    function yearOf(monthKey: string): string {
+        return monthKey.slice(0, 4);
     }
 
     function firstOfMonth(monthKey: string): string {
