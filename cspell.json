@@ -20,6 +20,13 @@
     "globRoot": ".",
     "files": ["**/*.{js,jsx,ts,tsx,svelte,json,jsonc,md,css,sh,toml,yml,yaml}"],
     "words": [
+        "adrs",
+        "cachix",
+        "devenv",
+        "nixpkgs",
+        "rulebook",
+        "selftest",
+        "toolbelt",
         "AUTOINCREMENT",
         "Adlam",
         "Analysing",

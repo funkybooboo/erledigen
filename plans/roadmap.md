@@ -3,17 +3,24 @@
 The queue. Versions are the release cadence; stories are the work
 (one file each in [stories/](./stories/)); the product constitution is
 [identity.md](./identity.md); the shipped record is
-[history.md](./history.md). Every change serves one of the three roles
+[history/](./history/). Every change serves one of the three roles
 -- app user, operator, developer (ADR-017).
 
-## Where we stand (2026-11-06)
+## Where we stand (2026-12-17)
 
+- **[BUILD-7](./stories/BUILD-7-the-repo-matches-the-template.md)
+is DOING** -- the repo-shape adoption of the house template
+(v2.1.1): rulebook, guards' self-test, devenv-locked runtime, the
+planning layer's v2 names, the workflow docs. Developer-role
+infrastructure, deliberately outside the version queue (the queue
+rule covers product versions); the product queue below is frozen
+while it lands.
 - Package version tracks the LAST SHIPPED milestone: `0.16.0` since
   the `v0.16.0` release. Releases go through PRs (main is
   branch-protected) via `tools/release.sh`, which also writes the
   CHANGELOG section and creates the GitHub Release.
 - Shipped complete: v0.1.0 through v0.16.0 (the full record, with the
-  as-built notes, lives in [history.md](./history.md)).
+  as-built notes, lives in [history/](./history/)).
 - **v0.17.0 (Routines, ADR-012, ADR-013) is NEXT** -- the lowest
   incomplete version; the recorded v0.14.0 deferral stands (the hour
   grid fights the identity, ADR-014). The snapshot version sequence
