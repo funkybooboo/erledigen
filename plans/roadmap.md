@@ -31,6 +31,10 @@ version queue (the queue rule covers product versions).
   takes v3. The standing dependency policy (ADR-025) applies:
   advisories land on the triage order, they never wait for a release
   to be triaged.
+- Queued beyond the polish pass:
+  **[USE-42 the UI redo](./stories/USE-42-the-ui-redo.md)** opens
+  the v0.19.0 arc (below) -- mock round first, the chosen direction
+  then splits into the version's component stories.
 - Policy: numeric order -- always complete the lowest incomplete
   version before starting anything higher. The recorded exceptions
   stand: the v0.14.0 time grid is deferred (ADR-014) and the polish
@@ -70,6 +74,17 @@ experience demands minute-precision after v0.17.0.
 [USE-36 notification modal](./stories/USE-36-notification-modal.md),
 [USE-37 calendar-book polish](./stories/USE-37-calendar-book-polish.md)
 (includes the `/` palette removal).
+
+## v0.19.0: The UI redo -- the chosen direction
+
+[USE-42 the UI redo](./stories/USE-42-the-ui-redo.md) carries the
+arc: a throwaway mock round to see candidate directions in the
+flesh, the findings landing as the redo's spec, the operator
+naming the winner -- then the full re-skin, split into component
+stories this section grows as the spec makes the slices visible.
+The identity rules (ADR-010, ADR-014) hold throughout; WCAG 2.1 AA
+(ADR-022) is the floor. Starts only after v0.18.0 lands on final
+surfaces.
 
 ## v1.0.0: Public release (the gate)
 

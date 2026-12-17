@@ -1,0 +1,61 @@
+# USE-42: The UI redo -- mock first, then re-skin the app
+
+As an app user, I want the interface rebuilt around a direction I
+have actually seen and chosen -- not one guessed at -- so that the
+app I look at every day feels like the calendar book it is.
+
+**Status**: planned
+**Version**: v0.19.0 (opens the arc; the redo's component stories
+split out of the chosen direction and join this version)
+
+## Acceptance criteria
+
+### The mock round (first)
+
+- [ ] Quick, throwaway mocks exist for each candidate direction --
+      stand-alone HTML or throwaway routes on a branch, never
+      merged as production code. They are built for eyeballing,
+      not for correctness: no tests, no a11y pass, no wiring.
+- [ ] Each mock is looked at in the dev stack (or as a static page)
+      and judged against the lived app, side by side.
+- [ ] The findings land in
+      [plans/specs/](../specs/README.md) as the redo's spec: what
+      each direction tried, what worked, what the chosen direction
+      is, and why.
+- [ ] The chosen direction, if it sets a standing look (tokens,
+      type scale, density, motion), gets its ADR; the rejected
+      mocks are removed completely -- git history is the archive.
+- [ ] The operator names the winner. Nothing proceeds on a
+      direction nobody chose.
+
+### The redo (after the direction is chosen)
+
+- [ ] The full UI is rebuilt in the chosen direction: every surface
+      -- day list, someday panel, modals, calendar, habits,
+      settings -- re-skinned, with the old look gone completely.
+- [ ] The eleven identity rules hold throughout (ADR-010,
+      ADR-014): same nouns, same homes, same one grammar; this is
+      a re-skin and re-lay, not a re-think. No new concepts ride in
+      on the redo -- those are separate stories.
+- [ ] WCAG 2.1 AA stays true (ADR-022): the axe-core audit passes
+      with zero violations on every page and modal, both themes.
+- [ ] Behavior does not regress: the Playwright e2e + api suites
+      pass unchanged (selectors and flows updated only where the
+      redo renames them, never to weaken what they prove).
+- [ ] The redo splits into component stories in v0.19.0 as the
+      spec makes the slices visible; this story closes when the
+      last of them ships.
+
+## Notes
+
+The operator's intent (2026-12-17): quick mocks to test things and
+see what is liked, then the full UI redo. The mock round is the
+point -- the current look was never chosen, it accreted; this time
+the direction is picked from things that were actually seen.
+
+The frame the redo works inside: the automated paper calendar
+(ADR-010) and its scope boundaries (ADR-014) are immutable; the
+October audit's "calendar book vibes" line is the north star the
+polish pass (v0.18.0, USE-37) is already walking toward -- the redo
+takes it the rest of the way. Queue order stands: v0.17.0 routines
+first, v0.18.0 polish on the near-final surfaces, then this arc.
