@@ -6,41 +6,41 @@ the planning layer's names, and the workflow docs -- so that every
 house repo works the same way and a lesson learned in one lands in
 all of them.
 
-**Status**: doing
+**Status**: done
 **Version**: repo infrastructure (outside the release queue -- it
 serves the developer role directly, ADR-017; the queue rule covers
 product versions)
 
 ## Acceptance criteria
 
-- [ ] The rule ledger moves out of AGENTS.md into
+- [x] The rule ledger moves out of AGENTS.md into
       [RULEBOOK.md](../../RULEBOOK.md) with its enforcer
       (`tools/rulebook.sh check`); AGENTS.md becomes a pure router.
       The four existing rows carry over with their proofs.
-- [ ] Commit lint is the house form: `tools/commitlint.sh`
+- [x] Commit lint is the house form: `tools/commitlint.sh`
       (Conventional Commits + the `Story:` footer, the
       `chore(release)` exemption preserved), wired via `.githooks/`
       on `devenv shell`; husky and the npm commitlint retire.
-- [ ] The runtime is locked: `devenv.nix` + `devenv.lock` replace
+- [x] The runtime is locked: `devenv.nix` + `devenv.lock` replace
       `mise.toml`; every task and guard runs from the nix pin
       (bun included -- a deliberate bump off mise's 1.3.14), and
       `tools/lib.sh` re-execs under the profile's bash.
-- [ ] CI runs the same commands through the devenv profile
+- [x] CI runs the same commands through the devenv profile
       (install-nix + the devenv binary cache), gains the rulebook
       and selftest jobs, and keeps its existing app gates.
-- [ ] `tools/selftest.sh` proves every guard fires on a real
+- [x] `tools/selftest.sh` proves every guard fires on a real
       violation, then passes clean; CI runs it on every push.
-- [ ] The planning layer takes the template names: ADRs move to
+- [x] The planning layer takes the template names: ADRs move to
       `plans/adrs/` (every link updated), the shipped record splits
       into `plans/history/` (one file per version), raw notes become
       `plans/open-questions.md`, and `plans/specs/` opens as the
       reasoning home.
-- [ ] `docs/build/` gains the template's dev-home layer:
+- [x] `docs/build/` gains the template's dev-home layer:
       `workflows/` (the loop overview + plan/build/ship/fix/operate)
       and `guides/` (the toolbelt map); the docs standards record
       the v2.1.1 doctrine (reader homes, plural directories, the
       reader is a human).
-- [ ] No doc, script, or workflow still names mise.
+- [x] No doc, script, or workflow still names mise.
 
 ## Notes
 

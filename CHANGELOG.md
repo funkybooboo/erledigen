@@ -6,6 +6,17 @@ tools/changelog.sh, written by hand at release time (tools/release.sh
 --notes-file), and shipped verbatim as the GitHub Release; the story
 trail lives in plans/history/.
 
+## [Unreleased]
+
+### Changed
+- Developer tooling: the repo-shape adoption of the house template
+  (BUILD-7) -- a nix-locked devenv runtime replaces mise (bun moves
+  1.3.14 -> 1.4.5, the images with it), the commit hooks and the
+  rulebook replace husky's npm commitlint and the AGENTS.md ledger,
+  and CI gained the guards' self-test. Nothing app-facing changes.
+  The record:
+  [plans/history/2026-12-17-BUILD-7.md](./plans/history/2026-12-17-BUILD-7.md)
+
 ## [v0.16.0](https://github.com/funkybooboo/erledigen/compare/v0.13.2...v0.16.0) - 2026-11-06
 
 Projects became umbrellas: a project is a named tag plus its metadata,
