@@ -10,153 +10,242 @@ permissions:
     contents: read
     pull-requests: write
 
+# Every job bootstraps the same way: nix, the devenv binary cache
+# (without it the runner rebuilds the profile from source and outruns
+# any sane timeout), and devenv itself. The tools (bun, lychee,
+# gitleaks, bash + the text utilities) then come from devenv.lock --
+# the same locked runtime the pre-commit hooks run on locally, so
+# local green means CI green.
+
 jobs:
     quality-checks:
         name: Quality Checks
         runs-on: ubuntu-latest
-        timeout-minutes: 10
+        timeout-minutes: 15
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
 
             - name: Install dependencies
-              run: mise run install-ci
+              run: devenv tasks run deps:install-ci
 
             - name: Check code quality (lint + format)
-              run: mise run biome-check
+              run: devenv tasks run quality:check
 
             - name: Spell check
-              run: mise run spellcheck
+              run: devenv tasks run quality:spellcheck
 
             - name: Verify links
-              run: mise run check-links
+              run: devenv tasks run quality:links
 
             - name: Scan for secrets
-              run: mise run scan-secrets
+              run: devenv tasks run quality:secrets
 
-            - name: Rule ledger check
-              run: mise run ledger-check
+            - name: Repo lint gate (shell, ASCII, yaml, grep-c trap)
+              run: devenv tasks run guard:lint
+
+            - name: Rulebook check
+              run: devenv tasks run guard:rulebook-check
 
             - name: Store coverage check
-              run: mise run store-coverage
+              run: devenv tasks run quality:store-coverage
 
             - name: Type check
-              run: mise run type-check
+              run: devenv tasks run quality:types
 
             - name: Svelte check (fails on warnings)
-              run: mise run svelte-check
+              run: devenv tasks run quality:svelte
+
+    selftest:
+        name: Guard Selftest
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
+
+            # the lint-staged probe needs the JS toolchain installed
+            - name: Install dependencies
+              run: devenv tasks run deps:install-ci
+
+            # The guards prove themselves: every check fires on a
+            # staged real violation, then the gate passes clean. The
+            # rulebook contract -- a check nobody watched fire is a
+            # guess -- made into a command CI runs on every push.
+            - name: Run the guards' self-test
+              run: devenv tasks run guard:selftest
 
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest
-        timeout-minutes: 10
+        timeout-minutes: 15
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
 
             - name: Install dependencies
-              run: mise run install-ci
+              run: devenv tasks run deps:install-ci
 
             - name: Run unit tests
-              run: mise run test
+              run: devenv tasks run test:unit
 
     e2e-tests:
         name: E2E Tests
         runs-on: ubuntu-latest
-        # mise run test-e2e builds the compose.test.yaml images from scratch
-        # on a fresh runner (playwright base image + bun install layers)
-        # before running the suite.
+        # devenv tasks run test:e2e builds the compose.test.yaml images
+        # from scratch on a fresh runner (playwright base image + bun
+        # install layers) before running the suite.
         timeout-minutes: 40
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
 
             - name: Install dependencies
-              run: mise run install-ci
+              run: devenv tasks run deps:install-ci
 
-            # test-e2e builds and boots the whole compose.test.yaml stack
+            # test:e2e builds and boots the whole compose.test.yaml stack
             # (server-test + client-test + the playwright runner) with no
             # host ports -- no manual server/client bootstrap (or local
-            # browser install) is needed or useful. The previous Start/Wait
-            # steps were vestigial from the pre-docker layout: they ran a
-            # SECOND dev stack in the background and timed out waiting for
-            # its image build. The stack mounts nothing, so there is no
-            # playwright-report/ on the host to upload; the exit code is
-            # the only artifact.
+            # browser install) is needed or useful. The stack mounts
+            # nothing, so there is no playwright-report/ on the host to
+            # upload; the exit code is the only artifact.
             - name: Run E2E tests
-              run: mise run test-e2e
+              run: devenv tasks run test:e2e
 
     build:
         name: Build
         runs-on: ubuntu-latest
-        timeout-minutes: 10
+        timeout-minutes: 15
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
 
             - name: Install dependencies
-              run: mise run install-ci
+              run: devenv tasks run deps:install-ci
 
             - name: Build all packages (+ bundle-size budget)
               # tools/build.sh builds shared/server/client and fails if the
               # browser payload in packages/client/build/client exceeds
               # 800 KiB (MAX_CLIENT_BYTES to override).
-              run: mise run build
+              run: devenv tasks run build:packages
 
     storybook-build:
         name: Storybook Build
         runs-on: ubuntu-latest
-        timeout-minutes: 10
+        timeout-minutes: 15
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
 
             - name: Install dependencies
-              run: mise run install-ci
+              run: devenv tasks run deps:install-ci
 
             - name: Build Storybook
-              run: mise run build-storybook
+              run: devenv tasks run build:storybook
 
     security:
         name: Security Audit
         runs-on: ubuntu-latest
-        timeout-minutes: 5
+        timeout-minutes: 10
         continue-on-error: true
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Install mise
-              uses: jdx/mise-action@v2
+            - name: Install nix
+              uses: cachix/install-nix-action@v31
+
+            - name: devenv binary cache
+              uses: cachix/cachix-action@v16
+              with:
+                  name: devenv
+
+            - name: Install devenv
+              run: nix profile add nixpkgs#devenv
+
+            - name: Install dependencies
+              run: devenv tasks run deps:install-ci
 
             - name: Security audit
-              run: mise run security
+              run: devenv tasks run maintain:security
 
     all-checks:
         name: All Checks Passed
         runs-on: ubuntu-latest
-        needs: [quality-checks, unit-tests, e2e-tests, build, storybook-build]
+        needs: [quality-checks, selftest, unit-tests, e2e-tests, build, storybook-build]
         if: always()
 
         steps:

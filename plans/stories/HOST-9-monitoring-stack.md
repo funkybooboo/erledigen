@@ -15,4 +15,4 @@ dashboard.
 ## Notes
 
 The observability core (logs, metrics, health) shipped in v0.8.0
-(history.md); this is the stack around it.
+(history/); this is the stack around it.

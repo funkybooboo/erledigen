@@ -13,7 +13,7 @@ docker compose up client   # dev container (or: bun run --cwd packages/client de
 The client is available at `http://localhost:3000`. To run both client and server together:
 
 ```bash
-mise run dev
+devenv tasks run app:dev
 ```
 
 ## Layout

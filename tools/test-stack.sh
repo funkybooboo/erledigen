@@ -3,7 +3,7 @@
 #
 # One entry point for every test flavor so the build/up/run/down dance --
 # including tearing the stack down when a test run fails -- lives in exactly
-# one place. `mise run test*` all delegate here.
+# one place. `devenv tasks run test:unit*` all delegate here.
 #
 # Usage:
 #   tools/test-stack.sh unit   unit tests (compose service: unit)

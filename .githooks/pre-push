@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# pre-push hook: type-check before pushing. Commits stay fast
+# (pre-commit runs gitleaks + lint-staged + the lint gate); type
+# errors are still caught locally instead of surfacing on a red CI
+# run.
+#
+# Wired by `devenv shell` (git config core.hooksPath .githooks),
+# the one-time setup on a fresh clone. bun comes from the devenv
+# profile (tools/lib.sh puts it on PATH for the tools/ scripts;
+# hooks run under the caller's shell, where the profile is active).
+
+cd "$(git rev-parse --show-toplevel)" && bun run type-check

@@ -1,10 +1,37 @@
-# Architecture Decision Records
+# ADRs
 
-This directory contains Architecture Decision Records (ADRs) for the Erledigen project.
+For anyone about to make a choice that is expensive to reverse.
+When you would read this: a decision is forming that future
+contributors will need to understand, or you want to know why
+something is the way it is.
 
-## What is an ADR?
+An ADR records a decision already made: context, decision,
+consequences, alternatives. Decisions not yet made belong in
+[../open-questions.md](../open-questions.md); when a question is
+answered, the answer becomes an ADR and the question is deleted. The
+reasoning behind a story-in-progress is a spec
+([../specs/](../specs/)).
 
-An ADR captures an important architectural decision: what was decided, why, and what the consequences are. ADRs are immutable once accepted -- if a decision changes, write a new ADR that supersedes the old one.
+## When a choice deserves an ADR
+
+- Two non-obvious approaches, one chosen
+- A decision that will be hard to reverse
+- Adopting or rejecting a technology, library, or pattern
+- A convention others will follow
+
+## The rules
+
+- One ADR per decision, named `ADR-NNN-short-title.md`, numbered from
+  001. The number belongs to the decision -- ADR-000 is the template.
+- Immutable once accepted. A reversed decision gets a new ADR that
+  supersedes it; the old one keeps its status line and stays.
+- Short. Written at the time of the decision, by the decider.
+
+## The template
+
+Copy `ADR-000-template.md`, fill in Context, Decision, Rationale,
+Consequences, add the record to the index below, and submit it with
+your PR.
 
 ## Index
 
@@ -36,10 +63,3 @@ An ADR captures an important architectural decision: what was decided, why, and 
 | [ADR-024](ADR-024-one-asserted-api-suite.md) | One Asserted API Suite (Playwright) with a Served Explorer | Accepted | 2026-10-10 |
 | [ADR-025](ADR-025-security-driven-dependency-policy.md) | The Security Audit Gate: Patch, Override, or Migrate -- Never Ignore | Accepted | 2026-11-04 |
 | [ADR-026](ADR-026-export-snapshot-v2-someday-projects.md) | Export Snapshot Version 2: The Someday/Projects Restructure (extends ADR-008, resequences ADR-012 clause 2) | Accepted | 2026-11-06 |
-
-## Creating a New ADR
-
-1. Copy the template: `ADR-000-template.md`
-2. Fill in: Context, Decision, Rationale, Consequences
-3. Add to the index above
-4. Submit with your PR for review

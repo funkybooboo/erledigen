@@ -4,7 +4,8 @@ For developers -- how to work on erledigen itself.
 
 ## Start Here
 
-- [Getting Started](./process/getting-started.md) -- setup, mise tasks, running the app
+- [Getting Started](./getting-started.md) -- setup, devenv tasks, running the app
+- [The Workflows](./workflows/README.md) -- the shape of the whole loop: intend, build, ship, operate, learn
 - [Architecture](./architecture/architecture.md) -- monorepo, adapter pattern, domain model notes
 - [Philosophy](./standards/philosophy.md) -- feature-by-feature, TDD, core principles
 
@@ -17,10 +18,19 @@ For developers -- how to work on erledigen itself.
 - [Git Workflow](./standards/git-workflow.md) -- wt worktrees, commits, PRs
 - [Documentation Standards](./standards/documentation-standards.md) -- how these docs are written
 
-## Process
+## Workflows
 
-- [CI/CD Pipeline](./process/ci-cd-pipeline.md) -- quality gates, GitHub Actions, deployment
+- [Plan](./workflows/plan.md) -- before proposing or starting a piece of work
+- [Build](./workflows/build.md) -- before writing code
+- [Ship](./workflows/ship.md) -- when acceptance criteria pass
+- [Fix](./workflows/fix.md) -- when something breaks, fails a check, or gets corrected
+- [Operate](./workflows/operate.md) -- when this repo runs a service or a deployment
+- [CI/CD Pipeline](./workflows/ci-cd-pipeline.md) -- quality gates, GitHub Actions, deployment
+
+## Guides
+
+- [Tooling](./guides/tooling.md) -- the guards and the locked runtime: what fires when, how to add a check
 
 ## Decisions
 
-- [ADRs](./architecture/decisions/README.md) -- immutable records of significant decisions
+- [ADRs](../../plans/adrs/README.md) -- immutable records of significant decisions

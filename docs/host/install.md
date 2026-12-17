@@ -49,7 +49,7 @@ An in-repo Helm chart deploys the same images
   keeps it.
 - Check the instance: `curl http://localhost:8080/api/health`
 - Permanently delete the database volume (stops the stack first):
-  `mise run nuke-db -- prod` -- it asks you to type the stack name.
+  `tools/nuke-db.sh -- prod` -- it asks you to type the stack name.
 - Upgrades: see [upgrade](./upgrade.md). Backups:
   [backup and restore](./backup-restore.md).
 - Configuration: see the

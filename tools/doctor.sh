@@ -32,39 +32,25 @@ info() {
     printf '    [....]  %s\n' "$*"
 }
 
-# -- mise and tool pins --------------------------------------------------------
+# -- devenv profile and tool pins -----------------------------------------------
 
-step "mise and tool pins"
-if command -v mise >/dev/null 2>&1; then
-    ok "mise $(mise --version 2>/dev/null | head -1)"
-    if mise tasks >/dev/null 2>&1; then
-        ok "mise.toml task registry parses"
-    else
-        fail "mise.toml does not parse (run: mise tasks)"
-    fi
+step "devenv profile and tool pins"
+PROFILE_BIN="$REPO_ROOT/.devenv/profile/bin"
+if [ -x "$PROFILE_BIN/bun" ]; then
+    ok "devenv profile built (bun $($PROFILE_BIN/bun --version))"
 else
-    fail "mise not found -- see docs/devs/process/getting-started.md"
+    fail "devenv profile missing -- run: devenv shell"
 fi
 
-# Three-way bun sync: running bun == mise.toml pin == Dockerfile build arg.
-# The Dockerfile header demands these stay in sync; drift here is how
-# "works locally, red in CI" happens.
-MISE_BUN="$(grep -m1 '^bun = ' "$REPO_ROOT/mise.toml" | sed 's/[^0-9.]*//g')"
+# Two-way bun sync: profile bun == Dockerfile build arg. Local loops run
+# the profile's bun; the compose/test images build on the Dockerfile's.
+# Drift here is how "works locally, red in CI" happens.
+PROFILE_BUN="$("$PROFILE_BIN/bun" --version 2>/dev/null || true)"
 DOCKERFILE_BUN="$(grep -m1 '^ARG BUN_VERSION=' "$REPO_ROOT/Dockerfile" | sed 's/[^0-9.]*//g')"
-if command -v bun >/dev/null 2>&1; then
-    RUNNING_BUN="$(bun --version)"
-    if [ -n "$MISE_BUN" ] && [ "$RUNNING_BUN" = "$MISE_BUN" ]; then
-        ok "bun $RUNNING_BUN matches the mise.toml pin"
-    else
-        fail "bun $RUNNING_BUN != mise.toml pin $MISE_BUN (run: mise install)"
-    fi
-    if [ -n "$DOCKERFILE_BUN" ] && [ "$MISE_BUN" = "$DOCKERFILE_BUN" ]; then
-        ok "mise.toml and Dockerfile agree on bun $DOCKERFILE_BUN"
-    else
-        fail "bun version drift: mise.toml $MISE_BUN vs Dockerfile $DOCKERFILE_BUN"
-    fi
-else
-    fail "bun not found on PATH (is mise activated in this shell?)"
+if [ -n "$DOCKERFILE_BUN" ] && [ "$PROFILE_BUN" = "$DOCKERFILE_BUN" ]; then
+    ok "bun in sync: profile $PROFILE_BUN == Dockerfile $DOCKERFILE_BUN"
+elif [ -n "$PROFILE_BUN" ]; then
+    warn "bun drift: profile $PROFILE_BUN vs Dockerfile $DOCKERFILE_BUN (the images test a different bun than your local loops)"
 fi
 
 # Playwright: the e2e image bundles the version from the Dockerfile arg;
@@ -93,12 +79,12 @@ fi
 if command -v lychee >/dev/null 2>&1; then
     ok "lychee present (check-links)"
 else
-    warn "lychee missing -- mise run check-links will fail (run: mise install)"
+    warn "lychee missing -- devenv tasks run quality:links will fail (run: devenv shell)"
 fi
 if command -v gitleaks >/dev/null 2>&1; then
     ok "gitleaks present (scan-secrets)"
 else
-    warn "gitleaks missing -- mise run scan-secrets will fail (run: mise install)"
+    warn "gitleaks missing -- the pre-commit secret scan will not fire (run: devenv shell)"
 fi
 
 # -- docker --------------------------------------------------------------------
@@ -146,7 +132,7 @@ step "repo state"
 if [ -d "$REPO_ROOT/node_modules" ]; then
     ok "node_modules present"
 else
-    warn "node_modules missing (run: mise run install)"
+    warn "node_modules missing (run: devenv tasks run deps:install)"
 fi
 
 FROZEN_RC=0
@@ -193,7 +179,7 @@ step "local Playwright browsers"
 if ls -d "$HOME"/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
     ok "Chromium cached for local bun run test:e2e runs"
 else
-    info "no local browsers cached -- fine for dockerized runs; for local runs: mise run install-playwright"
+    info "no local browsers cached -- fine for dockerized runs; for local runs: devenv tasks run deps:install-playwright"
 fi
 
 # -- disk ---------------------------------------------------------------------------

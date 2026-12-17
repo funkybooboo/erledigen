@@ -90,15 +90,22 @@ The description is lowercase, imperative, and specific -- "update stuff",
 
 ## Git Hooks
 
-Hooks are managed with Husky and activate automatically on `bun install`.
+The repo carries its own `.githooks/`; one `devenv shell` on a fresh
+clone wires them (`git config core.hooksPath .githooks`).
 
-- **`.husky/pre-commit`** -- fails fast on secrets (gitleaks over staged
+- **`.githooks/pre-commit`** -- fails fast on secrets (gitleaks over staged
   files), then runs `lint-staged` (Biome check --write + cspell on staged
-  files). Repo-wide validation (`biome ci` + `tsc --noEmit`) runs in CI and
-  via `bun run validate` before opening a PR -- it is not part of every
-  commit.
-- **`.husky/commit-msg`** -- validates the message against Conventional
-  Commits via commitlint.
+  files), then the repo lint gate (`tools/lint.sh`: shell syntax, ASCII,
+  yaml, the grep-c trap, the rulebook). Repo-wide validation
+  (`biome ci` + `tsc --noEmit`) runs in CI and via `bun run validate`
+  before opening a PR -- it is not part of every commit.
+- **`.githooks/commit-msg`** -- validates the message via
+  `tools/commitlint.sh`: Conventional Commits plus the `Story: <ID>`
+  footer (ADR-017).
+- **`.githooks/pre-push`** -- type-checks all packages.
+
+`--no-verify` is an escape hatch whose use is a recorded exemption in
+[RULEBOOK.md](../../../RULEBOOK.md), not a convenience.
 
 ## Everyday Git
 

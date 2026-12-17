@@ -13,7 +13,7 @@ are heard, not just shown.
 
 ## Notes
 
-Follows from the shipped ARIA baseline (history.md).
+Follows from the shipped ARIA baseline (history/).
 
 As-built (2026-10-09, PR #70): the baseline was strong (labeled
 Settings/Habits/TaskDetail forms, aria-live notification container);

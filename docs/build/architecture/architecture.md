@@ -43,7 +43,7 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
     *   **`BunHttpServer`** (server): An implementation using Bun's native HTTP server.
 *   **`TaskRepository`**: Abstracts data persistence for tasks.
     *   **`InMemoryTaskRepository`** (server): An in-memory implementation for development and testing.
-    *   **`SqliteTaskRepository`** (server): SQLite-backed persistence (v0.7.0+, see [ADR-001](decisions/ADR-001-sqlite-raw-sql-persistence.md)).
+    *   **`SqliteTaskRepository`** (server): SQLite-backed persistence (v0.7.0+, see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)).
 *   **`ProjectRepository`**: Abstracts data persistence for projects.
     *   **`InMemoryProjectRepository`** (server): An in-memory implementation.
     *   **`SqliteProjectRepository`** (server): SQLite-backed persistence.
@@ -53,7 +53,7 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`SomeDayGroupRepository`**: Abstracts data persistence for Someday panel groups.
     *   **`InMemorySomeDayGroupRepository`** (server): An in-memory implementation.
     *   **`SqliteSomeDayGroupRepository`** (server): SQLite-backed persistence.
-*   **`HolidayRepository`**: Abstracts persistence for named calendar dates (v0.9.0) -- day-list banners, Settings management, and .ics import (the `HolidayService` adds parse + duplicate suppression on top; see [ADR-009](decisions/ADR-009-import-semantics.md)'s IcalImportAdapter reuse).
+*   **`HolidayRepository`**: Abstracts persistence for named calendar dates (v0.9.0) -- day-list banners, Settings management, and .ics import (the `HolidayService` adds parse + duplicate suppression on top; see [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)'s IcalImportAdapter reuse).
     *   **`InMemoryHolidayRepository`** (server): An in-memory implementation.
     *   **`SqliteHolidayRepository`** (server): SQLite-backed persistence.
 *   **`UserPreferencesRepository`**: Abstracts data persistence for user settings.
@@ -62,17 +62,17 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`DayNoteRepository`**: Abstracts persistence for day notes (v0.10.0) -- one note row per calendar date, upserted by date.
     *   **`InMemoryDayNoteRepository`** (server): An in-memory implementation.
     *   **`SqliteDayNoteRepository`** (server): SQLite-backed persistence.
-*   **`MetricsAdapter`**: Abstracts metrics collection (see [ADR-005](decisions/ADR-005-prometheus-metrics.md)).
+*   **`MetricsAdapter`**: Abstracts metrics collection (see [ADR-005](../../../plans/adrs/ADR-005-prometheus-metrics.md)).
     *   `PrometheusMetricsAdapter` (shared): Prometheus text-exposition metrics for HTTP, jobs, and application gauges; served at `/api/metrics` (the endpoint is removed when `METRICS_ENABLED=false`).
     *   `NullMetricsAdapter` (shared): no-op for metrics-disabled deployments.
-*   **`I18nAdapter`**: Abstracts user-facing strings and number formatting for the active locale (v0.13.0, see [ADR-023](decisions/ADR-023-first-party-i18n.md)).
+*   **`I18nAdapter`**: Abstracts user-facing strings and number formatting for the active locale (v0.13.0, see [ADR-023](../../../plans/adrs/ADR-023-first-party-i18n.md)).
     *   `JsonI18nAdapter` (shared): message lookup over nested JSON locale files, `{param}` interpolation, plural categories via `Intl.PluralRules`, counts via `Intl.NumberFormat`.
     *   The client's `locales.ts` is the static import map of shipped files (only `en`; other languages arrive as contributions, completeness-gated in CI); the runes `i18nStore` mirrors the locale for template re-rendering. Date/time display stays with the `DateProvider`. See [the i18n standard](../standards/i18n.md).
-*   **`JobQueue`**: Abstracts background job scheduling and processing (see [ADR-002](decisions/ADR-002-sqlite-backed-job-queue.md)).
+*   **`JobQueue`**: Abstracts background job scheduling and processing (see [ADR-002](../../../plans/adrs/ADR-002-sqlite-backed-job-queue.md)).
     *   `SqliteJobQueue` (server): jobs persist in the application database and survive restarts.
     *   `InMemoryJobQueue` (server): ephemeral queue for `STORAGE_ADAPTER=memory` runs.
     *   The `JobRunner` polls the queue and executes handlers with retry/backoff/dead-letter; the `JobScheduler` chain-schedules the recurring rollover and trash-purge jobs. Recurring-task generation stays client-driven on demand by design -- there is no generate-recurring job.
-*   **`ExportAdapter` / `ImportAdapter`**: Serialize the export snapshot into portable formats and parse external documents back (see [ADR-008](decisions/ADR-008-export-format-stability.md) and [ADR-009](decisions/ADR-009-import-semantics.md)).
+*   **`ExportAdapter` / `ImportAdapter`**: Serialize the export snapshot into portable formats and parse external documents back (see [ADR-008](../../../plans/adrs/ADR-008-export-format-stability.md) and [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)).
     *   Export adapters (shared): `JsonExportAdapter` (the canonical, lossless backup -- includes the trash), `CsvExportAdapter`, `MarkdownExportAdapter`, `IcalExportAdapter` (views of the active task list).
     *   The server's `ExportService` assembles the snapshot from the repositories and serves it at `GET /api/export` as a raw, attachment-disposition document -- NOT wrapped in the usual `{ data }` envelope.
     *   Import adapters (shared): `JsonRestoreImportAdapter` (strict version-1 snapshot validation, cross-reference checks), `CsvImportAdapter` (generic CSV, column-mapping + header auto-detect), `IcalImportAdapter`, `TodoistCsvImportAdapter`, `ThingsJsonImportAdapter`. All parse-only; semantics live in the server's `ImportService`.
@@ -86,12 +86,12 @@ Future adapters (email, payments, notifications) are sketched in the
 | Phase | Adapter | Status |
 |-------|---------|--------|
 | Development / tests | In-memory (`STORAGE_ADAPTER=memory`) | Implemented |
-| Self-hosted v1 | SQLite (raw SQL via `bun:sqlite`, [ADR-001](decisions/ADR-001-sqlite-raw-sql-persistence.md)) | Implemented (default) |
+| Self-hosted v1 | SQLite (raw SQL via `bun:sqlite`, [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)) | Implemented (default) |
 | Multi-user v2 | PostgreSQL (raw SQL, same repository interfaces) | Planned v2.3.0 |
 
 ### Benefits of the Adapter Pattern
 
-*   **Flexibility**: We can easily swap out implementations without changing our application's code. For example, the `STORAGE_ADAPTER` env var swaps the in-memory repositories for SQLite-backed ones (see [ADR-001](decisions/ADR-001-sqlite-raw-sql-persistence.md)) -- no application code changes.
+*   **Flexibility**: We can easily swap out implementations without changing our application's code. For example, the `STORAGE_ADAPTER` env var swaps the in-memory repositories for SQLite-backed ones (see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)) -- no application code changes.
 *   **Testability**: We can easily substitute our dependencies in tests. For example, the same contract suites run against the in-memory repositories and a fresh `:memory:` SQLite database (see the contract-test pattern in [testing.md](../standards/testing.md)) -- no mocks required.
 *   **Maintainability**: The separation of concerns makes our code easier to understand, maintain, and reason about.
 
@@ -205,18 +205,18 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
 
 The application is designed to follow the principles of a [12-Factor App](https://12factor.net/). This means that it is:
 
-*   **Stateless Processes**: The server processes are stateless. Persistent state lives in SQLite (see [ADR-001](decisions/ADR-001-sqlite-raw-sql-persistence.md)). In-memory repositories are for tests and ephemeral runs (the docker test stack serves the API with `STORAGE_ADAPTER=memory`).
+*   **Stateless Processes**: The server processes are stateless. Persistent state lives in SQLite (see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)). In-memory repositories are for tests and ephemeral runs (the docker test stack serves the API with `STORAGE_ADAPTER=memory`).
 *   **Configurable**: All configuration is stored in the environment (see `EnvConfigProvider`).
 *   **Portable**: It can be easily run in different environments -- local dev, Docker, or bare metal.
-*   **Scalable**: The adapter pattern means horizontal scaling is a matter of swapping the SQLite adapter for PostgreSQL (v2.3.0, see [ADR-001](decisions/ADR-001-sqlite-raw-sql-persistence.md)).
+*   **Scalable**: The adapter pattern means horizontal scaling is a matter of swapping the SQLite adapter for PostgreSQL (v2.3.0, see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)).
 
 ## Observability
 
-The observability core shipped in v0.8.0 ([ADR-004](decisions/ADR-004-structured-json-logging.md) structured logs with request IDs, [ADR-005](decisions/ADR-005-prometheus-metrics.md) Prometheus metrics); the self-hosted monitoring stack ([ADR-006](decisions/ADR-006-observability-stack.md)) remains future work. Today:
+The observability core shipped in v0.8.0 ([ADR-004](../../../plans/adrs/ADR-004-structured-json-logging.md) structured logs with request IDs, [ADR-005](../../../plans/adrs/ADR-005-prometheus-metrics.md) Prometheus metrics); the self-hosted monitoring stack ([ADR-006](../../../plans/adrs/ADR-006-observability-stack.md)) remains future work. Today:
 
 1.  **Logs**: `ConsoleLogger` renders JSON or human-readable text (`LOG_FORMAT`; JSON in production), and request handlers log through a `RequestLogger` child logger carrying the request's correlation ID.
 2.  **Health**: Rich `GET /api/health` -- status, version, uptime, database details, WebSocket connection count, and job-queue depth.
-3.  **Metrics**: `GET /api/metrics` in Prometheus text-exposition format -- HTTP request counters/latency and in-flight gauges, job metrics, and application gauges (uptime, tasks, WebSocket connections, DB size). Set `METRICS_ENABLED=false` to remove the endpoint entirely. The Loki + Prometheus + Grafana stack for self-hosted deployments ([ADR-006](decisions/ADR-006-observability-stack.md)) remains planned future work.
+3.  **Metrics**: `GET /api/metrics` in Prometheus text-exposition format -- HTTP request counters/latency and in-flight gauges, job metrics, and application gauges (uptime, tasks, WebSocket connections, DB size). Set `METRICS_ENABLED=false` to remove the endpoint entirely. The Loki + Prometheus + Grafana stack for self-hosted deployments ([ADR-006](../../../plans/adrs/ADR-006-observability-stack.md)) remains planned future work.
 
 ## Dockerized
 

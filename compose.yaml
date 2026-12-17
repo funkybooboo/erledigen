@@ -8,7 +8,7 @@
 # - Source is bind-mounted; edits are picked up live by `bun --watch`
 #   (server) and vite HMR (client) -- no image rebuild needed for code.
 # - node_modules are shielded from the bind mount by anonymous volumes
-#   seeded from the image. After changing dependencies run `mise run
+#   seeded from the image. After changing dependencies run `devenv tasks run
 #   dev-refresh` (bun install happens inside the image).
 # - The dev DB lives in the `dev-data` named volume (DB_PATH=/data), never
 #   in the repo.

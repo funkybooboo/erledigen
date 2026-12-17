@@ -1,5 +1,13 @@
 # gitleaks config.
-# Run locally: `mise run scan-secrets` (gitleaks is installed via mise).
-# Runs in CI as part of `mise run ci`, and in pre-commit via `protect --staged`.
+# Run locally: `devenv tasks run quality:secrets` (gitleaks is pinned by devenv).
+# Runs in CI as part of `devenv tasks run ci:all`, and in pre-commit via `protect --staged`.
 
 title = "erledigen"
+
+# BUILD-7 selftest finding: without this extend the config defines
+# zero rules and every scan is vacuously green. The default
+# ruleset is the floor; repo-specific rules or allowlists (by
+# path, with a reason) land below.
+[extend]
+useDefault = true
+

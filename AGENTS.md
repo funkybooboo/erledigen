@@ -8,17 +8,20 @@ Svelte 5 runes).
 This file is only a router. Every piece of project knowledge -- workflow,
 standards, architecture, gotchas -- lives in the documentation, shared by
 humans and agents alike. Do not add content here; update the docs and keep
-these pointers accurate. (One exception: the rule ledger at the bottom is
-agent rules with their enforcers, validated by `mise run ledger-check`.)
+these pointers accurate. Every enforced rule pairs with its enforcer and
+proof in [RULEBOOK.md](RULEBOOK.md), managed by `tools/rulebook.sh` and
+validated on every PR by CI.
 
 ## Start here
 
 - Doc index: [docs/build/README.md](docs/build/README.md)
 - Workflow -- `wt` worktrees, branches, pull requests, commit rules:
   [docs/build/standards/git-workflow.md](docs/build/standards/git-workflow.md)
-- How everything runs (mise tasks, docker stacks, ports):
-  [mise.toml](mise.toml), [README.md](README.md),
-  [docs/build/process/getting-started.md](docs/build/process/getting-started.md)
+- The loop -- intend, build, ship, operate, learn; guards the floor:
+  [docs/build/workflows/README.md](docs/build/workflows/README.md)
+- How everything runs (devenv tasks, docker stacks, ports):
+  [devenv.nix](devenv.nix), [README.md](README.md),
+  [docs/build/getting-started.md](docs/build/getting-started.md)
 - Test layers and how to run them: [tests/README.md](tests/README.md)
 - Conventions: [code-standards.md](docs/build/standards/code-standards.md) and
   [testing.md](docs/build/standards/testing.md)
@@ -38,19 +41,15 @@ agent rules with their enforcers, validated by `mise run ledger-check`.)
 - Restore/realtime path (ADR-009) -- the TLA+ model of what each screen
   shows, and how to re-run it:
   [restore-model/README.md](docs/build/architecture/restore-model/README.md)
+- What fires when, and how to add a check -- the toolbelt map:
+  [guides/tooling.md](docs/build/guides/tooling.md)
+- Every enforced rule and its proof: [RULEBOOK.md](RULEBOOK.md)
 - Sharing a checkout with another session (avoid; use `wt`) -- safety rules:
   "Appendix: Sharing a Single Checkout" in git-workflow.md
 
-## Rule ledger
+## Rulebook
 
-Each row pairs a recurring defect class with what enforces it now.
-Managed by `tools/ledger.sh`; validated on every PR by CI. The proof
-column names the historical defect commit(s) the enforcer was proven
-against.
-
-| rule | enforcer | proof |
-|---|---|---|
-| server-backed stores sit on both refetch paths (WS restore subscription + refetchAllStores) | tools/check-store-coverage.sh via mise run store-coverage | 511783e |
-| release steps self-guard: verdict wait, main checkout before fast-forward, UTC stamps, committed version stamp | tools/release.sh and tools/changelog.sh guarded sequence | e4ce67b afa2c9c 49cd652 9f7a624 |
-| the roadmap is the sole plan-of-record; doc claims catch up in the release close-out | roadmap-as-sole-tracker structure (plans/roadmap.md) | 93152c6 267c9e1 458a766 |
-| image builds are exercised on every PR, not just at release | CI e2e job builds compose.test.yaml images from scratch | f7af575 |
+The rule ledger lives in [RULEBOOK.md](RULEBOOK.md) now -- same table,
+same contract (a rule with no enforcer is a bug; an enforcer never
+watched fire is a guess), managed by `tools/rulebook.sh` and checked
+by CI on every PR.

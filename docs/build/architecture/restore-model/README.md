@@ -60,7 +60,7 @@ a scratch output folder OUTSIDE the repo:
     --out /tmp/erledigen-restore-chart
 ```
 
-The first run installs TLC and Java via mise (network required). The
+The first run installs TLC and Java via nix or your system package manager (network required). The
 output folder receives `chart.mmd` (Mermaid state diagram with
 breaks/mayBreak marks in user words), `report.md` (shortest bug paths,
 rules that hold), and `tlc.out` (raw TLC).

@@ -2,7 +2,7 @@
 
 The accessibility standard, the enforcement stack, and the manual
 testing protocol. The standard itself is decided in
-[ADR-022](../architecture/decisions/ADR-022-wcag-2-1-aa.md): WCAG 2.1
+[ADR-022](../../../plans/adrs/ADR-022-wcag-2-1-aa.md): WCAG 2.1
 Level AA, both themes, all accent schemes.
 
 ## The standard, enforced in CI
@@ -11,7 +11,7 @@ Level AA, both themes, all accent schemes.
 |-------|------|----------------|
 | axe-core in e2e | `tests/e2e/a11y.spec.ts`, zero violations (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` tags) on the page and every modal, light and dark | The machine-detectable share: nameless controls, missing labels, structural ARIA errors, live color contrast |
 | Contrast unit test | `packages/client/src/lib/contrast.test.ts` parses `app.css` | Token regressions: every text-bearing color pair in every theme and accent scheme must clear 4.5:1 |
-| svelte-check | `mise run svelte-check` (`--fail-on-warnings`) | Static a11y rules: unlabeled elements, invalid ARIA, runes misuse |
+| svelte-check | `devenv tasks run quality:svelte` (`--fail-on-warnings`) | Static a11y rules: unlabeled elements, invalid ARIA, runes misuse |
 
 A note on the axes of the work:
 
@@ -73,7 +73,7 @@ and record the date in the story's as-built notes.
    (stop the server) -- the error toast is announced.
 
 Record: reader + version, OS, browser, date, pass/fail per item, and
-any findings as issues in `plans/issues.md` (input for story work).
+any findings as entries in `plans/open-questions.md` (input for story work).
 
 ## Keyboard map for the audit
 

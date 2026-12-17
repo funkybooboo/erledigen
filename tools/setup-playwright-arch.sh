@@ -98,4 +98,4 @@ cd "$REPO_ROOT"
 bunx playwright install
 
 echo ""
-echo "Done. Run 'mise run test-e2e' to verify."
+echo "Done. Run 'devenv tasks run test:e2e' to verify."

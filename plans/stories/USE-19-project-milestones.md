@@ -17,7 +17,7 @@ project means without opening anything.
 ## Notes
 
 Uses the same day-list banner machinery the holidays shipped with
-(v0.9.0, history.md).
+(v0.9.0, history/).
 
 As built (v0.16.0):
 

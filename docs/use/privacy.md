@@ -9,7 +9,7 @@ Erledigen does not track you. Not a little, not "anonymously", not
   no session recording, no funnels, no heatmaps, no A/B experiments.
 - **No telemetry.** No usage reports, no error reporters phoning home,
   no third-party analytics or crash-reporting SDKs. None is ever added
-  ([ADR-019](../build/architecture/decisions/ADR-019-privacy-under-saas.md)).
+  ([ADR-019](../../plans/adrs/ADR-019-privacy-under-saas.md)).
 - **No tracking.** The app knows nothing about how you use it beyond
   what you store in your own database.
 

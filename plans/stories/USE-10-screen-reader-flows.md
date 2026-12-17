@@ -16,7 +16,7 @@ VoiceOver, so that the day list is mine too.
 ## Notes
 
 ARIA roles, focus management, and the skip link already shipped
-(history.md); this is the human-audited half.
+(history/); this is the human-audited half.
 
 As-built (2026-10-09, PR #72): ADR-022 names WCAG 2.1 Level AA the
 standard with the layered CI enforcement, and records the two
