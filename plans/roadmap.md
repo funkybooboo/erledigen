@@ -8,13 +8,16 @@ The queue. Versions are the release cadence; stories are the work
 
 ## Where we stand (2026-12-17)
 
+- **[BUILD-8](./stories/BUILD-8-storybook-retires.md)
+is DOING** -- Storybook and its whole surface leave the tree (the
+operator's call; ADR-027 records it). Developer-role infrastructure,
+outside the version queue.
 - **[BUILD-7](./stories/BUILD-7-the-repo-matches-the-template.md)
-is DOING** -- the repo-shape adoption of the house template
-(v2.1.1): rulebook, guards' self-test, devenv-locked runtime, the
-planning layer's v2 names, the workflow docs. Developer-role
-infrastructure, deliberately outside the version queue (the queue
-rule covers product versions); the product queue below is frozen
-while it lands.
+is SHIPPED** (2026-12-17, PR #110) -- the repo-shape adoption of
+the house template (v2.1.1): rulebook, guards' self-test,
+devenv-locked runtime, the planning layer's v2 names, the workflow
+docs. Developer-role infrastructure, deliberately outside the
+version queue (the queue rule covers product versions).
 - Package version tracks the LAST SHIPPED milestone: `0.16.0` since
   the `v0.16.0` release. Releases go through PRs (main is
   branch-protected) via `tools/release.sh`, which also writes the

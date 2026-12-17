@@ -115,7 +115,6 @@ tools/nuke-db.sh -- prod   # PERMANENTLY delete the prod DB (stops the stack, de
 *   **API explorer**: `http://localhost:4000/api/docs` -- Swagger UI over the
     spec, served by the API server (ADR-024); `/api/docs` also works behind
     the prod proxy, unlike the root-level spec URLs
-*   **Storybook**: `http://localhost:6006` (`devenv tasks run app:storybook` -- local, not dockerized)
 
 ## Available Tasks
 
@@ -143,7 +142,6 @@ scripts directly.
 | `devenv tasks run app:dev-refresh` | Rebuild dev images and recreate dev containers (after changing dependencies) |
 | `devenv tasks run app:prod` / `devenv tasks run app:prod-stop` / `devenv tasks run app:prod-logs` | Build+start / stop / follow the docker prod stack |
 | `tools/nuke-db.sh` | PERMANENTLY delete the dev or prod database: stops the stack, deletes the `dev-data` / `prod-data` volume (`--yes` skips the typed confirmation) |
-| `devenv tasks run app:storybook` | Start Storybook (port 6006, local) |
 
 ### Code quality (local)
 | Task | Description |
@@ -174,7 +172,6 @@ The docker test stack (`compose.test.yaml`) is fully self-contained: no bind mou
 |------|-------------|
 | `devenv tasks run build:packages` | Build the app packages locally (server via bun build, client via vite) + client bundle-size budget (`tools/build.sh`) |
 | `tools/build-images.sh` | Build docker images without starting a stack: `dev` / `test` / `prod` / `all` (`tools/build-images.sh`) |
-| `devenv tasks run build:storybook` | Build Storybook |
 | `devenv tasks run maintain:clean` | Remove all build artifacts, caches, and node_modules (`tools/clean-repo.sh`; `-n` for a dry run) |
 | `devenv tasks run ci:all` | Full local CI mirror -- mirrors GitHub Actions, fully dockerized tests (`tools/ci.sh`) |
 | `tools/update-version.sh` | Bump the version in all four package.json files + bun.lock: `major` / `minor` / `patch` / `X.Y.Z` (`tools/update-version.sh`) |

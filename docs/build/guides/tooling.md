@@ -17,7 +17,7 @@ fired and you want to know what.
 | `tools/selftest.sh` (`guard:selftest`) | before landing a guard change, and CI on every push | fires every guard on a staged real violation, then passes clean |
 | `tools/check-store-coverage.sh` (`quality:store-coverage`) | CI on every PR | every server-backed store sits on both refetch paths (the #25 defect class) |
 | Biome / cspell / lychee / tsc / svelte-check | CI on every push (`quality:*` tasks) | the package-side checks: lint + format, spelling, link resolution, types, Svelte diagnostics |
-| CI (`.github/workflows/ci.yml`) | every push and PR | all of the above plus the dockerized unit + e2e suites, the build + bundle budget, Storybook, `bun audit` |
+| CI (`.github/workflows/ci.yml`) | every push and PR | all of the above plus the dockerized unit + e2e suites, the build + bundle budget, `bun audit` |
 
 Hooks are wired once per clone by `devenv shell`
 (`git config core.hooksPath .githooks`). `--no-verify` is an escape

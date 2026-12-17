@@ -74,7 +74,6 @@
             "!**/coverage",
             "!**/*.tsbuildinfo",
             "!**/bun.lock",
-            "!**/storybook-static",
             "!**/playwright-report",
             "!**/test-results",
             "!**/.svelte-kit",

@@ -45,9 +45,6 @@ step "API + e2e tests (dockerized)"
 step "Build all packages + bundle-size budget"
 "$TOOLS_DIR/build.sh"
 
-step "Build Storybook"
-(cd packages/client && bun run build-storybook)
-
 step "Security audit (bun audit)"
 if ! bun audit; then
     note "WARNING: security vulnerabilities found -- review required (non-fatal, matches CI)"

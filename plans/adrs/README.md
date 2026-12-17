@@ -63,3 +63,4 @@ your PR.
 | [ADR-024](ADR-024-one-asserted-api-suite.md) | One Asserted API Suite (Playwright) with a Served Explorer | Accepted | 2026-10-10 |
 | [ADR-025](ADR-025-security-driven-dependency-policy.md) | The Security Audit Gate: Patch, Override, or Migrate -- Never Ignore | Accepted | 2026-11-04 |
 | [ADR-026](ADR-026-export-snapshot-v2-someday-projects.md) | Export Snapshot Version 2: The Someday/Projects Restructure (extends ADR-008, resequences ADR-012 clause 2) | Accepted | 2026-11-06 |
+| [ADR-027](ADR-027-no-storybook.md) | No Storybook -- Components Are Verified in the App | Accepted | 2026-12-17 |

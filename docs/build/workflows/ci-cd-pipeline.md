@@ -18,7 +18,6 @@ Merging to `main` is blocked unless all gates pass:
 | Unit tests | `devenv tasks run test:unit` | All Bun unit tests (dockerized); repository contract suites run against BOTH adapters, so SQL bugs are caught here |
 | E2E | `devenv tasks run test:e2e` | Playwright browser specs + black-box `api` project against the self-contained docker test stack (`compose.test.yaml`, `STORAGE_ADAPTER=memory`, bundled Chromium); includes the axe-core accessibility audit (page + every modal, both themes, zero WCAG 2.1 A/AA violations); 1 retry allowed |
 | Build | `devenv tasks run build:packages` | Server + client compile; client bundle (browser payload in `packages/client/build/client`) <= 800 KiB |
-| Storybook | `devenv tasks run build:storybook` | Storybook builds |
 | Security | `devenv tasks run maintain:security` | `bun audit` -- the workflow job is `continue-on-error` (the run stays green for reporting), but the branch ruleset lists Security Audit as a required check, so a red audit blocks PR merges; green means patched (ADR-025) |
 
 ## GitHub Actions Workflow
@@ -35,7 +34,6 @@ lockfile), then:
 | `unit-tests` | `devenv tasks run test:unit` (dockerized Bun unit tests) |
 | `e2e-tests` | `devenv tasks run test:e2e` -- builds and boots the self-contained compose.test.yaml stack (no host servers; the stack mounts nothing, so the exit code is the only artifact) |
 | `build` | `devenv tasks run build:packages` + client bundle <= 800 KiB check |
-| `storybook-build` | `devenv tasks run build:storybook` |
 | `security` | `devenv tasks run maintain:security` (`bun audit`, `continue-on-error` on the job; the ruleset still requires the check to pass for merges -- ADR-025) |
 | `all-checks` | gate job -- fails if any required job failed or was cancelled |
 

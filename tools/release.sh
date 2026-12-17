@@ -219,7 +219,7 @@ else
     gh pr merge "$BRANCH_NAME" --squash --delete-branch || true
 fi
 
-# CI (e2e + api + build + storybook) takes minutes even when green --
+# CI (e2e + api + build) takes minutes even when green --
 # poll the PR state, not a fixed sleep. gh pr merge --delete-branch has
 # removed the local release branch by now and left this checkout on main.
 step "Waiting for the PR to merge (required checks run first)"
