@@ -19,4 +19,4 @@ work.
 ## Notes
 
 Rollover defaults, panel defaults, delete behavior, and full
-persistence already shipped (see history.md).
+persistence already shipped (see history/).

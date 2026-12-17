@@ -13,4 +13,4 @@ colors, so that the brand reads through the whole interface.
 ## Notes
 
 UX-audit finding. The design system is hand-written scoped CSS over
-OKLCH tokens (see history.md v0.11.0-era notes; Tailwind is gone).
+OKLCH tokens (see history/ v0.11.0 record; Tailwind is gone).

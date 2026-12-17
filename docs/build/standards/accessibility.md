@@ -73,7 +73,7 @@ and record the date in the story's as-built notes.
    (stop the server) -- the error toast is announced.
 
 Record: reader + version, OS, browser, date, pass/fail per item, and
-any findings as issues in `plans/issues.md` (input for story work).
+any findings as entries in `plans/open-questions.md` (input for story work).
 
 ## Keyboard map for the audit
 

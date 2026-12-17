@@ -4,7 +4,7 @@ What shipped, written for the app's users and operators -- not the
 commit log. Each section is drafted from the commit log by
 tools/changelog.sh, written by hand at release time (tools/release.sh
 --notes-file), and shipped verbatim as the GitHub Release; the story
-trail lives in plans/history.md.
+trail lives in plans/history/.
 
 ## [v0.16.0](https://github.com/funkybooboo/erledigen/compare/v0.13.2...v0.16.0) - 2026-11-06
 

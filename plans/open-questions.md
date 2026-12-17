@@ -1,4 +1,13 @@
-# Issues found on Oct 3rd
+# Open questions
+
+For anyone deciding what the next story should be. When you would
+read this: a need is not yet a story, or you want the raw self-audit
+notes that fed past ones.
+
+<!-- Kept verbatim (was plans/issues.md). Raw notes are story input:
+     an item here becomes a story in stories/ (or dies completely),
+     and this file is the parking lot in between. -->
+
 
 - we should have a docs link on the website for user docs, we shouldn't document everything but we should document the more advanced things
 - if I make a recurring task I cant remove that recurring task, if I remove the recurring task then we should leave the already complete tasks in the past and remove the rest
