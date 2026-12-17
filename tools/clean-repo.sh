@@ -40,10 +40,10 @@ DIRS=(
 )
 
 # Regenerable top-level paths that are not covered by the dir list above.
-ROOT_PATHS=(storybook-static)
+ROOT_PATHS=()
 
 # Loose file patterns, anywhere in the tree.
-FILE_GLOBS=('*.tsbuildinfo' '*storybook.log')
+FILE_GLOBS=('*.tsbuildinfo')
 
 total_kb=0
 removed=0

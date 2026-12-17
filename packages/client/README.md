@@ -41,7 +41,6 @@ src/
 |   |-- filters.ts     # Tag/priority filtering + view composition
 |   |-- liveLines.ts   # Live-editor line operations (split/merge/list continuation)
 |   |-- dragReorder.ts # Day-list drag planning (with nndZone.ts drop zones)
-|   \-- stories/       # Storybook mock data
 |-- routes/            # SvelteKit routes (+layout with global keybindings, +page)
 \-- app.html
 ```
@@ -55,7 +54,6 @@ src/
 | `bun run type-check` | `svelte-kit sync` + `tsc --noEmit` |
 | `bun run check:svelte` | `svelte-check` (a11y, unused CSS, runes misuse) |
 | `bun run test` | Unit tests via `bun test` |
-| `bun run storybook` / `build-storybook` | Run / build Storybook |
 
 ## Learn More
 

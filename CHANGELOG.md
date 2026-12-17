@@ -16,6 +16,11 @@ trail lives in plans/history/.
   and CI gained the guards' self-test. Nothing app-facing changes.
   The record:
   [plans/history/2026-12-17-BUILD-7.md](./plans/history/2026-12-17-BUILD-7.md)
+- Developer tooling: Storybook is removed with its whole surface
+  (BUILD-8, ADR-027) -- 145 fewer packages in the dependency tree,
+  one fewer CI job. Components are verified by the e2e + a11y
+  suites, as before. The record:
+  [plans/history/2026-12-17-BUILD-8.md](./plans/history/2026-12-17-BUILD-8.md)
 
 ## [v0.16.0](https://github.com/funkybooboo/erledigen/compare/v0.13.2...v0.16.0) - 2026-11-06
 

@@ -182,8 +182,8 @@ erledigen/
 
 Client and server both talk to `@erledigen/shared` -- the same Zod-driven
 types and the same adapter interfaces, so the API contract cannot drift
-between the two sides. Testing: Bun unit tests, Playwright e2e + api,
-Storybook for components; Biome for lint and format.
+between the two sides. Testing: Bun unit tests, Playwright e2e + api;
+Biome for lint and format.
 
 ## Documentation
 

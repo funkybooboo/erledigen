@@ -86,11 +86,6 @@
         docker compose up -d --force-recreate --remove-orphans server client
       '';
     };
-    "app:storybook" = {
-      description = "Start Storybook (port 6006) -- local, not dockerized";
-      exec = "cd \"$DEVENV_ROOT\" && bun run storybook";
-    };
-
     # -- deps: the JS dependency tree ------------------------------------
     "deps:install" = {
       description = "Install all dependencies";
@@ -190,11 +185,6 @@
       description = "Build the app packages locally (server via bun build, client via vite) + bundle-size budget";
       exec = "cd \"$DEVENV_ROOT\" && tools/build.sh";
     };
-    "build:storybook" = {
-      description = "Build Storybook";
-      exec = "cd \"$DEVENV_ROOT/packages/client\" && bun run build-storybook";
-    };
-
     # -- maintain: the upkeep ------------------------------------------------
     "maintain:clean" = {
       description = "Remove all build artifacts, caches, and node_modules (tools/clean-repo.sh)";
