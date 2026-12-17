@@ -1,6 +1,8 @@
 # Getting Started
 
-Welcome to Erledigen! This guide will walk you through setting up your development environment and running the application.
+For a developer setting up a working copy of Erledigen for the
+first time. When you would read this: a fresh clone, a new machine,
+or the dev stack will not come up.
 
 ## Prerequisites
 

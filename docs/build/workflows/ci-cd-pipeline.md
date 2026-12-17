@@ -1,7 +1,9 @@
 # CI/CD Pipeline
 
-The quality gates, automated checks, and deployment story for Erledigen. The
-real workflow lives in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
+For anyone changing the repo's checks or wondering what a red CI
+run means. When you would read this: a gate failed, or you are
+about to add one. The real workflow lives in
+[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 and is mirrored locally by `devenv tasks run ci:all`.
 
 ## Quality Gates
@@ -28,7 +30,8 @@ lockfile), then:
 
 | Job | Steps |
 |-----|-------|
-| `quality-checks` | `biome-check` -> `spellcheck` -> `check-links` -> `scan-secrets` -> `type-check` (<= 10 min) |
+| `quality-checks` | `quality:check` -> `quality:spellcheck` -> `quality:links` -> `quality:secrets` -> `guard:lint` -> `guard:rulebook-check` -> `quality:store-coverage` -> `quality:types` -> `quality:svelte` |
+| `selftest` | `deps:install-ci` then `guard:selftest` -- every guard fires on a staged real violation, then the gate passes clean |
 | `unit-tests` | `devenv tasks run test:unit` (dockerized Bun unit tests) |
 | `e2e-tests` | `devenv tasks run test:e2e` -- builds and boots the self-contained compose.test.yaml stack (no host servers; the stack mounts nothing, so the exit code is the only artifact) |
 | `build` | `devenv tasks run build:packages` + client bundle <= 800 KiB check |

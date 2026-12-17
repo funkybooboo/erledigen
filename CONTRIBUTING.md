@@ -6,7 +6,7 @@ in the app before you spend time on it.
 
 ## Getting set up
 
-Start with the [Getting Started guide](./docs/build/process/getting-started.md) -- it covers tooling (devenv, bun, docker) and how to run the app and the test suites. The client runs at `http://localhost:3000`, the server at `http://localhost:4000`.
+Start with the [Getting Started guide](./docs/build/getting-started.md) -- it covers tooling (devenv, bun, docker) and how to run the app and the test suites. The client runs at `http://localhost:3000`, the server at `http://localhost:4000`.
 
 ## How we work
 

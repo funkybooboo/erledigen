@@ -131,7 +131,7 @@ devenv tasks run app:dev       # docker dev stack: client on :3000, server on :4
 | `tools/release.sh` | Cut a release: gates + version bump + PR + tag |
 
 App-running tasks (dev, prod, tests) execute in containers and never
-touch your host environment. The [full task list](./docs/build/process/getting-started.md)
+touch your host environment. The [full task list](./docs/build/getting-started.md)
 lives in the developer docs.
 
 ## Docker
@@ -191,7 +191,7 @@ Storybook for components; Biome for lint and format.
     keyboard reference, import/export, privacy
 *   [Architecture](./docs/build/architecture/architecture.md) -- how the
     app is built, and the surprising domain facts
-*   [Getting started](./docs/build/process/getting-started.md) -- setup
+*   [Getting started](./docs/build/getting-started.md) -- setup
     and every task
 *   [Code standards](./docs/build/standards/code-standards.md) -- how
     the code is written
@@ -204,7 +204,7 @@ Storybook for components; Biome for lint and format.
 
 This is a personal project, published openly -- you are welcome to hack
 on it. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), then the
-[getting started guide](./docs/build/process/getting-started.md).
+[getting started guide](./docs/build/getting-started.md).
 
 ## License
 

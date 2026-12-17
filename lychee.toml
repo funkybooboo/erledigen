@@ -24,7 +24,7 @@ exclude_path = [
 # but are valid for humans. A real break (404/410) on these would still be
 # caught; we only skip the bot-block false positive.
 exclude = [
-    ".devenv/**
+    ".devenv/**",
     "^https?://(www\\.)?npmjs\\.com/",
     "^https?://(www\\.)?medium\\.com/",
     "^https?://herbertograca\\.com/",

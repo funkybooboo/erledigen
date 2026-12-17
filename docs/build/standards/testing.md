@@ -113,7 +113,7 @@ call spies.
 ## Quality Gates
 
 All of the following must pass before merging (CI enforces them; see
-[ci-cd-pipeline.md](../process/ci-cd-pipeline.md)):
+[ci-cd-pipeline.md](../workflows/ci-cd-pipeline.md)):
 
 1. Unit + integration tests (including both adapter contract suites)
 2. Playwright e2e + api projects

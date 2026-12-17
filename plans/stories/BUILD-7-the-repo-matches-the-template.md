@@ -14,7 +14,7 @@ product versions)
 ## Acceptance criteria
 
 - [ ] The rule ledger moves out of AGENTS.md into
-      [RULEBOOK.md](../RULEBOOK.md) with its enforcer
+      [RULEBOOK.md](../../RULEBOOK.md) with its enforcer
       (`tools/rulebook.sh check`); AGENTS.md becomes a pure router.
       The four existing rows carry over with their proofs.
 - [ ] Commit lint is the house form: `tools/commitlint.sh`

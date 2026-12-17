@@ -185,7 +185,7 @@ Each of these has cost real debugging time in this repo.
   mysteriously rejects valid input.
 - **The client build is size-gated**: CI fails when the browser payload
   in `packages/client/build/client` exceeds 800 KiB
-  (see [ci-cd-pipeline.md](../process/ci-cd-pipeline.md)) --
+  (see [ci-cd-pipeline.md](../workflows/ci-cd-pipeline.md)) --
   think twice before adding dependencies or large static assets.
 
 ## Enforcement
