@@ -24,6 +24,7 @@
         "cachix",
         "devenv",
         "nixpkgs",
+        "pyyaml",
         "rulebook",
         "selftest",
         "toolbelt",

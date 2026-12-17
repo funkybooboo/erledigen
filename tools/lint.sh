@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# The repo's own lint gate -- the structure checks that run before
+# any commit, independent of the JS toolchain (Biome, cspell, lychee,
+# tsc stay package-side: they need bun install, run in CI, and are
+# named in docs/build/guides/tooling.md).
+#
+# Read-only; exit code is 1 if any check FAILED.
+#
+# Checks: bash -n (parse errors before runtime), ASCII (the standing
+# agent-content rule, docs standards), YAML parse (the ": "
+# in-plain-scalar trap that compose files are prone to), the grep-c
+# trap scan (grep exits 1 on zero matches; counts in error-exit
+# contexts carry || true), and the rulebook check (an enforced rule
+# with no enforcer is a bug, and a check that finds nothing fails).
+#
+# Ported from the template's tools/lint.sh (v2.1.1) and adapted:
+# JSON validity stays with Biome (it reads JSONC), and link
+# resolution stays with lychee (it resolves URLs too).
+#
+# Usage:
+#   tools/lint.sh
+
+set -uo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+cd "$REPO_ROOT"
+
+FAIL_COUNT=0
+
+fail() {
+    printf '    [FAIL]  %s\n' "$*"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+}
+
+ok() {
+    printf '    [OK]    %s\n' "$*"
+}
+
+# 1. Shell syntax: every tool and every hook.
+step "shell syntax (bash -n)"
+_bad=0
+while IFS= read -r f; do
+    bash -n "$f" 2>/dev/null || { fail "bash -n: $f"; _bad=1; }
+done < <(ls tools/*.sh .githooks/* 2>/dev/null)
+[ $_bad -eq 0 ] && ok "all shell files parse"
+
+# 2. ASCII: tracked text files. First-party locale content with a
+#    legitimate non-ASCII case gets a path exemption here -- by
+#    path, never by blanket exception.
+step "ascii (agent-written content)"
+_bad=0
+while IFS= read -r f; do
+    case "$f" in
+    # add locale/vendored non-ASCII exemptions here, one case per
+    # line, with a reason comment
+    *) ;;
+    esac
+    if LC_ALL=C grep -qP '[^\x00-\x7F]' "$f" 2>/dev/null; then
+        fail "non-ascii: $f"
+        _bad=1
+    fi
+done < <(git ls-files | grep -E '\.(sh|md|json|jsonc|toml|yml|yaml|txt|conf|cfg|ini|tla|sql)$')
+[ $_bad -eq 0 ] && ok "agent-written content is ascii-clean"
+
+# 3. YAML parse: the compose files and the CI workflows. A ": "
+#    inside a plain scalar is the classic silent killer.
+step "yaml parse"
+if python3 -c 'import yaml' >/dev/null 2>&1; then
+    _bad=0
+    while IFS= read -r f; do
+        python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' \
+            "$f" >/dev/null 2>&1 || { fail "yaml: $f"; _bad=1; }
+    done < <(git ls-files '*.yaml' '*.yml' | grep -E '^(compose|\.github/)')
+    [ $_bad -eq 0 ] && ok "compose and workflow yaml parses"
+else
+    printf '    [WARN]  pyyaml missing; yaml parse skipped (devenv shell builds the profile)\n'
+fi
+
+# 4. The grep-c trap: grep exits 1 on zero matches, so any `grep -c`
+#    inside a command substitution or an assignment must carry
+#    `|| true` or the enclosing script dies on the empty case.
+step "grep-c trap scan"
+_bad=0
+while IFS= read -r line; do
+    f=$(printf '%s' "$line" | cut -d: -f1)
+    n=$(printf '%s' "$line" | cut -d: -f2)
+    content=$(sed -n "${n}p" "$f")
+    case "$content" in
+    *'|| true'*|*'|| {*'*) continue ;;
+    *)
+        fail "grep -c without or-true: $f:$n -- $content"
+        _bad=1
+        ;;
+    esac
+done < <(grep -rn 'grep -c' tools/ .githooks/ 2>/dev/null | grep -E '\$\(|=[^=]' | grep -v '|| true')
+[ $_bad -eq 0 ] && ok "no unguarded grep -c in error-exit contexts"
+
+# 5. The rulebook: every enforced rule has an enforcer and a live
+#    proof, and the table is never empty.
+step "rulebook"
+if tools/rulebook.sh check; then
+    :
+else
+    fail "rulebook check"
+fi
+
+# Verdict.
+step "verdict"
+if [ "$FAIL_COUNT" -gt 0 ]; then
+    printf 'LINT: FAILURES ABOVE (%s)\n' "$FAIL_COUNT"
+    exit 1
+fi
+printf 'LINT: all green\n'

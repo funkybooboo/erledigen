@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# commit-msg hook: validate the message via the repo's own
+# commitlint -- Conventional Commits + the Story footer (ADR-017).
+# The rule lives in tools/commitlint.sh (kept there so the lint
+# gate's bash -n covers it like any other script).
+#
+# Wired by `devenv shell` (git config core.hooksPath .githooks),
+# the one-time setup on a fresh clone.
+# The escape hatch is --no-verify -- using it is a recorded exemption
+# in RULEBOOK.md, not a convenience.
+
+exec "$(git rev-parse --show-toplevel)/tools/commitlint.sh" "$1"
