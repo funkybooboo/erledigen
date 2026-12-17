@@ -39,7 +39,7 @@ Enforcement is layered, all in CI:
   and VoiceOver (macOS) passes over the core flows -- add task,
   complete task, navigate the day list, open search, modal focus
   behavior -- are documented as a checklist in
-  [docs/build/standards/accessibility.md](../../standards/accessibility.md)
+  [docs/build/standards/accessibility.md](../../../docs/build/standards/accessibility.md)
   and must be walked by a human before a version that changes
   interaction surfaces is released.
 

@@ -64,6 +64,7 @@ A feature is documented for each role it touches, in that role's home:
 ## ADRs
 
 Significant architecture and product decisions are recorded as immutable
-ADRs in `docs/build/architecture/decisions/` (numbered sequentially, ADR-001,
-ADR-002, ...). ADRs are never edited after acceptance -- a new decision gets
-a new ADR. See that directory's README for the format and index.
+ADRs in [plans/adrs/](../../../plans/adrs/README.md) (numbered
+sequentially, ADR-001, ADR-002, ...). ADRs are never edited after
+acceptance -- a new decision gets a new ADR. See that directory's
+README for the format and index.

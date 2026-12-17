@@ -2,7 +2,7 @@
 
 The accessibility standard, the enforcement stack, and the manual
 testing protocol. The standard itself is decided in
-[ADR-022](../architecture/decisions/ADR-022-wcag-2-1-aa.md): WCAG 2.1
+[ADR-022](../../../plans/adrs/ADR-022-wcag-2-1-aa.md): WCAG 2.1
 Level AA, both themes, all accent schemes.
 
 ## The standard, enforced in CI

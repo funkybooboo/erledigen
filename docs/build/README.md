@@ -23,4 +23,4 @@ For developers -- how to work on erledigen itself.
 
 ## Decisions
 
-- [ADRs](./architecture/decisions/README.md) -- immutable records of significant decisions
+- [ADRs](../../plans/adrs/README.md) -- immutable records of significant decisions
