@@ -3,6 +3,7 @@
     "version": "0.2",
     "language": "en",
     "ignorePaths": [
+        ".devenv",
         "node_modules",
         "**/node_modules",
         "**/dist",

@@ -119,5 +119,5 @@ elif [ "$DRY_RUN" = 1 ]; then
     step "Dry run complete: would free ~$((total_kb / 1024)) MB"
 else
     step "Done: freed ~$((total_kb / 1024)) MB"
-    note "Run 'mise run install' to restore dependencies"
+    note "Run 'devenv tasks run deps:install' to restore dependencies"
 fi

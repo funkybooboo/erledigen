@@ -2,7 +2,7 @@
 
 Erledigen has three layers of automated tests:
 
-## 1. Unit tests (`bun run test:unit` / `mise run test`)
+## 1. Unit tests (`bun run test:unit` / `devenv tasks run test:unit`)
 
 Fast, isolated tests of pure logic and adapters -- no network, no browser.
 Run with Bun's built-in test runner. 950+ tests across the three packages:
@@ -16,7 +16,7 @@ Run with Bun's built-in test runner. 950+ tests across the three packages:
   with en.json; `keyboard` keeps a pending chord armed across a no-op
   registry refresh)
 
-## 2. API integration tests (`bun run test:e2e:api` / `mise run test-e2e`)
+## 2. API integration tests (`bun run test:e2e:api` / `devenv tasks run test:e2e`)
 
 Black-box HTTP tests against the live Bun server (port 4000), driven by
 Playwright's `APIRequestContext`. They exercise the real HTTP stack -- routing,
@@ -69,7 +69,7 @@ Covers, per resource:
 Each test cleans up the entities it creates via `afterEach` so the shared
 in-memory server stays tidy.
 
-## 3. End-to-end browser tests (`bun run test:e2e:ui` / `mise run test-e2e`)
+## 3. End-to-end browser tests (`bun run test:e2e:ui` / `devenv tasks run test:e2e`)
 
 Playwright browser tests against the live SvelteKit client (port 3000) + server
 (port 4000). Locally they use the system Chromium at `/usr/bin/chromium`; in
@@ -162,10 +162,10 @@ Covers:
 ## Running everything
 
 ```sh
-mise run test            # unit tests, in a container
-mise run test-e2e        # Playwright api + e2e projects, in the docker test stack
-mise run test-all        # unit + Playwright api/e2e, in the docker test stack
-mise run ci              # the full CI mirror
+devenv tasks run test:unit            # unit tests, in a container
+devenv tasks run test:e2e        # Playwright api + e2e projects, in the docker test stack
+devenv tasks run test:all        # unit + Playwright api/e2e, in the docker test stack
+devenv tasks run ci:all              # the full CI mirror
 
 # Local, quick feedback:
 bun run test:unit        # unit only (fast)
@@ -195,7 +195,7 @@ published ports, nothing written to the host; it sets the same test env
   single asserted API suite.
 - The Playwright suites and `playwright.config.ts` are biome-linted and
   type-checked like everything else: `tests/tsconfig.json` carries the same
-  strict flags as the packages and joins the `mise run type-check` chain
+  strict flags as the packages and joins the `devenv tasks run quality:types` chain
   (`bun run type-check:tests`).
 - **Flake triage**: locally, vite occasionally binds `::1` only, producing
   intermittent ERR_CONNECTION_REFUSED failures that rotate between tests.

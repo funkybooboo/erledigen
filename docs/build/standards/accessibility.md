@@ -11,7 +11,7 @@ Level AA, both themes, all accent schemes.
 |-------|------|----------------|
 | axe-core in e2e | `tests/e2e/a11y.spec.ts`, zero violations (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` tags) on the page and every modal, light and dark | The machine-detectable share: nameless controls, missing labels, structural ARIA errors, live color contrast |
 | Contrast unit test | `packages/client/src/lib/contrast.test.ts` parses `app.css` | Token regressions: every text-bearing color pair in every theme and accent scheme must clear 4.5:1 |
-| svelte-check | `mise run svelte-check` (`--fail-on-warnings`) | Static a11y rules: unlabeled elements, invalid ARIA, runes misuse |
+| svelte-check | `devenv tasks run quality:svelte` (`--fail-on-warnings`) | Static a11y rules: unlabeled elements, invalid ARIA, runes misuse |
 
 A note on the axes of the work:
 

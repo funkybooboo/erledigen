@@ -6,18 +6,21 @@ Welcome to Erledigen! This guide will walk you through setting up your developme
 
 Before you begin, make sure you have the following installed:
 
-- [mise](https://mise.jdx.dev) -- the project's task runner and tool version manager (Bun, lychee, and gitleaks are managed automatically by mise)
+- [nix](https://determinate.systems/nix-installer/) -- the package manager behind the locked dev environment
+- [devenv](https://devenv.sh) -- the project's runtime and task registry: bun, gitleaks, lychee, and the bash/text utilities the tools/ scripts invoke are hash-pinned by `devenv.lock`
 - Docker (or podman + a `docker` wrapper) with compose support -- the dev, prod, and test stacks all run in containers. On rootless podman with btrfs storage, `mount_program` must be set under `[storage.options.overlay]` in `storage.conf` or image builds fail.
 
 ```bash
-# Install mise (macOS with Homebrew)
-brew install mise
+# Install devenv (any Linux/macOS with nix installed)
+nix profile add nixpkgs#devenv
 
-# Activate mise in your shell (add to ~/.bashrc, ~/.zshrc, or ~/.config/fish/config.fish)
-mise activate
+# One-time setup: build the locked profile, wire the git hooks
+devenv shell
 ```
 
-Once mise is installed, it will automatically use the tool versions defined in `mise.toml`.
+Once inside the shell (or with `.devenv/profile/bin` on PATH), every
+task and guard runs on the pinned tools -- never on whatever the
+machine happens to have.
 
 ## Installation
 
@@ -31,7 +34,7 @@ Once mise is installed, it will automatically use the tool versions defined in `
 2.  **Install dependencies:**
 
     ```bash
-    mise run install
+    devenv tasks run deps:install
     ```
 
 ## Configuration
@@ -65,13 +68,13 @@ The relevant variables:
 
 ## Running the Application
 
-The app runs in containers; `mise run dev` is the easiest way to start:
+The app runs in containers; `devenv tasks run app:dev` is the easiest way to start:
 
 ```bash
-mise run dev
+devenv tasks run app:dev
 ```
 
-This starts the docker dev stack (server + client, attached). Source is bind-mounted, so code edits are picked up live by `bun --watch` (server) and vite HMR (client) -- no rebuild needed. The dev database lives in the `dev-data` named volume, never in the repo. After changing dependencies, run `mise run dev-refresh` to rebuild the dev images. To blow the dev DB away entirely, run `mise run nuke-db -- dev` (stops the stack and deletes the volume; a fresh schema is created on the next start).
+This starts the docker dev stack (server + client, attached). Source is bind-mounted, so code edits are picked up live by `bun --watch` (server) and vite HMR (client) -- no rebuild needed. The dev database lives in the `dev-data` named volume, never in the repo. After changing dependencies, run `devenv tasks run app:dev-refresh` to rebuild the dev images. To blow the dev DB away entirely, run `tools/nuke-db.sh -- dev` (stops the stack and deletes the volume; a fresh schema is created on the next start).
 
 > The dev stack publishes ports 3000/4000 on the host -- stop any locally-running servers first (the `predev` bun script does this when running outside docker).
 >
@@ -79,13 +82,13 @@ This starts the docker dev stack (server + client, attached). Source is bind-mou
 > `predev` (3000+4000) and `pretest:e2e*` (4000). Never run them while a dev
 > stack or manual server on those ports belongs to someone else -- check
 > `lsof -ti:3000,4000` first. (The prod stack never collides: single
-> published port, default 8080. `mise run ci` no longer starts or kills any
+> published port, default 8080. `devenv tasks run ci:all` no longer starts or kills any
 > local servers -- its tests run in the dockerized test stack.)
 
 ### Run one service at a time
 
 The dev stack's services are just compose services -- start either one
-attached directly (no dedicated mise task for this):
+attached directly (no dedicated task for this):
 
 ```bash
 docker compose up server
@@ -95,10 +98,10 @@ docker compose up client
 ### Production stack
 
 ```bash
-mise run prod        # build + start (detached), single published port (default 8080, behind Caddy)
-mise run prod-logs   # follow logs
-mise run prod-stop   # stop (prod-data volume is kept)
-mise run nuke-db -- prod   # PERMANENTLY delete the prod DB (stops the stack, deletes prod-data)
+devenv tasks run app:prod        # build + start (detached), single published port (default 8080, behind Caddy)
+devenv tasks run app:prod-logs   # follow logs
+devenv tasks run app:prod-stop   # stop (prod-data volume is kept)
+tools/nuke-db.sh -- prod   # PERMANENTLY delete the prod DB (stops the stack, deletes prod-data)
 ```
 
 ## Development URLs
@@ -110,65 +113,73 @@ mise run nuke-db -- prod   # PERMANENTLY delete the prod DB (stops the stack, de
 *   **API explorer**: `http://localhost:4000/api/docs` -- Swagger UI over the
     spec, served by the API server (ADR-024); `/api/docs` also works behind
     the prod proxy, unlike the root-level spec URLs
-*   **Storybook**: `http://localhost:6006` (`mise run storybook` -- local, not dockerized)
+*   **Storybook**: `http://localhost:6006` (`devenv tasks run app:storybook` -- local, not dockerized)
 
 ## Available Tasks
 
-All tasks are run via `mise run <task>` (pass arguments with `mise run <task> -- <args>`). App-running tasks (dev, prod, tests) execute in containers and never touch your host environment; repo-management tasks (install, format, lint, type-check, build, clean, ci) run locally against the working tree. Anything with real logic behind it lives in the `tools/` scripts (build, build-images, clean, update-version, release, test-stack, ci) -- mise tasks are thin aliases over those, so you can also call the scripts directly.
+All tasks are run via `devenv tasks run <task>`. Arg-taking operations
+(nuke-db, build-images, update-version, release, changelog) run their
+script directly -- the scripts find the repo root themselves.
+App-running tasks (dev, prod, tests) execute in containers and never
+touch your host environment; repo-management tasks (install, format,
+lint, type-check, build, clean, ci) run locally against the working
+tree. Anything with real logic behind it lives in the `tools/` scripts
+-- devenv tasks are thin aliases over those, so you can also call the
+scripts directly.
 
 ### Dependencies
 | Task | Description |
 |------|-------------|
-| `mise run install` | Install all dependencies (`bun install`) |
-| `mise run install-ci` | Install with a frozen lockfile (what CI uses) |
-| `mise run install-playwright` | Install Playwright browsers (local runs only; the docker test image bundles Chromium). Arch Linux hosts: run `tools/setup-playwright-arch.sh` first -- it bridges the system libs Playwright's browsers expect |
+| `devenv tasks run deps:install` | Install all dependencies (`bun install`) |
+| `devenv tasks run deps:install-ci` | Install with a frozen lockfile (what CI uses) |
+| `devenv tasks run deps:install-playwright` | Install Playwright browsers (local runs only; the docker test image bundles Chromium). Arch Linux hosts: run `tools/setup-playwright-arch.sh` first -- it bridges the system libs Playwright's browsers expect |
 
 ### Dev / prod servers (dockerized)
 | Task | Description |
 |------|-------------|
-| `mise run dev` | Start the docker dev stack (server + client, attached) |
-| `mise run dev-refresh` | Rebuild dev images and recreate dev containers (after changing dependencies) |
-| `mise run prod` / `mise run prod-stop` / `mise run prod-logs` | Build+start / stop / follow the docker prod stack |
-| `mise run nuke-db` | PERMANENTLY delete the dev or prod database: stops the stack, deletes the `dev-data` / `prod-data` volume (`--yes` skips the typed confirmation) |
-| `mise run storybook` | Start Storybook (port 6006, local) |
+| `devenv tasks run app:dev` | Start the docker dev stack (server + client, attached) |
+| `devenv tasks run app:dev-refresh` | Rebuild dev images and recreate dev containers (after changing dependencies) |
+| `devenv tasks run app:prod` / `devenv tasks run app:prod-stop` / `devenv tasks run app:prod-logs` | Build+start / stop / follow the docker prod stack |
+| `tools/nuke-db.sh` | PERMANENTLY delete the dev or prod database: stops the stack, deletes the `dev-data` / `prod-data` volume (`--yes` skips the typed confirmation) |
+| `devenv tasks run app:storybook` | Start Storybook (port 6006, local) |
 
 ### Code quality (local)
 | Task | Description |
 |------|-------------|
-| `mise run format` | Format all files with Biome (auto-fix) |
-| `mise run lint` | Lint all files with Biome (auto-fix) |
-| `mise run biome-check` | Check lint + format without auto-fix (CI mode) |
-| `mise run spellcheck` | Spell-check the codebase with cspell |
-| `mise run check-links` | Verify all markdown/source links resolve (lychee) |
-| `mise run scan-secrets` | Scan the working tree for secrets (gitleaks) |
-| `mise run type-check` | Type-check all packages |
-| `mise run svelte-check` | Svelte diagnostics (a11y, unused CSS, runes misuse) -- fails on warnings |
-| `mise run security` | Run `bun audit` |
+| `devenv tasks run quality:format` | Format all files with Biome (auto-fix) |
+| `devenv tasks run quality:lint` | Lint all files with Biome (auto-fix) |
+| `devenv tasks run quality:check` | Check lint + format without auto-fix (CI mode) |
+| `devenv tasks run quality:spellcheck` | Spell-check the codebase with cspell |
+| `devenv tasks run quality:links` | Verify all markdown/source links resolve (lychee) |
+| `devenv tasks run quality:secrets` | Scan the working tree for secrets (gitleaks) |
+| `devenv tasks run quality:types` | Type-check all packages |
+| `devenv tasks run quality:svelte` | Svelte diagnostics (a11y, unused CSS, runes misuse) -- fails on warnings |
+| `devenv tasks run maintain:security` | Run `bun audit` |
 
 ### Testing
 | Task | Description |
 |------|-------------|
-| `mise run test` | Run all unit tests in a container |
-| `mise run test-e2e` | Run Playwright e2e + api tests in the docker test stack |
-| `mise run test-all` | Run unit tests + Playwright e2e + api tests in the docker test stack |
-| `mise run test-watch` | Run unit tests in watch mode (local) |
-| `mise run test-coverage` | Run unit tests with coverage (local) |
+| `devenv tasks run test:unit` | Run all unit tests in a container |
+| `devenv tasks run test:e2e` | Run Playwright e2e + api tests in the docker test stack |
+| `devenv tasks run test:all` | Run unit tests + Playwright e2e + api tests in the docker test stack |
+| `devenv tasks run test:watch` | Run unit tests in watch mode (local) |
+| `devenv tasks run test:coverage` | Run unit tests with coverage (local) |
 
 The docker test stack (`compose.test.yaml`) is fully self-contained: no bind mounts, no named volumes, `STORAGE_ADAPTER=memory`, and the bundled Chromium from the Playwright image. Local Playwright runs (`bun run test:e2e`) auto-start an ephemeral in-memory server; `bun run test:e2e:no-server` skips spawning servers and attaches to an already-running stack.
 
 ### Build / clean / CI / release / maintenance
 | Task | Description |
 |------|-------------|
-| `mise run build` | Build the app packages locally (server via bun build, client via vite) + client bundle-size budget (`tools/build.sh`) |
-| `mise run build-images` | Build docker images without starting a stack: `dev` / `test` / `prod` / `all` (`tools/build-images.sh`) |
-| `mise run build-storybook` | Build Storybook |
-| `mise run clean` | Remove all build artifacts, caches, and node_modules (`tools/clean-repo.sh`; `-n` for a dry run) |
-| `mise run ci` | Full local CI mirror -- mirrors GitHub Actions, fully dockerized tests (`tools/ci.sh`) |
-| `mise run update-version` | Bump the version in all four package.json files + bun.lock: `major` / `minor` / `patch` / `X.Y.Z` (`tools/update-version.sh`) |
-| `mise run release` | Cut a release through a PR: quality gates + version bump + CHANGELOG section, then a tag on the merge commit + the GitHub Release; `--notes-file` is required -- the section, the tag, and the release all carry one hand-written text (`tools/release.sh`; `--full` adds the dockerized integration suite) |
-| `mise run doctor` | Pre-flight environment check: tool pins, cross-file version sync (mise.toml/Dockerfile/bun.lock), docker, ports, repo state (`tools/doctor.sh`) |
-| `mise run update-deps` | Update dependencies the safe way (per-workspace `bun update`; `--fresh` re-resolves the lockfile to pull transitive fixes; gates after) (`tools/update-deps.sh`) |
-| `mise run changelog` | Generate release-note drafts from the commit log; `--write` prepends the section to CHANGELOG.md, `--notes-file` ships a hand-written final (`tools/changelog.sh`) |
+| `devenv tasks run build:packages` | Build the app packages locally (server via bun build, client via vite) + client bundle-size budget (`tools/build.sh`) |
+| `tools/build-images.sh` | Build docker images without starting a stack: `dev` / `test` / `prod` / `all` (`tools/build-images.sh`) |
+| `devenv tasks run build:storybook` | Build Storybook |
+| `devenv tasks run maintain:clean` | Remove all build artifacts, caches, and node_modules (`tools/clean-repo.sh`; `-n` for a dry run) |
+| `devenv tasks run ci:all` | Full local CI mirror -- mirrors GitHub Actions, fully dockerized tests (`tools/ci.sh`) |
+| `tools/update-version.sh` | Bump the version in all four package.json files + bun.lock: `major` / `minor` / `patch` / `X.Y.Z` (`tools/update-version.sh`) |
+| `tools/release.sh` | Cut a release through a PR: quality gates + version bump + CHANGELOG section, then a tag on the merge commit + the GitHub Release; `--notes-file` is required -- the section, the tag, and the release all carry one hand-written text (`tools/release.sh`; `--full` adds the dockerized integration suite) |
+| `devenv tasks run maintain:doctor` | Pre-flight environment check: tool pins, cross-file version sync (mise.toml/Dockerfile/bun.lock), docker, ports, repo state (`tools/doctor.sh`) |
+| `devenv tasks run maintain:update-deps` | Update dependencies the safe way (per-workspace `bun update`; `--fresh` re-resolves the lockfile to pull transitive fixes; gates after) (`tools/update-deps.sh`) |
+| `tools/changelog.sh` | Generate release-note drafts from the commit log; `--write` prepends the section to CHANGELOG.md, `--notes-file` ships a hand-written final (`tools/changelog.sh`) |
 
 ---
 

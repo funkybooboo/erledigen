@@ -17,8 +17,8 @@ validated on every PR by CI.
 - Doc index: [docs/build/README.md](docs/build/README.md)
 - Workflow -- `wt` worktrees, branches, pull requests, commit rules:
   [docs/build/standards/git-workflow.md](docs/build/standards/git-workflow.md)
-- How everything runs (mise tasks, docker stacks, ports):
-  [mise.toml](mise.toml), [README.md](README.md),
+- How everything runs (devenv tasks, docker stacks, ports):
+  [devenv.nix](devenv.nix), [README.md](README.md),
   [docs/build/process/getting-started.md](docs/build/process/getting-started.md)
 - Test layers and how to run them: [tests/README.md](tests/README.md)
 - Conventions: [code-standards.md](docs/build/standards/code-standards.md) and

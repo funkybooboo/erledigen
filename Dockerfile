@@ -15,12 +15,12 @@
 #                     system deps) + bun + source; runs the Playwright suites
 #                     against the compose test stack.
 #
-# Version pins (bun matches mise.toml; playwright must match bun.lock):
-#   BUN_VERSION        -- also keep mise.toml in sync
+# Version pins (bun matches the devenv lock; playwright must match bun.lock):
+#   BUN_VERSION        -- also keep devenv.lock's bun in sync (doctor warns on drift)
 #   PLAYWRIGHT_VERSION -- must equal the @playwright/test version in bun.lock
 # =============================================================================
 
-ARG BUN_VERSION=1.3.14
+ARG BUN_VERSION=1.4.5
 ARG PLAYWRIGHT_VERSION=1.63.0
 
 # ---- bun binary sources -----------------------------------------------------

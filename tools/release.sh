@@ -198,7 +198,7 @@ commit and the GitHub Release is created from the same notes.
 Post-release manual steps (see tools/release.sh output):
 - re-shoot \`docs/assets/screenshot.png\` + \`docs/assets/social-preview.png\`
   against the released app and open a small docs PR
-- \`mise run dev-refresh\` if a dev stack is running pre-release images" \
+- \`devenv tasks run app:dev-refresh\` if a dev stack is running pre-release images" \
     --base main
 
 step "Merging when the required checks pass"
@@ -283,4 +283,4 @@ note "Manual post-release steps:"
 note "  1. Re-shoot docs/assets/screenshot.png and"
 note "     docs/assets/social-preview.png against the released app, then"
 note "     open a small docs PR with the new images (every release)."
-note "  2. If a dev stack is running pre-release images: mise run dev-refresh."
+note "  2. If a dev stack is running pre-release images: devenv tasks run app:dev-refresh."

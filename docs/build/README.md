@@ -4,7 +4,7 @@ For developers -- how to work on erledigen itself.
 
 ## Start Here
 
-- [Getting Started](./process/getting-started.md) -- setup, mise tasks, running the app
+- [Getting Started](./process/getting-started.md) -- setup, devenv tasks, running the app
 - [Architecture](./architecture/architecture.md) -- monorepo, adapter pattern, domain model notes
 - [Philosophy](./standards/philosophy.md) -- feature-by-feature, TDD, core principles
 

@@ -77,7 +77,8 @@
             "!**/storybook-static",
             "!**/playwright-report",
             "!**/test-results",
-            "!**/.svelte-kit"
+            "!**/.svelte-kit",
+            "!**/.devenv"
         ]
     }
 }

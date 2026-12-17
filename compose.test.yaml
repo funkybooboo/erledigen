@@ -13,7 +13,7 @@
 #   e2e          -- Playwright runner (e2e + api projects), bundled Chromium
 #   unit         -- bun unit tests (one-shot)
 #
-# Usage (mise wraps these -- see mise.toml):
+# Usage (devenv tasks wrap these -- see devenv.nix):
 #   docker compose -f compose.test.yaml build
 #   docker compose -f compose.test.yaml up -d server-test client-test
 #   docker compose -f compose.test.yaml run --rm e2e

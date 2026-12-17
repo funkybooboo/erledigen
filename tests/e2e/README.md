@@ -6,7 +6,7 @@ This directory contains the end-to-end tests for the Erledigen application, whic
 
 ```bash
 # Dockerized (recommended): builds the self-contained test stack
-mise run test-e2e
+devenv tasks run test:e2e
 
 # Local: spawns an ephemeral in-memory server + client, then runs the tests
 bun run test:e2e

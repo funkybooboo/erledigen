@@ -138,4 +138,4 @@ the date is the only bridge between parked work and the calendar.
 - **plans:** two new UX-audit findings get their roadmap homes (#39)
 
 Release notes, newest first. Every release appends its section here via
-`tools/changelog.sh --write` (see `mise run changelog`).
+`tools/changelog.sh --write` (see `tools/changelog.sh`).

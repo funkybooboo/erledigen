@@ -41,8 +41,8 @@ being true, fix it or delete it.
 - **Dash lists**, 2-space nesting; code blocks always name their language.
 - **Soft line-length limit of 100 characters** (long URLs, tables, and code
   blocks exempt).
-- Links must resolve -- `mise run check-links` (lychee) runs in CI.
-- Spelling must pass `mise run spellcheck` (cspell; add project terms to
+- Links must resolve -- `devenv tasks run quality:links` (lychee) runs in CI.
+- Spelling must pass `devenv tasks run quality:spellcheck` (cspell; add project terms to
   `cspell.json`).
 - Examples in docs must be real. Never document a feature, command, or file
   that does not exist in the repo.

@@ -12,7 +12,7 @@
 #   tools/nuke-db.sh prod           stop the prod stack, delete its DB volume
 #   tools/nuke-db.sh --yes dev      skip the confirmation prompt
 #
-# After a nuke, the next `mise run dev` / `mise run prod` recreates the
+# After a nuke, the next `devenv tasks run app:dev` / `devenv tasks run app:prod` recreates the
 # volume and the server's boot migrations create a fresh, empty schema.
 #
 # Notes:
@@ -60,12 +60,12 @@ case "$STACK" in
 dev)
     COMPOSE_FILE="$REPO_ROOT/compose.yaml"
     VOLUME="erledigen_dev-data"
-    RESTART_HINT="mise run dev"
+    RESTART_HINT="devenv tasks run app:dev"
     ;;
 prod)
     COMPOSE_FILE="$REPO_ROOT/compose.prod.yaml"
     VOLUME="erledigen-prod_prod-data"
-    RESTART_HINT="mise run prod"
+    RESTART_HINT="devenv tasks run app:prod"
     ;;
 esac
 

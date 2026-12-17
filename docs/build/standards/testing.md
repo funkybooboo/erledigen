@@ -78,7 +78,7 @@ Arrange-Act-Assert structure.
 
 Browser e2e specs plus a black-box `api` project that drives the real Bun
 server (`STORAGE_ADAPTER=memory`) over HTTP. Runs dockerized via
-`mise run test-e2e`; local `bun run test:e2e` auto-starts an ephemeral
+`devenv tasks run test:e2e`; local `bun run test:e2e` auto-starts an ephemeral
 in-memory server. See [tests/README.md](../../../tests/README.md) before
 running locally -- the dockerized stack is the reliable path, and two
 Playwright sessions against one server pollute each other.
@@ -131,8 +131,8 @@ Performance suites beyond the bundle budget are planned; the gates
 above are what is enforced today.
 
 ```bash
-mise run test          # unit tests (dockerized)
-mise run test-e2e      # Playwright e2e + api (docker test stack)
-mise run test-all      # unit + Playwright in the docker test stack
-mise run ci            # full local CI mirror
+devenv tasks run test:unit          # unit tests (dockerized)
+devenv tasks run test:e2e      # Playwright e2e + api (docker test stack)
+devenv tasks run test:all      # unit + Playwright in the docker test stack
+devenv tasks run ci:all            # full local CI mirror
 ```

@@ -1,6 +1,6 @@
 # lychee link checker config.
-# Run locally: `mise run check-links` (lychee is installed via mise).
-# Runs in CI as part of `mise run ci`.
+# Run locally: `devenv tasks run quality:links` (lychee is pinned by devenv).
+# Runs in CI as part of `devenv tasks run ci:all`.
 
 # Skip these paths entirely (regex on file paths).
 exclude_path = [
@@ -24,6 +24,7 @@ exclude_path = [
 # but are valid for humans. A real break (404/410) on these would still be
 # caught; we only skip the bot-block false positive.
 exclude = [
+    ".devenv/**
     "^https?://(www\\.)?npmjs\\.com/",
     "^https?://(www\\.)?medium\\.com/",
     "^https?://herbertograca\\.com/",

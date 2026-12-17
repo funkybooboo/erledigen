@@ -102,30 +102,33 @@ compose.prod.yaml down` stops the stack and keeps your data.
 
 ### Development
 
-This project uses [mise](https://mise.jdx.dev) as its task runner and
-tool version manager. Install it first, then:
+This project uses [devenv](https://devenv.sh) on nix as its locked
+runtime and task registry (bun, gitleaks, and lychee are pinned by
+`devenv.lock`; one `devenv shell` builds the profile and wires the
+git hooks). Install [nix](https://determinate.systems/nix-installer/)
+first, then:
 
 ```bash
-mise run install   # dependencies
-mise run dev       # docker dev stack: client on :3000, server on :4000
+devenv tasks run deps:install   # dependencies
+devenv tasks run app:dev       # docker dev stack: client on :3000, server on :4000
 ```
 
 #### Common tasks
 
 | Command | What it does |
 |---------|--------------|
-| `mise run dev` | Start the docker dev stack (server + client) |
-| `mise run prod` / `prod-stop` | Build + start / stop the docker prod stack |
-| `mise run dev-refresh` | Rebuild dev images after changing dependencies |
-| `mise run nuke-db` | Permanently delete the dev or prod database volume |
-| `mise run lint` / `format` | Biome lint / format (auto-fix) |
-| `mise run type-check` | Type-check all packages |
-| `mise run test` | Run all unit tests in a container |
-| `mise run test-e2e` | Playwright e2e + api tests in the docker test stack |
-| `mise run build` | Build all packages + client bundle-size budget |
-| `mise run ci` | Full local CI mirror |
-| `mise run doctor` | Pre-flight environment check |
-| `mise run release` | Cut a release: gates + version bump + PR + tag |
+| `devenv tasks run app:dev` | Start the docker dev stack (server + client) |
+| `devenv tasks run app:prod` / `prod-stop` | Build + start / stop the docker prod stack |
+| `devenv tasks run app:dev-refresh` | Rebuild dev images after changing dependencies |
+| `tools/nuke-db.sh` | Permanently delete the dev or prod database volume |
+| `devenv tasks run quality:lint` / `format` | Biome lint / format (auto-fix) |
+| `devenv tasks run quality:types` | Type-check all packages |
+| `devenv tasks run test:unit` | Run all unit tests in a container |
+| `devenv tasks run test:e2e` | Playwright e2e + api tests in the docker test stack |
+| `devenv tasks run build:packages` | Build all packages + client bundle-size budget |
+| `devenv tasks run ci:all` | Full local CI mirror |
+| `devenv tasks run maintain:doctor` | Pre-flight environment check |
+| `tools/release.sh` | Cut a release: gates + version bump + PR + tag |
 
 App-running tasks (dev, prod, tests) execute in containers and never
 touch your host environment. The [full task list](./docs/build/process/getting-started.md)
@@ -156,9 +159,10 @@ split-origin deployment.
 no published ports, `STORAGE_ADAPTER=memory`, Chromium bundled in the
 runner image.
 
-Version pins to keep in sync: `BUN_VERSION` in the `Dockerfile` must match
-`[tools] bun` in `mise.toml`; `PLAYWRIGHT_VERSION` must match the
-`@playwright/test` version in `bun.lock`.
+Version pins to keep in sync: `BUN_VERSION` in the `Dockerfile` should
+track the bun in `devenv.lock` (the doctor warns on drift);
+`PLAYWRIGHT_VERSION` must match the `@playwright/test` version in
+`bun.lock`.
 
 ## Layout
 
