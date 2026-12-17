@@ -4,6 +4,7 @@
     "language": "en",
     "ignorePaths": [
         ".devenv",
+        "tools/selftest.sh",
         "node_modules",
         "**/node_modules",
         "**/dist",
@@ -30,13 +31,9 @@
         "selftest",
         "toolbelt",
         "AUTOINCREMENT",
-
         "resequences",
-
         "prerendering",
-
         "prerendered",
-
         "browsable",
         "Adlam",
         "Analysing",

@@ -31,7 +31,7 @@ escalate the mechanism, prove it fires, record the row) lives in
 | the roadmap is the sole plan-of-record; doc claims catch up in the release close-out | roadmap-as-sole-tracker structure (plans/roadmap.md) | 93152c6 267c9e1 458a766 |
 | image builds are exercised on every PR, not just at release | CI e2e job builds compose.test.yaml images from scratch | f7af575 |
 | commit header is Conventional Commits and cites the story it serves (Story: USE/HOST/BUILD-nn; chore(release) exempt -- the release cites every story it ships) | tools/commitlint.sh via .githooks/commit-msg | b315e55 (the Story-footer rule taught by the npm commitlint); probed live 2026-12-17 (selftest) |
-| no secrets in commits | gitleaks via .githooks/pre-commit + the CI scan-secrets step | d52cdff (the pre-commit scan's arrival); probed live 2026-12-17 (selftest) |
+| no secrets in commits | gitleaks via .githooks/pre-commit + the CI scan-secrets step | d52cdff (the pre-commit scan's arrival); probed live 2026-12-17 (selftest) -- which also caught that the config defined no rules and every scan had been vacuously green; the default ruleset is extended since, probed by the staged PEM finding |
 | staged changes pass Biome + cspell before they land | lint-staged via .githooks/pre-commit | 41e01f7 (lint-staged's arrival); probed live 2026-12-17 (selftest) |
 | shell files parse, tracked text stays pure ASCII, compose YAML parses, grep -c counts in error-exit contexts carry or-true | tools/lint.sh (guard:lint, pre-commit, CI) | probed live 2026-12-17 (selftest) -- introduced with BUILD-7 |
 | every enforced rule has an enforcer and a live proof, and this table is never empty | tools/rulebook.sh check | probed live 2026-12-17 (selftest) |
