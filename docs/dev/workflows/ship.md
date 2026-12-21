@@ -6,19 +6,23 @@ a fact, not a feeling.
 
 ## The ritual
 
-1. **Flip the story's status to done.** The story file stays in
+1. **Ask the docs question.** Every code change asks: does a doc
+   claim this change touches still hold? The doc updates ride the
+   same PR as the code that changed the truth -- code, tests, and
+   docs land together (the documentation standards' rule).
+2. **Flip the story's status to done.** The story file stays in
    [plans/stories/](../../../plans/stories/) -- shipped stories
    are records, and the file is the record.
-2. **Write the dated record.** One file in
+3. **Write the dated record.** One file in
    [plans/history/](../../../plans/history/README.md):
    `YYYY-MM-DD-<story-or-version>.md`. What shipped, what it
    changed for the role it serves, anything learned that a future
    reader needs.
-3. **Add the changelog entry.** `CHANGELOG.md`, under the version
+4. **Add the changelog entry.** `CHANGELOG.md`, under the version
    the change ships in. Changelogs are for humans: curated, notable
    changes only -- not a git log dump. Entries link to the dated
    history record when a reader would want the detail.
-4. **Release.** A version ships through a PR:
+5. **Release.** A version ships through a PR:
    `tools/release.sh` runs the gates, bumps the version everywhere,
    drafts the changelog PR, waits for the squash-merge, then tags
    the merge commit and creates the GitHub Release. The steps
