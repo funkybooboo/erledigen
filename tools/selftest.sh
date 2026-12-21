@@ -16,7 +16,8 @@
 # a store missing both refetch paths; the lint gate fails on a real
 # shell syntax error, a real non-ASCII file, a real yaml
 # in-plain-scalar trap, a real unguarded grep -c, and a real
-# retired-tool name in a living doc. Then the
+# retired-tool name in a living doc; the hook's secret step tells
+# a finding from a tool failure. Then the
 # unmodified gate passes green.
 #
 # Not probed, and why: lychee (network-bound, CI runs it), and the
@@ -187,6 +188,15 @@ git add selftest-tmp-key.txt
 expect_output "gitleaks" "leaks found" \
     gitleaks protect --staged --source . --config .gitleaks.toml \
         --no-banner --redact
+# the hook's secret step tells a finding from a tool failure: a
+# staged real key reports a secret; a scan that could not run
+# reports the failure, never "secret detected" (exit codes alone
+# cannot tell them apart -- both are 1 -- so the step reads the
+# output, and both branches are probed here with the real binary)
+expect_output "hook secret step (a finding)" "secret detected" \
+    tools/secret-scan.sh .gitleaks.toml
+expect_output "hook secret step (a tool failure)" "failed to run" \
+    tools/secret-scan.sh /nonexistent.toml
 cleanup
 
 # 4. lint-staged: a staged Biome error and a staged unknown word.
