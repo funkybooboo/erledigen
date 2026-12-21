@@ -12,6 +12,22 @@ these pointers accurate. Every enforced rule pairs with its enforcer and
 proof in [RULEBOOK.md](RULEBOOK.md), managed by `tools/rulebook.sh` and
 validated on every PR by CI.
 
+## Setup
+
+```bash
+devenv shell          # one-time setup: builds the locked runtime, wires git hooks
+devenv tasks run deps:install   # then install the JS dependencies
+```
+
+## Commands
+
+```bash
+devenv tasks run guard:lint         # the lint gate: shell syntax, ascii, yaml, dead words, rulebook
+devenv tasks run guard:selftest    # every guard fired on a real violation, then green
+devenv tasks run test:unit          # the unit suites; devenv tasks list shows the rest
+devenv tasks run app:dev           # the dev stack, containers and all
+```
+
 ## Start here
 
 - Doc index: [docs/build/README.md](docs/build/README.md)

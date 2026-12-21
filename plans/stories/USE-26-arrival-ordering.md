@@ -9,16 +9,25 @@ my back.
 **Version**: v0.17.0
 
 ## Acceptance criteria
-- [ ] Routine order drives arrival order of fresh instances on a day
-- [ ] A task created with a time slots in by time among the day's
-      timed tasks; untimed arrivals land at the bottom
-- [ ] Both apply to ARRIVALS only -- once I drag a row, that
-      placement is mine forever
-- [ ] The priority sort mode is RETIRED (a v0.6.0 reversal, like the
-      Kanban reversal): continuous sorts violate manual sovereignty;
-      p1/p2/p3 stay as colored tags
+
+- [ ] Given fresh instances on a day, when they arrive, then
+      routine order drives their arrival position.
+- [ ] Given a task created with a time, when it lands, then it
+      slots in by time among the day's timed tasks; untimed
+      arrivals land at the bottom.
+- [ ] Given a dragged row, when the drag settles, then that
+      placement is mine forever -- both rules apply to ARRIVALS
+      only, never to existing rows.
+- [ ] Given the priority sort mode, when v0.17.0 ships, then it is
+      RETIRED (a v0.6.0-style reversal): continuous sorts violate
+      manual sovereignty; p1/p2/p3 stay as colored tags.
 
 ## Notes
 
 ADR-013: automation only ever positions arrivals, never existing
 rows. System rule 5 made real.
+
+Cross-cutting: weighs reliability -- arrival placement must be
+idempotent and must not reorder on re-render or refetch (the
+store-coverage paths are its fence); no new exposure; no new a11y
+surface.

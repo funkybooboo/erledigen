@@ -15,7 +15,8 @@
 # error and a staged unknown word; the store-coverage check rejects
 # a store missing both refetch paths; the lint gate fails on a real
 # shell syntax error, a real non-ASCII file, a real yaml
-# in-plain-scalar trap, and a real unguarded grep -c. Then the
+# in-plain-scalar trap, a real unguarded grep -c, and a real
+# retired-tool name in a living doc. Then the
 # unmodified gate passes green.
 #
 # Not probed, and why: lychee (network-bound, CI runs it), and the
@@ -95,6 +96,8 @@ TMP=$(mktemp -d)
 
 # The probes stage bad files; this removes them whatever happens.
 STAGED_MD="selftest-tmp-bad.$MDEXT"
+# the dead-words probe must sit inside a scanned living-docs path
+DEAD_TMP="docs/selftest-tmp-dead.$MDEXT"
 # the yaml probe file must match the gate's ^compose filter
 STAGED_YML="compose.selftest-tmp.$YMLEXT"
 STORE_TMP="packages/client/src/lib/stores/selftestTmpStore.svelte.ts"
@@ -114,6 +117,7 @@ cleanup() {
         "$REPO_ROOT/$BIOME_TMP" \
         "$REPO_ROOT/$STAGED_MD" \
         "$REPO_ROOT/$STAGED_YML" \
+        "$REPO_ROOT/$DEAD_TMP" \
         "$REPO_ROOT/tools/selftest-tmp-bad.sh" \
         "$REPO_ROOT/tools/selftest-tmp-trap.sh" \
         "$REPO_ROOT/$STORE_TMP"
@@ -226,6 +230,8 @@ expect_output "grep-c trap" "tools/selftest-tmp-trap.sh" tools/lint.sh
 rm -f tools/selftest-tmp-trap.sh
 expect_output "ascii" "$STAGED_MD" tools/lint.sh
 expect_output "yaml" "$STAGED_YML" tools/lint.sh
+printf 'run the old registry tool: mi%se\n' "$(printf s)" >"$DEAD_TMP"
+expect_output "dead words" "$DEAD_TMP" tools/lint.sh
 cleanup
 
 # 7. The unmodified gate passes clean and leaves no trace.

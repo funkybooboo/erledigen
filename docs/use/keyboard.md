@@ -35,7 +35,7 @@ conveniences; the keyboard equivalents are the inline editors:
 
 The Someday panel opens and closes with `Ctrl`+`\` (or `Cmd`+`\`).
 Inside it, the same `j`/`k` focus and `r`/`m` editors work, and the
-"+ add group" and rename controls are plain inputs reached by `Tab`.
+"+ add list" and rename controls are plain inputs reached by `Tab`.
 
 ## Modals
 
@@ -49,10 +49,10 @@ Inside it, the same `j`/`k` focus and `r`/`m` editors work, and the
   dialog body itself is a focus stop, so long dialogs scroll with the
   arrow keys when nothing else is focused
 
-In the Projects board, every card date has a date field and the
-blocked-by control is a picker -- the drag columns are a pointer
-shortcut, not the only path. In the Calendar, every day cell is a
-button announced by its full date ("October 15, 2026").
+In the Projects home, the start and due dates are plain date inputs
+reached by `Tab` -- nothing there needs a drag. In the Calendar,
+every day cell is a button announced by its full date
+("October 15, 2026").
 
 ## Remapping
 

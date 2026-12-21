@@ -176,7 +176,7 @@ The docker test stack (`compose.test.yaml`) is fully self-contained: no bind mou
 | `devenv tasks run ci:all` | Full local CI mirror -- mirrors GitHub Actions, fully dockerized tests (`tools/ci.sh`) |
 | `tools/update-version.sh` | Bump the version in all four package.json files + bun.lock: `major` / `minor` / `patch` / `X.Y.Z` (`tools/update-version.sh`) |
 | `tools/release.sh` | Cut a release through a PR: quality gates + version bump + CHANGELOG section, then a tag on the merge commit + the GitHub Release; `--notes-file` is required -- the section, the tag, and the release all carry one hand-written text (`tools/release.sh`; `--full` adds the dockerized integration suite) |
-| `devenv tasks run maintain:doctor` | Pre-flight environment check: tool pins, cross-file version sync (mise.toml/Dockerfile/bun.lock), docker, ports, repo state (`tools/doctor.sh`) |
+| `devenv tasks run maintain:doctor` | Pre-flight environment check: tool pins, cross-file version sync (devenv.nix profile vs Dockerfile/bun.lock), docker, ports, repo state (`tools/doctor.sh`) |
 | `devenv tasks run maintain:update-deps` | Update dependencies the safe way (per-workspace `bun update`; `--fresh` re-resolves the lockfile to pull transitive fixes; gates after) (`tools/update-deps.sh`) |
 | `tools/changelog.sh` | Generate release-note drafts from the commit log; `--write` prepends the section to CHANGELOG.md, `--notes-file` ships a hand-written final (`tools/changelog.sh`) |
 

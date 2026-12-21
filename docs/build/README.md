@@ -17,6 +17,7 @@ For developers -- how to work on erledigen itself.
 - [Internationalization](./standards/i18n.md) -- message files, plural/format rules, and adding a language
 - [Git Workflow](./standards/git-workflow.md) -- wt worktrees, commits, PRs
 - [Documentation Standards](./standards/documentation-standards.md) -- how these docs are written
+- [Writing Standards](./standards/writing.md) -- how every file in the repo is written: prose, comments, stories
 
 ## Workflows
 

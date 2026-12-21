@@ -94,6 +94,11 @@ Every document is exactly what its name says and names its role; if
 a fact lives in two places, one of them is wrong. When a document
 stops being true, fix it or delete it.
 
+The writing itself -- prose, comments, one sentence per line,
+ASCII -- is its own standard:
+[writing.md](./writing.md) governs every file in the repo, docs
+included.
+
 ## ADRs
 
 Significant architecture and product decisions are recorded as
