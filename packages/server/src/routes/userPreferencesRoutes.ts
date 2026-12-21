@@ -6,10 +6,14 @@ import type { Logger } from '@erledigen/shared';
 import { API_ROUTES, type UpdateUserPreferencesInput } from '@erledigen/shared';
 import type { UserPreferencesRepository } from '../adapters/data/UserPreferencesRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import { UpdateUserPreferencesSchema } from '../openapi/schemas/userPreferences';
 import { formatPreferencesAsText } from '../presentation/formatters';
-import { respondNegotiated, successResponse, withErrorHandling } from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+import {
+    respondNegotiated,
+    successResponse,
+    withErrorHandling,
+} from '../presentation/routeHelpers';
 
 export function registerUserPreferencesRoutes(
     server: HttpServer,

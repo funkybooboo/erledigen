@@ -4,7 +4,7 @@ import {
     keyFromParts,
     splitKey,
     weekdayOf,
-} from '../../utils/dateKeys';
+} from '../../dates/dateKeys';
 import type { DateProvider } from './DateProvider';
 
 /**

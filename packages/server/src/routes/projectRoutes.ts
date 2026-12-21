@@ -11,17 +11,17 @@ import {
 } from '@erledigen/shared';
 import type { ProjectRepository } from '../adapters/data/ProjectRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import { CreateProjectSchema, UpdateProjectSchema } from '../openapi/schemas/project';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatProjectsAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
 
 export function registerProjectRoutes(
     server: HttpServer,

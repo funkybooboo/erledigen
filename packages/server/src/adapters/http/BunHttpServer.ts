@@ -11,9 +11,9 @@ import {
     HTTP_REQUESTS_ACTIVE,
     HTTP_REQUESTS_TOTAL,
 } from '@erledigen/shared';
-import { pathToRegex } from '../../utils/pathUtils';
 import type { ConnectionManager } from '../ws/ConnectionManager';
 import type { HttpServer, HttpServerConfig } from './HttpServer';
+import { pathToRegex } from './pathUtils';
 import type { Guard, HttpRequest, HttpResponse, Middleware, RouteHandler } from './types';
 
 interface RouteEntry {

@@ -8,10 +8,10 @@
 
 import { API_ROUTES, type Logger } from '@erledigen/shared';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseQuery } from '../middleware/validate';
 import { ExportQuerySchema } from '../openapi/schemas/export';
+import { withErrorHandling } from '../presentation/routeHelpers';
 import type { ExportService } from '../services/ExportService';
-import { withErrorHandling } from '../utils/routeHelpers';
-import { parseQuery } from '../utils/validate';
 
 export function registerExportRoutes(
     server: HttpServer,

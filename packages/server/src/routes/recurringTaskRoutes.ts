@@ -12,23 +12,23 @@ import {
 } from '@erledigen/shared';
 import type { RecurringTaskRepository } from '../adapters/data/RecurringTaskRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import {
     AdoptTaskAsRecurringSchema,
     CreateRecurringTaskSchema,
     GenerateInstancesSchema,
     UpdateRecurringTaskSchema,
 } from '../openapi/schemas/recurringTask';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatRecurringTasksAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import type { RecurringTaskService } from '../services/RecurringTaskService';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
+import type { RecurringTaskService } from '../services/RecurringTaskService';
 
 export function registerRecurringTaskRoutes(
     server: HttpServer,

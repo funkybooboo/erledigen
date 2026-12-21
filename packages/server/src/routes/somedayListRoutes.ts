@@ -11,17 +11,17 @@ import {
 } from '@erledigen/shared';
 import type { SomedayListRepository } from '../adapters/data/SomedayListRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import { CreateSomedayListSchema, UpdateSomedayListSchema } from '../openapi/schemas/somedayList';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatListsAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
 
 export function registerSomedayListRoutes(
     server: HttpServer,

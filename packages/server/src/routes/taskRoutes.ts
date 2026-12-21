@@ -11,19 +11,19 @@ import {
 } from '@erledigen/shared';
 import type { TaskRepository } from '../adapters/data/TaskRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody, parseQuery } from '../middleware/validate';
 import { CreateTaskSchema, TaskQuerySchema, UpdateTaskSchema } from '../openapi/schemas/task';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatTasksAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import type { RecurringTaskService } from '../services/RecurringTaskService';
-import type { TaskService } from '../services/TaskService';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody, parseQuery } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
+import type { RecurringTaskService } from '../services/RecurringTaskService';
+import type { TaskService } from '../services/TaskService';
 
 export function registerTaskRoutes(
     server: HttpServer,

@@ -4,15 +4,15 @@
  * Pure functions for generating task occurrence dates from a RecurringTask
  * template. No I/O -- fully unit testable.
  *
- * All date math operates on `YYYY-MM-DD` keys via `utils/dateKeys` (pure
+ * All date math operates on `YYYY-MM-DD` keys via `dates/dateKeys` (pure
  * Gregorian `Date.UTC` arithmetic). Never parse keys with
  * `new Date('YYYY-MM-DD')` -- that is UTC midnight, which shifts the day
  * back by one in negative-offset zones (occurrence dates came back a day
  * early through the HTTP API when the server ran in UTC-6).
  */
 
+import { addDays, daysBetween, splitKey, weekdayOf } from '../dates/dateKeys';
 import type { RecurringTask } from '../types/recurringTask';
-import { addDays, daysBetween, splitKey, weekdayOf } from './dateKeys';
 
 /**
  * Generate occurrence dates for a recurring task within a date range (inclusive).

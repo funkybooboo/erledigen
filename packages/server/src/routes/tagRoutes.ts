@@ -7,12 +7,16 @@
 import type { Logger } from '@erledigen/shared';
 import { API_ROUTES, type WsServerEventMap } from '@erledigen/shared';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import { DeleteTagSchema, MergeTagsSchema, RenameTagSchema } from '../openapi/schemas/tag';
 import { formatTagInfoAsText, formatTagsAsText } from '../presentation/formatters';
+import {
+    respondNegotiated,
+    successResponse,
+    withErrorHandling,
+} from '../presentation/routeHelpers';
 import type { EventBus } from '../services/EventBus';
 import type { TagService } from '../services/TagService';
-import { respondNegotiated, successResponse, withErrorHandling } from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
 
 export function registerTagRoutes(
     server: HttpServer,
