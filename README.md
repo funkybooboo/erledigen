@@ -60,7 +60,7 @@ layout is a nod to [TeuxDeux](https://teuxdeux.com).
 And the details that make a daily list livable: sub-tasks with completion
 roll-up, incomplete tasks that roll forward marked *late*, project
 milestones, holidays with `.ics` import, a soft-delete trash, themes and
-accent schemes. The [user docs](./docs/use/README.md) cover all of it.
+accent schemes. The [user docs](./docs/user/README.md) cover all of it.
 
 ## One grammar everywhere
 
@@ -77,7 +77,7 @@ same language: text first, then qualifiers.
 ## Your data stays yours
 
 No accounts, no analytics, no telemetry -- in any deployment mode. That
-is [a written promise](./docs/use/privacy.md), not a default setting that
+is [a written promise](./docs/user/privacy.md), not a default setting that
 could change. Everything lives in your own SQLite database, and one JSON
 export captures all of it. Moving in is easy too: import from Todoist,
 Things 3, CSV, and iCal.
@@ -131,7 +131,7 @@ devenv tasks run app:dev       # docker dev stack: client on :3000, server on :4
 | `tools/release.sh` | Cut a release: gates + version bump + PR + tag |
 
 App-running tasks (dev, prod, tests) execute in containers and never
-touch your host environment. The [full task list](./docs/build/getting-started.md)
+touch your host environment. The [full task list](./docs/dev/getting-started.md)
 lives in the developer docs.
 
 ## Docker
@@ -187,16 +187,16 @@ Biome for lint and format.
 
 ## Documentation
 
-*   [User docs](./docs/use/README.md) -- introduction, design, notes,
+*   [User docs](./docs/user/README.md) -- introduction, design, notes,
     keyboard reference, import/export, privacy
-*   [Architecture](./docs/build/architecture/architecture.md) -- how the
+*   [Architecture](./docs/dev/architecture/architecture.md) -- how the
     app is built, and the surprising domain facts
-*   [Getting started](./docs/build/getting-started.md) -- setup
+*   [Getting started](./docs/dev/getting-started.md) -- setup
     and every task
-*   [Code standards](./docs/build/standards/code-standards.md) -- how
+*   [Code standards](./docs/dev/standards/code-standards.md) -- how
     the code is written
-*   [Testing](./docs/build/standards/testing.md) -- the three test layers
-*   [Git workflow](./docs/build/standards/git-workflow.md) -- worktrees,
+*   [Testing](./docs/dev/standards/testing.md) -- the three test layers
+*   [Git workflow](./docs/dev/standards/git-workflow.md) -- worktrees,
     PRs, commits
 *   [Roadmap](./plans/roadmap.md) -- release-by-release development plan
 
@@ -204,7 +204,7 @@ Biome for lint and format.
 
 This is a personal project, published openly -- you are welcome to hack
 on it. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), then the
-[getting started guide](./docs/build/getting-started.md).
+[getting started guide](./docs/dev/getting-started.md).
 
 ## License
 

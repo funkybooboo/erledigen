@@ -8,20 +8,20 @@ export type TimeFormatType = '12h' | '24h';
  *  their hues from the logo's red and yellow pills. */
 export type AccentSchemeId = 'blue' | 'coral' | 'amber';
 
-/** The tag color palette ids (USE-4). Each id maps to a --tag-<id> CSS
+/** The tag color palette ids (USER-4). Each id maps to a --tag-<id> CSS
  *  token (light + dark variants in app.css); values of the tagColors
  *  map on UserPreferences are exactly these ids. */
 export type TagColorId = 'coral' | 'amber' | 'lime' | 'sage' | 'sky' | 'violet' | 'rose' | 'slate';
 
-/** The app's reading sizes (USE-7): 'medium' is the shipped default.
+/** The app's reading sizes (USER-7): 'medium' is the shipped default.
  *  Drives the --fs-* CSS tokens via [data-font-size] on the root. */
 export type FontSize = 'small' | 'medium' | 'large';
 
-/** Task row spacing (USE-7): 'comfortable' is the shipped default.
+/** Task row spacing (USER-7): 'comfortable' is the shipped default.
  *  Drives the --row-* CSS tokens via [data-row-density] on the root. */
 export type RowDensity = 'compact' | 'comfortable';
 
-/** The completion pulse preference (USE-6/USE-7): 'flash' is the default
+/** The completion pulse preference (USER-6/USER-7): 'flash' is the default
  *  motion; 'none' turns the completion animation off entirely. */
 export type CompletionAnimation = 'flash' | 'none';
 
@@ -93,7 +93,7 @@ export interface UserPreferences {
     activeFilters: ActiveFilters;
     tagKinds: TagKind[];
     tagKindMap: Record<string, string>;
-    /** Per-tag color overrides (USE-4): tag name -> palette id
+    /** Per-tag color overrides (USER-4): tag name -> palette id
      *  (TagColorId). Tags absent from the map get the auto-assigned or
      *  priority-semantic color; the map only ever holds explicit choices
      *  plus the client's auto-assignments, both persisted here. */
@@ -108,7 +108,7 @@ export interface UserPreferences {
     /** False = every session starts with no filters (the saved set is
      *  cleared on load); true keeps the last session's filters (default). */
     persistActiveFilters: boolean;
-    /** Shortcut remaps (USE-7): ShortcutId -> binding strings, stored
+    /** Shortcut remaps (USER-7): ShortcutId -> binding strings, stored
      *  verbatim. Only entries that DIFFER from the defaults belong here;
      *  the client sanitizes on load (unknown ids and invalid grammar are
      *  dropped -- the registry lives client-side, so the server can only

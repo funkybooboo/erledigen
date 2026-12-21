@@ -57,4 +57,4 @@ src/
 
 ## Learn More
 
-See [Architecture](../../docs/build/architecture/architecture.md) for how the client fits into the broader system.
+See [Architecture](../../docs/dev/architecture/architecture.md) for how the client fits into the broader system.

@@ -24,14 +24,14 @@
     --color-border: oklch(92% 0.003 254);
     --color-border-focus: oklch(56% 0.014 260);
     --color-text: oklch(26% 0.05 264);
-    /* AA (USE-11): secondary ink darkened from Fizzy's 66% -- the old
+    /* AA (USER-11): secondary ink darkened from Fizzy's 66% -- the old
        value cleared 4.5:1 only on pure white; every real surface here
        (canvas, hover tint, the today/accent washes) needs the darker
        grade. Muted ink below stays for placeholders and decorative
        icons only -- never for readable text. */
     --color-text-secondary: oklch(50.8% 0.008 258);
     --color-text-muted: oklch(84% 0.005 256);
-    /* AA (USE-11): the link-grade accent darkened from 57% so accent
+    /* AA (USER-11): the link-grade accent darkened from 57% so accent
        text clears 4.5:1 on the canvas washes (accent-light, the 10%
        holiday tint) and on the page background, not just pure white.
        White-on-accent buttons rise with it. */
@@ -39,7 +39,7 @@
     --color-accent-hover: oklch(40% 0.166 262);
     --color-accent-light: oklch(92% 0.026 254);
     --color-on-accent: oklch(100% 0 0);
-    /* AA (USE-11): the status hues follow the same rule -- danger,
+    /* AA (USER-11): the status hues follow the same rule -- danger,
        success, and warning all render as small text on their pastel
        tints and on the today wash, so each is darkened to the grade
        that clears 4.5:1 on its own -light background. */
@@ -91,7 +91,7 @@
 }
 
 /* ------------------------------------------------------------------
- * Accent schemes (v0.11.0, USE-3). The default is blue -- the :root
+ * Accent schemes (v0.11.0, USER-3). The default is blue -- the :root
  * values above (dark overrides them). Coral and amber re-skin only the
  * accent token family, taking their hues from the logo's red and
  * yellow pills (p1: hue 40, p2: hue 70). Everything else (surfaces,
@@ -125,7 +125,7 @@
 }
 
 /* ------------------------------------------------------------------
- * Tag color palette (v0.11.0, USE-4). One --tag-<id> token per palette
+ * Tag color palette (v0.11.0, USER-4). One --tag-<id> token per palette
  * entry, light and dark variants: the LIGHT values are the readable
  * text color on a pastel-tinted chip in light mode; the DARK values are
  * the brighter variants dark mode needs. Callers reference the token
@@ -156,7 +156,7 @@
 }
 
 /* ------------------------------------------------------------------
- * Reading size and row density tokens (v0.11.0, USE-7). 'medium' and
+ * Reading size and row density tokens (v0.11.0, USER-7). 'medium' and
  * 'comfortable' ARE the :root values -- the shipped sizes. The
  * attribute variants below override the families the day-list reading
  * surfaces consume (task rows, add inputs, chips); everything else
@@ -327,7 +327,7 @@
 
 .empty {
     /* Secondary ink, not muted: empty-state copy is real text and must
-       clear AA contrast (USE-11); muted is reserved for placeholders and
+       clear AA contrast (USER-11); muted is reserved for placeholders and
        decorative icons. */
     color: var(--color-text-secondary);
     text-align: center;
@@ -504,7 +504,7 @@
     flex: 0 0 auto;
     min-width: 1.5ch;
     /* The marker is typed content, not decoration -- readable ink
-       (USE-11). */
+       (USER-11). */
     color: var(--color-text-secondary);
 }
 
@@ -760,7 +760,7 @@
     }
 
     /* ------------------------------------------------------------------
-     * Reduced motion (USE-6): one global kill switch for every CSS-side
+     * Reduced motion (USER-6): one global kill switch for every CSS-side
      * animation and transition in the app -- panel collapse, chip and
      * button transitions, the task flashes, tooltips. JS-side motion
      * (Svelte transition directives) is gated separately through

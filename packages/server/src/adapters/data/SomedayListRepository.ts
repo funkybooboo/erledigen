@@ -5,7 +5,7 @@ import type {
 } from '@erledigen/shared';
 
 /**
- * Repository interface for SomedayList persistence (USE-16, ADR-011).
+ * Repository interface for SomedayList persistence (USER-16, ADR-011).
  */
 export interface SomedayListRepository {
     findAll(): Promise<SomedayList[]>;

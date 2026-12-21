@@ -18,7 +18,7 @@ export type ModalType =
 export type RowEditorKind = 'date' | 'tags';
 
 /** Extra context for opening a modal: the Projects modal can open
- *  directly onto one project's home (USE-17 cross-links hop here). */
+ *  directly onto one project's home (USER-17 cross-links hop here). */
 export interface ModalParams {
     projectId?: string;
 }

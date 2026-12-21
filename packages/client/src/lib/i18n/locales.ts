@@ -1,12 +1,12 @@
 /**
- * The app's locale files (BUILD-3, v0.13.0).
+ * The app's locale files (DEV-3, v0.13.0).
  *
  * Each locale is one nested JSON map in `locales/`; this module is the
  * static import map the container's I18nAdapter loads. Adding a language
  * is a new locale file plus ONE import line here -- the completeness
  * test (locales.test.ts) then enforces key parity against en.json, and
  * the Settings language list picks it up automatically. See
- * docs/build/standards/i18n.md.
+ * docs/dev/standards/i18n.md.
  *
  * This module stays plain TS + static JSON imports on purpose: the Bun
  * test runner cannot resolve `import.meta.glob`, and the completeness

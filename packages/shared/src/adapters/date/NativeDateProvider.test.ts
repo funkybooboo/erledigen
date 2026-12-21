@@ -213,7 +213,7 @@ describe('NativeDateProvider', () => {
     });
 });
 
-describe('locale-aware display (USE-15)', () => {
+describe('locale-aware display (USER-15)', () => {
     it('formats dates in the active locale', () => {
         const provider = new NativeDateProvider();
         provider.setLocale('de');
@@ -235,7 +235,7 @@ describe('locale-aware display (USE-15)', () => {
         // The storage-format invariant: a locale with non-ASCII digits
         // (ar-EG) or a non-Gregorian default calendar (ar-SA) must never
         // leak into today() or dateFromTimestamp() -- only DISPLAY
-        // localizes (ADR-023 + USE-15).
+        // localizes (ADR-023 + USER-15).
         const provider = new NativeDateProvider();
         provider.setLocale('ar-EG');
         expect(provider.today()).toMatch(/^\d{4}-\d{2}-\d{2}$/);

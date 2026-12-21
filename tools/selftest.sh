@@ -27,7 +27,7 @@
 # "devenv tasks run deps:install" first on a fresh clone. CI does.
 #
 # Ported from the template's tools/selftest.sh (v2.1.0) and adapted
-# to this repo's rules by BUILD-7.
+# to this repo's rules by DEV-7.
 
 set -uo pipefail
 
@@ -129,28 +129,28 @@ cd "$REPO_ROOT"
 
 # 1. commitlint: every header rule fires on its bad shape.
 step "commitlint"
-printf 'feat(test): probe\n\nStory: BUILD-7\n' >"$TMP/msg"
+printf 'feat(test): probe\n\nStory: DEV-7\n' >"$TMP/msg"
 expect_pass "accepts conventional + Story footer" \
     tools/commitlint.sh "$TMP/msg"
 printf 'update stuff\n' >"$TMP/msg"
 expect_fail "rejects a prose header" \
     tools/commitlint.sh "$TMP/msg"
-printf 'feature(test): probe\n\nStory: BUILD-7\n' >"$TMP/msg"
+printf 'feature(test): probe\n\nStory: DEV-7\n' >"$TMP/msg"
 expect_fail "rejects a non-enum type" \
     tools/commitlint.sh "$TMP/msg"
 printf 'feat(test): probe\n' >"$TMP/msg"
 expect_fail "rejects a missing story footer" \
     tools/commitlint.sh "$TMP/msg"
-printf 'feat(test): probe\n\nStory: OPS-1\n' >"$TMP/msg"
+printf 'feat(test): probe\n\nStory: XYZ-1\n' >"$TMP/msg"
 expect_fail "rejects a foreign prefix" \
     tools/commitlint.sh "$TMP/msg"
 printf 'chore(release): v1.2.3\n' >"$TMP/msg"
 expect_pass "accepts the chore(release) exemption" \
     tools/commitlint.sh "$TMP/msg"
-printf 'feat(test): probe.\n\nStory: BUILD-7\n' >"$TMP/msg"
+printf 'feat(test): probe.\n\nStory: DEV-7\n' >"$TMP/msg"
 expect_fail "rejects a trailing period" \
     tools/commitlint.sh "$TMP/msg"
-printf 'feat(test): PROBE SUBJECT CAPS\n\nStory: BUILD-7\n' >"$TMP/msg"
+printf 'feat(test): PROBE SUBJECT CAPS\n\nStory: DEV-7\n' >"$TMP/msg"
 expect_fail "rejects an all-caps subject" \
     tools/commitlint.sh "$TMP/msg"
 printf '# This is a merge commit\n' >"$TMP/msg"

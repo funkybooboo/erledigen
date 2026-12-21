@@ -57,11 +57,11 @@ story or an ADR.
 
 1. **planned** -- proposed, queued on the [roadmap](../roadmap.md).
 2. **doing** -- being built (the workflow:
-   [../../docs/build/workflows/build.md](../../docs/build/workflows/build.md)).
+   [../../docs/dev/workflows/build.md](../../docs/dev/workflows/build.md)).
 3. **done** -- acceptance criteria met; the story file stays here
    as the record, and the dated record lands in
    [../history/](../history/)
-   ([the ship workflow](../../docs/build/workflows/ship.md)).
+   ([the ship workflow](../../docs/dev/workflows/ship.md)).
 
 Every commit cites the story it serves in a `Story: <PREFIX>-NNN`
 footer (commitlint-enforced via `.githooks/commit-msg`); every PR

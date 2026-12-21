@@ -183,7 +183,7 @@
 
         saving = false;
         if (!result) {
-            // The form stays open with its contents; say why (USE-12:
+            // The form stays open with its contents; say why (USER-12:
             // errors are announced, not just silently dropped).
             notificationStore.push(i18nStore.t('habits.saveFailed'), { kind: 'error' });
             return;

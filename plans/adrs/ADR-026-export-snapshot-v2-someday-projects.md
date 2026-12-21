@@ -6,9 +6,9 @@
 ## Context
 
 ADR-011 (Projects as Umbrellas, v0.16.0) removes and retypes export
-snapshot fields: the Someday restructure (USE-16) replaces
+snapshot fields: the Someday restructure (USER-16) replaces
 `someDayGroups` with tabs and lists and renames the task field
-`someDayGroupId` -> `somedayListId`; the v0.9.0 reversal (USE-18)
+`someDayGroupId` -> `somedayListId`; the v0.9.0 reversal (USER-18)
 removes `Project.isActive` from the schema. ADR-008 priced exactly
 this case: removing or retyping a snapshot field bumps `version`, and
 the restore path must then accept every released version.

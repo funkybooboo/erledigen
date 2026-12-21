@@ -1,5 +1,5 @@
 /**
- * Motion helpers (USE-6): every purposeful animation routes through
+ * Motion helpers (USER-6): every purposeful animation routes through
  * here so `prefers-reduced-motion` is respected EVERYWHERE from one
  * place.
  *

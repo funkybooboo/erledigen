@@ -94,7 +94,7 @@ describe('ConnectionManager', () => {
         expect(all.get('c2')).toBe(ws2);
     });
 
-    it('closeAll closes every socket and empties the maps (HOST-3)', () => {
+    it('closeAll closes every socket and empties the maps (OPS-3)', () => {
         const cm = new ConnectionManager();
         const closed: string[] = [];
         const ws = {

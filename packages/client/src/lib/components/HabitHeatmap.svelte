@@ -74,7 +74,7 @@
     }
 
     function monthAbbreviation(key: string): string {
-        // Month names against the ACTIVE LOCALE (USE-14): the hardcoded
+        // Month names against the ACTIVE LOCALE (USER-14): the hardcoded
         // en-US call moved to Intl through the i18n adapter's locale.
         const [year, monthIndex, day] = splitKey(key);
         return new Intl.DateTimeFormat(container.i18n.locale, {

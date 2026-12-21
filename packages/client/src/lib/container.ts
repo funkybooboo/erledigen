@@ -93,7 +93,7 @@ export class Container {
     }
 
     /**
-     * Set the date provider's DISPLAY locale (USE-15): date/time labels
+     * Set the date provider's DISPLAY locale (USER-15): date/time labels
      * localize; storage formats stay fixed. Called on the same path as
      * the i18n store's apply (preferences load / language change).
      */

@@ -9,31 +9,31 @@
 automation, if it ever ships, lives outside the UI, never in it. At
 the 2026-10-07 planning pass the sanctioned outside-the-UI surface
 was recorded as "CLI/MCP server" -- two surfaces, with the roadmap's
-v2.0.0 arc carrying both stories: BUILD-4 (the CLI) and BUILD-5 (an
+v2.0.0 arc carrying both stories: DEV-4 (the CLI) and DEV-5 (an
 MCP server package for assistant/agent integration).
 
-BUILD-5 asks the maintenance question a second server package always
+DEV-5 asks the maintenance question a second server package always
 asks: build it, secure it, document it, version it -- for a
 single-user, self-hosted, privacy-first product.
 
 ## Decision
 
-**The CLI alone is the automation surface.** BUILD-5 (the MCP server
+**The CLI alone is the automation surface.** DEV-5 (the MCP server
 story) is dropped; the v2.x arc renumbers without it (reminders
 v2.1.0, multi-user auth + PostgreSQL v2.2.0, security hardening
 v2.3.0, SaaS billing v2.4.0, capacity + automation v2.5.0, Canvas
 sync v2.6.0).
 
-1. The CLI (BUILD-4) carries the automation surface: the same
+1. The CLI (DEV-4) carries the automation surface: the same
    natural-language grammar as the app, an interactive TUI mirroring
    the web shortcut table, and `--format json|plain|csv` for
    scripting.
 2. An assistant that can run commands has the parity an MCP server
    would have offered -- no second server package to build, secure,
    document, and version.
-3. Smart scheduling (USE-40) stays CLI-only with the UI rule: no
+3. Smart scheduling (USER-40) stays CLI-only with the UI rule: no
    scheduling intelligence renders in the app.
-4. design.md, BUILD-4, and USE-40 follow the decision.
+4. design.md, DEV-4, and USER-40 follow the decision.
 
 ## Rationale
 

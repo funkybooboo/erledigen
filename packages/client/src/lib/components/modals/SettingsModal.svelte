@@ -244,7 +244,7 @@
         return i18nStore.t('settings.holidayImportUnprocessable');
     }
 
-    // -- Tags management (USE-5) -------------------------------------------------
+    // -- Tags management (USER-5) -------------------------------------------------
 
     /** Fixed swatch colors: each picker dot shows its own palette entry
      *  (light-mode values, readable on both themes) -- same idea as the
@@ -365,7 +365,7 @@
         preferencesStore.setTagColors(next);
     }
 
-    // -- Shortcuts remapping (USE-7) -------------------------------------------
+    // -- Shortcuts remapping (USER-7) -------------------------------------------
 
     /** The live registry (defaults + the user's remaps), derived from the
      *  preferences store so remaps re-render the rows immediately. */
@@ -676,7 +676,7 @@
                 <!-- A dedicated role="alert" span that MOUNTS with the error:
                      screen readers announce it the moment it appears. The
                      preview span below is NOT live, so its every-keystroke
-                     updates stay unannounced (USE-12). -->
+                     updates stay unannounced (USER-12). -->
                 <span class="hint invalid" role="alert">{i18nStore.t('settings.timezoneInvalid')}</span>
             {:else}
                 <span class="hint">{tzPreview}</span>
@@ -1282,7 +1282,7 @@
         height: 14px;
     }
 
-    /* -- Tags management (USE-5) ------------------------------------------- */
+    /* -- Tags management (USER-5) ------------------------------------------- */
 
     .tag-manage-list {
         list-style: none;
@@ -1383,7 +1383,7 @@
         color: var(--color-text-muted);
     }
 
-    /* -- Shortcuts remapping (USE-7) ---------------------------------------- */
+    /* -- Shortcuts remapping (USER-7) ---------------------------------------- */
 
     .shortcut-list {
         list-style: none;

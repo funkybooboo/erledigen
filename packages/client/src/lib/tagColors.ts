@@ -1,5 +1,5 @@
 /**
- * Tag colors (USE-4): resolve a tag to its CSS color.
+ * Tag colors (USER-4): resolve a tag to its CSS color.
  *
  * The precedence chain, first match wins:
  *   1. an explicit override in preferencesStore.tagColors (user recolor
@@ -34,7 +34,7 @@ export function tagColorVar(tag: string): string | null {
  *  derived from the same hue. Null color -> empty string (the neutral
  *  chip style).
  *
- *  The text mixes the hue 55% into --color-text (USE-11): in the light
+ *  The text mixes the hue 55% into --color-text (USER-11): in the light
  *  theme that darkens the hue toward the ink, in the dark theme it
  *  brightens it toward the paper -- one formula keeps every palette
  *  entry (and the #p1/#p2/#p3 pills, whose logo hues are the worst

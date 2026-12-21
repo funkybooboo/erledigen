@@ -4,7 +4,7 @@
 
 title = "erledigen"
 
-# BUILD-7 selftest finding: without this extend the config defines
+# DEV-7 selftest finding: without this extend the config defines
 # zero rules and every scan is vacuously green. The default
 # ruleset is the floor; repo-specific rules or allowlists (by
 # path, with a reason) land below.

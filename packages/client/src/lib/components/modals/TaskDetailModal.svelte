@@ -627,7 +627,7 @@
         color: var(--color-danger);
     }
 
-    /* Keyboard focus reveals the delete button too (USE-9). */
+    /* Keyboard focus reveals the delete button too (USER-9). */
     .subtask-item:hover .subtask-delete-btn,
     .subtask-delete-btn:focus-within {
         opacity: 1;

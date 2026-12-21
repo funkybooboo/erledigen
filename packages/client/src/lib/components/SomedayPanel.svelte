@@ -30,7 +30,7 @@
     import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
 
     // -- tabs --------------------------------------------------------------
-    // Tabs hold lists (USE-16); the default tab (fixed id, undeletable) is
+    // Tabs hold lists (USER-16); the default tab (fixed id, undeletable) is
     // the home of unlisted parked tasks, so nothing ever goes invisible.
     // The active tab is session state -- it resets to the default tab.
 
@@ -211,7 +211,7 @@
         if (!name) return;
         const created = await somedayTabStore.create({ name, position: tabs.length });
         if (!created) {
-            // The form stays open; say why (USE-12: errors are announced).
+            // The form stays open; say why (USER-12: errors are announced).
             notificationStore.push(i18nStore.t('someday.createTabFailed'), { kind: 'error' });
             return;
         }
@@ -824,7 +824,7 @@
     }
 
     /* The lone default tab carries no visible label (the area has no
-       title -- USE-16); the active state keeps it findable. */
+       title -- USER-16); the active state keeps it findable. */
     .tab-btn.hidden-label {
         font-size: 0;
         padding-inline: 8px;
@@ -905,7 +905,7 @@
         color: var(--color-danger);
     }
 
-    /* A list under a project tab carries the project's chip (USE-17):
+    /* A list under a project tab carries the project's chip (USER-17):
        the link hops to the project home. */
     .tab-project-chip {
         flex-shrink: 0;
@@ -944,7 +944,7 @@
         transition: opacity 0.15s;
     }
 
-    /* Keyboard focus reveals the group actions too (USE-9). */
+    /* Keyboard focus reveals the group actions too (USER-9). */
     .someday-group:hover .group-actions,
     .group-actions:focus-within {
         opacity: 1;

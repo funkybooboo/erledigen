@@ -54,7 +54,7 @@ export class TagService {
         return updated;
     }
 
-    /** Remove a tag from every task that carries it (USE-5's delete:
+    /** Remove a tag from every task that carries it (USER-5's delete:
      *  tags are derived from tasks, so deleting one means stripping it
      *  from all tasks -- there is no tag entity to destroy). */
     async deleteTag(name: string): Promise<number> {

@@ -20,9 +20,9 @@ cannot remember which file holds which kind of truth.
 Work serves roles; the roles are named here (ADR-017), and each
 matches its documentation home (ADR-020):
 
-- **USE-nn** -- the app user. Docs home: [../docs/use/](../docs/use/)
-- **HOST-nn** -- the operator. Docs home: [../docs/host/](../docs/host/)
-- **BUILD-nn** -- the developer. Docs home: [../docs/build/](../docs/build/)
+- **USER-nn** -- the app user. Docs home: [../docs/user/](../docs/user/)
+- **OPS-nn** -- the operator. Docs home: [../docs/operator/](../docs/operator/)
+- **DEV-nn** -- the developer. Docs home: [../docs/dev/](../docs/dev/)
 
 A repo discovers more roles as it grows: each new role gets a
 prefix for its stories and a docs home like these three.

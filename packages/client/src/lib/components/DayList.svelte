@@ -57,7 +57,7 @@
 
     let displayDateKeys = $derived.by(() => {
         // The visible rail: every day in the loaded window -- empty days
-        // always render unless the user hid them (USE-7), so the list is
+        // always render unless the user hid them (USER-7), so the list is
         // a clean contiguous calendar rail by default. TODAY always
         // renders regardless: there must be a place to land and add.
         // An active date-range filter clamps the rail to [dateFrom, dateTo]
@@ -216,7 +216,7 @@
         if (!el) return;
         // Smooth scrolling is motion too: a reduced-motion OS setting
         // downgrades every requested smooth scroll to an instant one
-        // (USE-6). The global CSS switch cannot reach the JS scrollTo API.
+        // (USER-6). The global CSS switch cannot reach the JS scrollTo API.
         const behavior: ScrollBehavior =
             smooth && !prefersReducedMotion() ? 'smooth' : 'instant';
         const scrollEl = scrollContainer ?? (document.querySelector('.day-list-area') as HTMLElement | null);

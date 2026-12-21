@@ -1,5 +1,5 @@
 /**
- * SomedayList -- one list inside a Someday tab (USE-16, ADR-011).
+ * SomedayList -- one list inside a Someday tab (USER-16, ADR-011).
  *
  * Lists are not tied to a date; tasks parked in them are undated
  * backlog. Plain lists carry no tag of their own -- a list under a

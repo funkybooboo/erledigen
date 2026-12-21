@@ -153,7 +153,7 @@ export function runSomedayTabRepositoryContractTests(makeRepo: () => SomedayTabR
 
         test('re-seeds the default tab when the snapshot lacks it', async () => {
             // Every install owns the default tab (unlisted parked tasks
-            // render in it) -- a restore without it re-seeds it (USE-16).
+            // render in it) -- a restore without it re-seeds it (USER-16).
             const repo = makeRepo();
             await repo.replaceAll([]);
             const all = await repo.findAll();

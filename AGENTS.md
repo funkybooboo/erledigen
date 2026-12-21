@@ -30,18 +30,18 @@ devenv tasks run app:dev           # the dev stack, containers and all
 
 ## Start here
 
-- Doc index: [docs/build/README.md](docs/build/README.md)
+- Doc index: [docs/dev/README.md](docs/dev/README.md)
 - Workflow -- `wt` worktrees, branches, pull requests, commit rules:
-  [docs/build/standards/git-workflow.md](docs/build/standards/git-workflow.md)
+  [docs/dev/standards/git-workflow.md](docs/dev/standards/git-workflow.md)
 - The loop -- intend, build, ship, operate, learn; guards the floor:
-  [docs/build/workflows/README.md](docs/build/workflows/README.md)
+  [docs/dev/workflows/README.md](docs/dev/workflows/README.md)
 - How everything runs (devenv tasks, docker stacks, ports):
   [devenv.nix](devenv.nix), [README.md](README.md),
-  [docs/build/getting-started.md](docs/build/getting-started.md)
+  [docs/dev/getting-started.md](docs/dev/getting-started.md)
 - Test layers and how to run them: [tests/README.md](tests/README.md)
-- Conventions: [code-standards.md](docs/build/standards/code-standards.md) and
-  [testing.md](docs/build/standards/testing.md)
-- Architecture and ADRs: [architecture.md](docs/build/architecture/architecture.md)
+- Conventions: [code-standards.md](docs/dev/standards/code-standards.md) and
+  [testing.md](docs/dev/standards/testing.md)
+- Architecture and ADRs: [architecture.md](docs/dev/architecture/architecture.md)
   (ADRs are immutable; a new decision gets a new ADR)
 
 ## Read before working in an area
@@ -56,9 +56,9 @@ devenv tasks run app:dev           # the dev stack, containers and all
   "Notes" in tests/README.md
 - Restore/realtime path (ADR-009) -- the TLA+ model of what each screen
   shows, and how to re-run it:
-  [restore-model/README.md](docs/build/architecture/restore-model/README.md)
+  [restore-model/README.md](docs/dev/architecture/restore-model/README.md)
 - What fires when, and how to add a check -- the toolbelt map:
-  [guides/tooling.md](docs/build/guides/tooling.md)
+  [guides/tooling.md](docs/dev/guides/tooling.md)
 - Every enforced rule and its proof: [RULEBOOK.md](RULEBOOK.md)
 - Sharing a checkout with another session (avoid; use `wt`) -- safety rules:
   "Appendix: Sharing a Single Checkout" in git-workflow.md

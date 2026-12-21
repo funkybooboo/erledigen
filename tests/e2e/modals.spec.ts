@@ -101,7 +101,7 @@ test.describe('Settings modal', () => {
         await expect(tz).toHaveValue('America/Denver');
 
         // Typing a non-IANA zone keeps the previous setting and mounts an
-        // error span with role=alert (USE-12): announced when it appears,
+        // error span with role=alert (USER-12): announced when it appears,
         // while the valid-value preview span stays a silent sibling.
         // ('Invalid/Zone' parses nowhere; legacy abbreviations like PST
         // are accepted by Chromium's Intl and must not be used here.)

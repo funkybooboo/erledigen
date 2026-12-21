@@ -65,4 +65,4 @@ src/
 
 ## Learn More
 
-See [Architecture](../../docs/build/architecture/architecture.md) for how the server fits into the broader system.
+See [Architecture](../../docs/dev/architecture/architecture.md) for how the server fits into the broader system.

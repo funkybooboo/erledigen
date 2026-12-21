@@ -1,5 +1,5 @@
 # Default values for the erledigen chart.
-# Every knob mirrors docs/host/configuration.md -- the chart exposes the
+# Every knob mirrors docs/operator/configuration.md -- the chart exposes the
 # same environment variables compose does.
 
 image:
@@ -53,4 +53,4 @@ ingress:
     tls: false
 
 # WebSocket routing depends on the controller's timeout and upgrade
-# settings (see docs/host/); nginx-class defaults work.
+# settings (see docs/operator/); nginx-class defaults work.

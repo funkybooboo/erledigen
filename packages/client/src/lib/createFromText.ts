@@ -62,7 +62,7 @@ export async function createFromText(
     const parsed = parseRecurrence(text);
     if (parsed) {
         const startDate = options.date || container.dateProvider.today();
-        // Habits wear #tags too (USE-17: a project's routines carry the
+        // Habits wear #tags too (USER-17: a project's routines carry the
         // project tag) -- the same inline-tag extraction the plain-task
         // path applies.
         const inlineTags = extractInlineTags(parsed.cleanText);

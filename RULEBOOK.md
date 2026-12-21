@@ -19,10 +19,10 @@ expiry date, and the approval -- `exempt until 2027-06-01 (reason:
 
 The first four rows carried over from the AGENTS.md rule ledger
 (introduced 5283f2e) with their proofs; the ledger moved here and
-gained its enforcer when BUILD-7 adopted the house template (v2.1.1,
+gained its enforcer when DEV-7 adopted the house template (v2.1.1,
 the rulebook's own form). The full fix method (fix the class,
 escalate the mechanism, prove it fires, record the row) lives in
-[docs/build/workflows/fix.md](docs/build/workflows/fix.md).
+[docs/dev/workflows/fix.md](docs/dev/workflows/fix.md).
 
 | rule | enforcer | proof |
 |---|---|---|
@@ -30,10 +30,10 @@ escalate the mechanism, prove it fires, record the row) lives in
 | release steps self-guard: verdict wait, main checkout before fast-forward, UTC stamps, committed version stamp | tools/release.sh and tools/changelog.sh guarded sequence | e4ce67b afa2c9c 49cd652 9f7a624 |
 | the roadmap is the sole plan-of-record; doc claims catch up in the release close-out | roadmap-as-sole-tracker structure (plans/roadmap.md) | 93152c6 267c9e1 458a766 |
 | image builds are exercised on every PR, not just at release | CI e2e job builds compose.test.yaml images from scratch | f7af575 |
-| commit header is Conventional Commits and cites the story it serves (Story: USE/HOST/BUILD-nn; chore(release) exempt -- the release cites every story it ships) | tools/commitlint.sh via .githooks/commit-msg | b315e55 (the Story-footer rule taught by the npm commitlint); probed live 2026-12-17 (selftest) |
+| commit header is Conventional Commits and cites the story it serves (Story: USER/OPS/DEV-nn; chore(release) exempt -- the release cites every story it ships) | tools/commitlint.sh via .githooks/commit-msg | b315e55 (the Story-footer rule taught by the npm commitlint); probed live 2026-12-17 (selftest) |
 | no secrets in commits | gitleaks via .githooks/pre-commit + the CI scan-secrets step | d52cdff (the pre-commit scan's arrival); probed live 2026-12-17 (selftest) -- which also caught that the config defined no rules and every scan had been vacuously green; the default ruleset is extended since, probed by the staged PEM finding |
 | staged changes pass Biome + cspell before they land | lint-staged via .githooks/pre-commit | 41e01f7 (lint-staged's arrival); probed live 2026-12-17 (selftest) |
-| shell files parse, tracked text stays pure ASCII, compose YAML parses, grep -c counts in error-exit contexts carry or-true | tools/lint.sh (guard:lint, pre-commit, CI) | probed live 2026-12-17 (selftest) -- introduced with BUILD-7 |
+| shell files parse, tracked text stays pure ASCII, compose YAML parses, grep -c counts in error-exit contexts carry or-true | tools/lint.sh (guard:lint, pre-commit, CI) | probed live 2026-12-17 (selftest) -- introduced with DEV-7 |
 | every enforced rule has an enforcer and a live proof, and this table is never empty | tools/rulebook.sh check | probed live 2026-12-17 (selftest) |
-| the guards themselves are tested: every check fires on a staged real violation, then the gate passes clean | tools/selftest.sh via guard:selftest + CI | probed live 2026-12-17 (BUILD-7's CI run) |
-| living docs and scripts name no retired tool (the registry, the workshop, the hooks runner); record layers (plans/, CHANGELOG) are exempt by design | tools/lint.sh dead-words scan (guard:lint, pre-commit, CI) + the selftest probe | watched fire on 8 live hits 2026-12-21 (the BUILD-7 residue: two docs, the doctor hook check, three provenance comments) before the same PR fixed them; probed live by the selftest dead-words check |
+| the guards themselves are tested: every check fires on a staged real violation, then the gate passes clean | tools/selftest.sh via guard:selftest + CI | probed live 2026-12-17 (DEV-7's CI run) |
+| living docs and scripts name no retired tool (the registry, the workshop, the hooks runner); record layers (plans/, CHANGELOG) are exempt by design | tools/lint.sh dead-words scan (guard:lint, pre-commit, CI) + the selftest probe | watched fire on 8 live hits 2026-12-21 (the DEV-7 residue: two docs, the doctor hook check, three provenance comments) before the same PR fixed them; probed live by the selftest dead-words check |

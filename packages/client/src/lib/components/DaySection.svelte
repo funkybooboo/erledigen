@@ -41,7 +41,7 @@
     // add/import updates already-rendered sections immediately.
     let holidays = $derived(holidayStore.holidaysOn(dateStr));
 
-    // Project milestones draw the same way (USE-19): the project's
+    // Project milestones draw the same way (USER-19): the project's
     // start/due/completed dates as quiet banner chips, plus the nag --
     // an uncompleted project whose due date passed keeps its due note
     // on today until it is marked complete.
@@ -182,7 +182,7 @@
         border: 1px solid color-mix(in oklab, var(--color-accent) 25%, transparent);
     }
 
-    /* Project milestones (USE-19): the same banner family as holidays
+    /* Project milestones (USER-19): the same banner family as holidays
        -- quiet pills, visually distinct. Due (and the overdue nag)
        carries the danger tint; starts/completed stay neutral. */
     .milestone-banners {
@@ -226,7 +226,7 @@
     }
 
     /* Logical inset: sub-tasks indent toward the reading start, so an
-       RTL locale mirrors the whole hierarchy (USE-15). */
+       RTL locale mirrors the whole hierarchy (USER-15). */
     .task-row-wrapper.sub-task {
         margin-inline-start: 24px;
     }

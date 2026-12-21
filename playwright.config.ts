@@ -56,7 +56,7 @@ export default defineConfig({
             use: {
                 baseURL: E2E_BASE_URL,
                 ...devices['Desktop Chrome'],
-                // Emulate the OS reduced-motion setting (USE-6): the
+                // Emulate the OS reduced-motion setting (USER-6): the
                 // client downgrades every smooth scroll to an instant one
                 // under it, so day-list navigation is deterministic in
                 // headless docker, where smooth animations never complete.

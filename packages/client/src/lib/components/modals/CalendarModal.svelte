@@ -85,7 +85,7 @@
 
     /** Accessible name for a day cell: the full date, not the bare day
      *  number (a screen reader hears "October 15, 2026" without needing
-     *  the month header's context, USE-9). */
+     *  the month header's context, USER-9). */
     function dayLabel(day: number): string {
         const month = new Intl.DateTimeFormat(container.i18n.locale, {
             month: 'long',

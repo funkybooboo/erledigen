@@ -210,7 +210,7 @@ test.describe('tasks -- update (PUT /api/tasks/:id)', () => {
     });
 
     test('strips the dormant dependsOn field from the public update API', async ({ request }) => {
-        // USE-18 (ADR-011): the dependency locks died with the Kanban
+        // USER-18 (ADR-011): the dependency locks died with the Kanban
         // board; dependsOn stays dormant in the model -- the public
         // update API no longer writes it.
         const t = await createTask(request, { text: 'Blocked', date: null });

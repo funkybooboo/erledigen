@@ -17,12 +17,12 @@ or became a story:
 - The notes/observation items shipped early: the has-notes
   marker and live-markdown editing (v0.10.0/v0.13.x), sub-tasks
   nesting under their parents (v0.16.0's surfaces).
-- The someday rework shipped as USE-16 through USE-19 (v0.16.0).
-- The routines items queue as USE-20 through USE-27 (v0.17.0):
+- The someday rework shipped as USER-16 through USER-19 (v0.16.0).
+- The routines items queue as USER-20 through USER-27 (v0.17.0):
   the rename, the schedule grammar, the modal, delete semantics,
   routine rows, arrival ordering.
-- The polish items queue as USE-28 through USE-37 (v0.18.0), and
-  the broader look-and-feel items ride USE-42 (the UI redo,
+- The polish items queue as USER-28 through USER-37 (v0.18.0), and
+  the broader look-and-feel items ride USER-42 (the UI redo,
   v0.19.0).
 
 The next raw note that is not yet a story lands here first.

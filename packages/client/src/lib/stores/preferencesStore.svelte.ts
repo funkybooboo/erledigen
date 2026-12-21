@@ -77,7 +77,7 @@ class PreferencesStore {
      *  reactive dependency, so callers' $derived re-run when the user's
      *  zone preference changes and re-resolve today through the date
      *  provider's live zone. */
-    /** The LIVE shortcut registry (USE-7): the defaults overlaid with
+    /** The LIVE shortcut registry (USER-7): the defaults overlaid with
      *  this store's overrides. A getter reading this.shortcutOverrides,
      *  so the matcher refresh (layout $effect), the Settings remap UI,
      *  the help modal, and tooltips all derive from ONE resolution in
@@ -148,7 +148,7 @@ class PreferencesStore {
             this.timezone = prefs.timezone ?? null;
             this.updatedAt = prefs.updatedAt;
             container.setDateProviderTimeZone(this.timezone);
-            // Activate the persisted locale (USE-14/15): messages through
+            // Activate the persisted locale (USER-14/15): messages through
             // the i18n store (adapter + <html lang/dir>), date display
             // through the provider's locale.
             i18nStore.apply(prefs.locale);
@@ -156,7 +156,7 @@ class PreferencesStore {
             container.setDateProviderLocale(this.locale);
             this.loaded = true;
             if (!this.persistActiveFilters) {
-                // Fresh start (USE-7): every session opens with no filters.
+                // Fresh start (USER-7): every session opens with no filters.
                 // The saved set is cleared here AND on the server, so a
                 // filter set mid-session lives only until the next load.
                 this.activeFilters = normalizeActiveFilters(null);
@@ -207,10 +207,10 @@ class PreferencesStore {
         void this.save({ theme });
     }
 
-    /** Switch the interface language (USE-14). Unknown ids (a locale
+    /** Switch the interface language (USER-14). Unknown ids (a locale
      *  without a shipped message file) fall back to the default inside
      *  the i18n store's apply(); only ids the adapter knows persist.
-     *  Date display follows through the provider's locale (USE-15). */
+     *  Date display follows through the provider's locale (USER-15). */
     setLocale(locale: string) {
         i18nStore.apply(locale);
         if (this.locale !== container.i18n.locale) {

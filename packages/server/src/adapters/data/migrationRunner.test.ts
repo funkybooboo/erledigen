@@ -19,7 +19,7 @@ describe('runMigrations', () => {
         expect(tables).toContain('projects');
         expect(tables).toContain('someday_tabs');
         expect(tables).toContain('someday_lists');
-        // The v0.9.0 active/inactive distinction is gone (USE-18).
+        // The v0.9.0 active/inactive distinction is gone (USER-18).
         const projectCols = db.query("PRAGMA table_info('projects')").all() as Array<{
             name: string;
         }>;
@@ -165,7 +165,7 @@ describe('runMigrations', () => {
         expect(tables).not.toContain('some_day_groups');
         expect(tables).toContain('someday_tabs');
         expect(tables).toContain('someday_lists');
-        // The v0.9.0 active/inactive distinction is gone (USE-18).
+        // The v0.9.0 active/inactive distinction is gone (USER-18).
         const projectCols = db.query("PRAGMA table_info('projects')").all() as Array<{
             name: string;
         }>;

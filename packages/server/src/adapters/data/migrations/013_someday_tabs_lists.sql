@@ -1,4 +1,4 @@
--- Someday tabs + lists replace someday groups (USE-16, ADR-011/ADR-026).
+-- Someday tabs + lists replace someday groups (USER-16, ADR-011/ADR-026).
 -- Each existing group becomes a list under the default tab (ids
 -- preserved, so tasks keep their parking spot); the group tag and
 -- description die with the v1 model (plain lists carry no tag -- a

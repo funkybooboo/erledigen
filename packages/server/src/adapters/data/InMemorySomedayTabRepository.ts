@@ -75,7 +75,7 @@ export class InMemorySomedayTabRepository implements SomedayTabRepository {
     /** Every install owns the default tab -- dateless unlisted tasks
      *  render in it, so a restore that lacks it (a snapshot from a
      *  hand-edited or partial source) re-seeds it rather than leaving
-     *  the app without its catch-all (USE-16). */
+     *  the app without its catch-all (USER-16). */
     private ensureDefaultTab(tabs: SomedayTab[]): void {
         if (tabs.some(t => t.id === DEFAULT_SOMEDAY_TAB_ID)) return;
         this.tabs.set(DEFAULT_SOMEDAY_TAB_ID, {

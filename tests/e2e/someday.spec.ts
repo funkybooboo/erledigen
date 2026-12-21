@@ -73,7 +73,7 @@ test.describe('Someday panel', () => {
         const list = panel.locator('.someday-group', { hasText: name });
         await expect(list).toBeVisible();
         // The section header shows just the name -- plain lists carry
-        // no tag of their own (USE-16).
+        // no tag of their own (USER-16).
         await expect(list.locator('.section-title')).toContainText(name);
 
         // Add a task into the list via its inline input.

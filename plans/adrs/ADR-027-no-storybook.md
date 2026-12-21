@@ -11,7 +11,7 @@ running at port 6006, 28 story files, a build gate in CI, and the
 whole @storybook family in the dependency tree. It never earned its
 keep:
 
-- The family carried security advisories twice (BUILD-6's audit
+- The family carried security advisories twice (DEV-6's audit
   sweep existed largely because of it).
 - The build gate guarded nothing the black-box e2e suite and the
   axe-core a11y audit do not already guard -- they exercise the

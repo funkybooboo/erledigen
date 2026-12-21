@@ -5,8 +5,8 @@
 
 ## Context
 
-The docs today split by audience into `docs/use/` (app users) and
-`docs/build/` (developers) -- but the repo now serves a third role with
+The docs today split by audience into `docs/user/` (app users) and
+`docs/dev/` (developers) -- but the repo now serves a third role with
 no documentation home: the **operator** who runs an instance
 (self-hosted or hosted). Installation, configuration, upgrades,
 backups, and monitoring are currently fragments of README and
@@ -22,13 +22,13 @@ the code.
 `docs/` reorganizes into three role homes whose names match the story
 prefixes (ADR-017):
 
-- **`docs/use/`** -- app users: what the app is, how to work in it,
-  notes, import/export. (Today's `docs/use/` moves here.)
-- **`docs/host/`** -- operators: install (compose and Kubernetes),
+- **`docs/user/`** -- app users: what the app is, how to work in it,
+  notes, import/export. (Today's `docs/user/` moves here.)
+- **`docs/operator/`** -- operators: install (compose and Kubernetes),
   the configuration reference, upgrades, backups, monitoring,
   troubleshooting. (New.)
-- **`docs/build/`** -- developers: architecture, standards, process,
-  ADRs, and everything needed to contribute. (Today's `docs/build/`
+- **`docs/dev/`** -- developers: architecture, standards, process,
+  ADRs, and everything needed to contribute. (Today's `docs/dev/`
   moves here.)
 
 Supporting decisions:
@@ -45,15 +45,15 @@ Supporting decisions:
 
 Each role gets a first-class entry and a complete story, and the
 naming makes the story system's prefixes self-explanatory (a `HOST-`
-story lands its documentation in `docs/host/`). The verb form also
+story lands its documentation in `docs/operator/`). The verb form also
 travels: "how do I use / host / build erledigen" is how people ask the
 question.
 
 ## Consequences
 
-- `docs/use/` -> `docs/use/`, `docs/build/` -> `docs/build/`; every
+- `docs/user/` -> `docs/user/`, `docs/dev/` -> `docs/dev/`; every
   cross-reference in the tree updates (lychee enforces this in CI).
-- `docs/host/` is authored from scratch as part of the platform
+- `docs/operator/` is authored from scratch as part of the platform
   milestone.
 - The documentation-standards doc gains the role split and the
   "every doc names its role" rule.

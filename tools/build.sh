@@ -18,7 +18,7 @@
 # 712 KiB was the v0.11.0 ceiling. v0.13.0 (i18n, ADR-023) raised it a
 # final +56 KiB: the extraction moves every UI string into the locale
 # file and the key ids ride the bundle -- measured +2.8 KiB for the
-# adapter + seed alone, with the full USE-14 extraction to land.
+# adapter + seed alone, with the full USER-14 extraction to land.
 # v0.13.1 (SvelteKit 3, ADR-025) raised it +32 KiB: the kit 3 runtime
 # (modulepreload everywhere, cookie v2) measures 784.7 KiB.
 # Re-evaluate at the v1.0.0 gate.

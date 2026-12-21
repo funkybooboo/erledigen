@@ -3,7 +3,7 @@ import { TAG_COLORS } from '../constants';
 import type { TagColorId } from '../types/userPreferences';
 import { leastUsedTagColor } from './tagKinds';
 
-/** USE-4 auto-assignment policy: every new tag takes the palette color
+/** USER-4 auto-assignment policy: every new tag takes the palette color
  *  used by the fewest tags, ties breaking by palette order. */
 describe('leastUsedTagColor', () => {
     test('picks the first palette color from an empty map', () => {

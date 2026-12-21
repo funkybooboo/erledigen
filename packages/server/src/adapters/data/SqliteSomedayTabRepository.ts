@@ -86,7 +86,7 @@ export class SqliteSomedayTabRepository implements SomedayTabRepository {
      *  (ADR-009) -- see SqliteTaskRepository.replaceAllSync. The default
      *  tab is re-seeded when the snapshot lacks it: every install owns it
      *  (unlisted parked tasks render there), so a verbatim replace never
-     *  leaves the app without its catch-all (USE-16). */
+     *  leaves the app without its catch-all (USER-16). */
     replaceAllSync(tabs: SomedayTab[]): void {
         const insert = this.db.prepare(
             `

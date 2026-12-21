@@ -10,17 +10,17 @@ trail lives in plans/history/.
 
 ### Changed
 - Developer tooling: the repo-shape adoption of the house template
-  (BUILD-7) -- a nix-locked devenv runtime replaces mise (bun moves
+  (DEV-7) -- a nix-locked devenv runtime replaces mise (bun moves
   1.3.14 -> 1.4.5, the images with it), the commit hooks and the
   rulebook replace husky's npm commitlint and the AGENTS.md ledger,
   and CI gained the guards' self-test. Nothing app-facing changes.
   The record:
-  [plans/history/2026-12-17-BUILD-7.md](./plans/history/2026-12-17-BUILD-7.md)
+  [plans/history/2026-12-17-DEV-7.md](./plans/history/2026-12-17-DEV-7.md)
 - Developer tooling: Storybook is removed with its whole surface
-  (BUILD-8, ADR-027) -- 145 fewer packages in the dependency tree,
+  (DEV-8, ADR-027) -- 145 fewer packages in the dependency tree,
   one fewer CI job. Components are verified by the e2e + a11y
   suites, as before. The record:
-  [plans/history/2026-12-17-BUILD-8.md](./plans/history/2026-12-17-BUILD-8.md)
+  [plans/history/2026-12-17-DEV-8.md](./plans/history/2026-12-17-DEV-8.md)
 
 ## [v0.16.0](https://github.com/funkybooboo/erledigen/compare/v0.13.2...v0.16.0) - 2026-11-06
 
@@ -65,7 +65,7 @@ the date is the only bridge between parked work and the calendar.
 
 ### Everything else
 
-- **plans:** BUILD-5 done -- v0.13.1 is ready to release (#89)
+- **plans:** DEV-5 done -- v0.13.1 is ready to release (#89)
 - **deps:** audit-green sweep -- zod, Storybook, fast-uri, SvelteKit 3 (ADR-025) (#90)
 - **plans:** v0.13.0 moves to history -- v0.13.1 is next (#87)
 - **api:** consolidate on the Playwright api suite; remove Bruno (ADR-024) (#80)

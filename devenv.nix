@@ -6,7 +6,7 @@
   ...
 }:
 
-# Erledigen's toolchain, hash-locked (BUILD-7): bun, gitleaks, and
+# Erledigen's toolchain, hash-locked (DEV-7): bun, gitleaks, and
 # lychee come from the pinned nixpkgs (devenv.lock), and the bash +
 # text utilities that run the tools/ scripts and the hooks join them
 # -- everything the tasks and guards invoke comes from the lock,
@@ -15,7 +15,7 @@
 # and the app itself runs in containers (compose.yaml).
 #
 # This file is the task REGISTRY (what it replaced is recorded in
-# BUILD-7); the
+# DEV-7); the
 # tools/ scripts hold the LOGIC. Anything longer than a plain
 # one-liner (test-stack orchestration, build + bundle budget,
 # releases, cleaning, the local CI mirror) lives in tools/*.sh and
@@ -37,7 +37,7 @@
     pkgs.gnused
     pkgs.gawk
     pkgs.git
-    # bun: a deliberate bump off the old pin (BUILD-7); the
+    # bun: a deliberate bump off the old pin (DEV-7); the
     # rolling nixpkgs input carries the current line. The lockfile
     # regenerates once under the profile's bun.
     pkgs.bun

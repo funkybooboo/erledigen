@@ -1,9 +1,9 @@
 /**
- * I18n adapter interface (BUILD-3, v0.13.0).
+ * I18n adapter interface (DEV-3, v0.13.0).
  *
  * Translates user-facing strings and formats numbers for the active
  * locale. Locale files are nested JSON maps (see
- * docs/build/standards/i18n.md for the file format and the
+ * docs/dev/standards/i18n.md for the file format and the
  * adding-a-language recipe); this port is implemented by
  * {@link JsonI18nAdapter} in this package and wired through the client
  * container like every other subsystem adapter.
