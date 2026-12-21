@@ -14,6 +14,11 @@ What this changes, and why it earns its story.
 
 How the change was verified (gates run, suites green, manual checks).
 
+## Docs
+
+Which doc claims this change touches, and what updated alongside --
+or the one line saying no doc claim was touched.
+
 ## Notes for reviewers
 
 Anything non-obvious: design tradeoffs, follow-up stories, docs that
