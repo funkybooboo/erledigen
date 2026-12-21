@@ -6,12 +6,13 @@ The queue. Versions are the release cadence; stories are the work
 [history/](./history/). Every change serves one of the three roles
 -- app user, operator, developer (ADR-017).
 
-## Where we stand (2026-12-17)
+## Where we stand (2026-12-21)
 
 - **[BUILD-8](./stories/BUILD-8-storybook-retires.md)
-is DOING** -- Storybook and its whole surface leave the tree (the
-operator's call; ADR-027 records it). Developer-role infrastructure,
-outside the version queue.
+is SHIPPED** (2026-12-17, PR #111) -- Storybook and its whole
+surface left the tree (the operator's call; ADR-027 records it).
+Developer-role infrastructure, outside the version queue; the record:
+[history/2026-12-17-BUILD-8.md](./history/2026-12-17-BUILD-8.md).
 - **[BUILD-7](./stories/BUILD-7-the-repo-matches-the-template.md)
 is SHIPPED** (2026-12-17, PR #110) -- the repo-shape adoption of
 the house template (v2.1.1): rulebook, guards' self-test,
@@ -24,8 +25,10 @@ version queue (the queue rule covers product versions).
   CHANGELOG section and creates the GitHub Release.
 - Shipped complete: v0.1.0 through v0.16.0 (the full record, with the
   as-built notes, lives in [history/](./history/)).
-- **v0.17.0 (Routines, ADR-012, ADR-013) is NEXT** -- the lowest
-  incomplete version; the recorded v0.14.0 deferral stands (the hour
+- **v0.17.0 (Routines, ADR-012, ADR-013) is NEXT and OPEN** -- the
+  lowest incomplete version, entering at
+  [USE-20 the routines rename](./stories/USE-20-routines-rename.md);
+  the recorded v0.14.0 deferral stands (the hour
   grid fights the identity, ADR-014). The snapshot version sequence
   is recorded: v2 shipped with v0.16.0 (ADR-026); the routines rename
   takes v3. The standing dependency policy (ADR-025) applies:
@@ -39,6 +42,10 @@ version queue (the queue rule covers product versions).
   version before starting anything higher. The recorded exceptions
   stand: the v0.14.0 time grid is deferred (ADR-014) and the polish
   pass (v0.18.0) runs last so it lands on final surfaces.
+- The planning layer is current (2026-12-21): the parking lot
+  ([open-questions.md](./open-questions.md)) is empty -- every raw
+  note shipped or became a story -- and living docs name no retired
+  tool (the dead-words guard rides tools/lint.sh).
 
 ---
 
