@@ -13,6 +13,7 @@ For developers -- how to work on erledigen itself.
 
 - [Code Standards](./standards/code-standards.md) -- TypeScript, naming, Svelte and Bun gotchas
 - [Testing](./standards/testing.md) -- test layers, contract suites, tools, flake triage
+- [Verify](./standards/verify.md) -- what "done" means: the proof floor, and the rule that a claim names the check it rode
 - [Accessibility](./standards/accessibility.md) -- the WCAG 2.1 AA standard, the CI gates, and the manual screen reader protocol
 - [Internationalization](./standards/i18n.md) -- message files, plural/format rules, and adding a language
 - [Git Workflow](./standards/git-workflow.md) -- wt worktrees, commits, PRs

@@ -198,7 +198,9 @@ Biome for lint and format.
 *   [Testing](./docs/dev/standards/testing.md) -- the three test layers
 *   [Git workflow](./docs/dev/standards/git-workflow.md) -- worktrees,
     PRs, commits
-*   [Roadmap](./plans/roadmap.md) -- release-by-release development plan
+*   [Roadmap](./plans/roadmap.md) -- the release queue
+*   [Adoption](./ADOPTION.md) -- what came from the house template,
+    what deliberately diverges
 
 ## Contribute
 

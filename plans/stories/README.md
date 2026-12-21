@@ -36,7 +36,8 @@ notes when the build taught something worth recording.
 - **Vertical.** The role can see the result. "Build the API" is
   not a story; "as a user, I can fetch my data over the API" is.
 - **Checkable.** Every criterion is a given/when/then scenario, so
-  done is a fact, not a feeling.
+  done is a fact, not a feeling -- and the proof floor is
+  [verify.md](../../docs/dev/standards/verify.md).
 - **Small and independent.** A few focused sessions; no story
   waits on another. Split by finding the smaller user-visible
   slice, never by architectural layer.

@@ -37,6 +37,7 @@ demands minute-precision after v0.17.0.
 8. [USER-35](stories/USER-35-print-the-week.md) -- print the week
 9. [USER-36](stories/USER-36-notification-modal.md) -- the notification modal
 10. [USER-37](stories/USER-37-calendar-book-polish.md) -- the calendar-book polish (the / palette leaves)
+11. [DEV-10](stories/DEV-10-the-model-drops-its-dead-field.md) -- the model drops its dead state field
 
 ## v0.19.0: The UI redo
 
