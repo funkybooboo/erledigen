@@ -5,7 +5,7 @@ standards brought to the current house form -- nothing old holding
 the work back -- so that every file reads the way the repo actually
 runs.
 
-**Status**: doing
+**Status**: done
 **Version**: repo infrastructure (outside the release queue -- it
 serves the developer role directly, the DEV-7 precedent)
 

@@ -9,6 +9,14 @@ trail lives in plans/history/.
 ## [Unreleased]
 
 ### Changed
+- Developer tooling: the repo modernizes (DEV-9) -- the roles take
+  the house vocabulary (USER/OPS/DEV story prefixes; docs/user,
+  docs/operator, docs/dev), the roadmap becomes a simple
+  version-grouped queue with a Now line, ADOPTION.md maps what
+  came from the house template, and "done" gains its proof floor
+  (docs/dev/standards/verify.md: a claim names the check it
+  rode). Nothing app-facing changes. The record:
+  [plans/history/2026-12-21-DEV-9.md](./plans/history/2026-12-21-DEV-9.md)
 - Developer tooling: the repo-shape adoption of the house template
   (DEV-7) -- a nix-locked devenv runtime replaces mise (bun moves
   1.3.14 -> 1.4.5, the images with it), the commit hooks and the

@@ -197,6 +197,8 @@
         "readyz",
         "refetch",
         "refetched",
+        "rehome",
+        "rehomed",
         "rerunnable",
         "refetches",
         "reflog",
