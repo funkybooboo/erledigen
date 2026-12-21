@@ -17,11 +17,9 @@ live in the enforcer cell and carry three things: the reason, an
 expiry date, and the approval -- `exempt until 2027-06-01 (reason:
 ...; operator-approved)`.
 
-The first four rows carried over from the AGENTS.md rule ledger
-(introduced 5283f2e) with their proofs; the ledger moved here and
-gained its enforcer when DEV-7 adopted the house template (v2.1.1,
-the rulebook's own form). The full fix method (fix the class,
-escalate the mechanism, prove it fires, record the row) lives in
+Rows are added when a fix proves a rule (`tools/rulebook.sh add`);
+the full fix method -- fix the class, escalate the mechanism,
+prove it fires, record the row -- lives in
 [docs/dev/workflows/fix.md](docs/dev/workflows/fix.md).
 
 | rule | enforcer | proof |
