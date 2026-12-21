@@ -59,3 +59,11 @@ October audit's "calendar book vibes" line is the north star the
 polish pass (v0.18.0, USER-37) is already walking toward -- the redo
 takes it the rest of the way. Queue order stands: v0.17.0 routines
 first, v0.18.0 polish on the near-final surfaces, then this arc.
+
+The mock round must also probe the five surfaces the operator
+ruled open (2026-12-21): someday's feel after the v0.16.0
+rework, the settings surface, logo-derived default coloring, the
+"Make routine" adopt path's placement and feel, and whether the
+calendar's density view is the month-at-a-glance the operator
+meant -- each mock round candidate answers them or names what
+still feels off.
