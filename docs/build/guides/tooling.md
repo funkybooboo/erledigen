@@ -12,7 +12,7 @@ fired and you want to know what.
 | `.githooks/pre-commit` | every commit | gitleaks on staged changes, then Biome + cspell on staged files (lint-staged), then the repo lint gate |
 | `.githooks/commit-msg` | every commit | the message, via `tools/commitlint.sh`: Conventional Commits + the `Story:` footer (ADR-017) |
 | `.githooks/pre-push` | every push | the type-check across all packages |
-| `tools/lint.sh` (`guard:lint`) | pre-commit, and CI on every push | shell syntax, ASCII, compose/workflow YAML, the grep-c trap, the rulebook -- the structure checks that need no JS toolchain |
+| `tools/lint.sh` (`guard:lint`) | pre-commit, and CI on every push | shell syntax, ASCII, compose/workflow YAML, the grep-c trap, dead words (no retired tool name returns in living docs), the rulebook -- the structure checks that need no JS toolchain |
 | `tools/rulebook.sh check` (`guard:rulebook-check`) | inside the lint gate, and CI | every enforced rule has an enforcer and a live proof; the table is never empty |
 | `tools/selftest.sh` (`guard:selftest`) | before landing a guard change, and CI on every push | fires every guard on a staged real violation, then passes clean |
 | `tools/check-store-coverage.sh` (`quality:store-coverage`) | CI on every PR | every server-backed store sits on both refetch paths (the #25 defect class) |
@@ -34,7 +34,7 @@ worktrees.
 |---|---|
 | `tools/commitlint.sh` | validates commit messages: Conventional Commits, the `Story: USE/HOST/BUILD-nn` footer, the `chore(release)` exemption |
 | `tools/rulebook.sh` | `add` a rule row, `list` them, `check` them; check fails on an empty table, an incomplete row, or an expired exemption |
-| `tools/lint.sh` | the repo lint gate -- shell syntax, ASCII, YAML, the grep-c trap, the rulebook |
+| `tools/lint.sh` | the repo lint gate -- shell syntax, ASCII, YAML, the grep-c trap, dead words, the rulebook |
 | `tools/selftest.sh` | fires every guard on a staged real violation, then runs the gate clean; the proofs behind the rulebook, rerunnable |
 | `tools/ci.sh` | the full local CI mirror (`ci:all`) |
 | `tools/test-stack.sh` | the dockerized test orchestration behind `test:unit` / `test:e2e` / `test:all` |

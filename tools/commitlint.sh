@@ -13,8 +13,8 @@
 #      The one exemption is the release bump commit -- chore(release)
 #      cites every story it ships, so it carries no single footer.
 #
-# Replaces the npm commitlint (commitlint.config.js, retired with
-# husky in BUILD-7): same teeth -- the header, the Story footer, the
+# Replaces the npm commitlint (commitlint.config.js, retired in
+# BUILD-7): same teeth -- the header, the Story footer, the
 # release exemption, no trailing period, not all upper-case -- one
 # implementation, no node dependency, wired via .githooks/commit-msg.
 # Called by .githooks/commit-msg. The escape hatch is --no-verify --

@@ -10,8 +10,11 @@
 # agent-content rule, docs standards), YAML parse (the ": "
 # in-plain-scalar trap that compose files are prone to), the grep-c
 # trap scan (grep exits 1 on zero matches; counts in error-exit
-# contexts carry || true), and the rulebook check (an enforced rule
-# with no enforcer is a bug, and a check that finds nothing fails).
+# contexts carry || true), the dead-words scan (retired tool names
+# must not return in living docs; record layers -- plans/ stories,
+# history, ADRs, the CHANGELOG -- name retired things verbatim by
+# design), and the rulebook check (an enforced rule with no enforcer
+# is a bug, and a check that finds nothing fails).
 #
 # Ported from the template's tools/lint.sh (v2.1.1) and adapted:
 # JSON validity stays with Biome (it reads JSONC), and link
@@ -96,7 +99,22 @@ while IFS= read -r line; do
 done < <(grep -rn 'grep -c' tools/ .githooks/ 2>/dev/null | grep -E '\$\(|=[^=]' | grep -v '|| true')
 [ $_bad -eq 0 ] && ok "no unguarded grep -c in error-exit contexts"
 
-# 5. The rulebook: every enforced rule has an enforcer and a live
+# 5. Dead words: retired tool names must not return in living docs
+#    and scripts. Record layers (plans/, CHANGELOG.md, RULEBOOK.md)
+#    are exempt -- they name retired things verbatim, by design.
+#    Word boundaries keep "mise" out of "Promise"; this file is
+#    excluded because the pattern itself carries the words.
+step "dead words (retired tools in living docs)"
+_bad=0
+while IFS= read -r line; do
+    fail "dead word: $line"
+    _bad=1
+done < <(grep -rniE '\b(mise|storybook|husky)\b' \
+    docs README.md AGENTS.md tests/README.md devenv.nix tools .githooks \
+    2>/dev/null | grep -v 'tools/lint.sh')
+[ $_bad -eq 0 ] && ok "living docs name no retired tool"
+
+# 6. The rulebook: every enforced rule has an enforcer and a live
 #    proof, and the table is never empty.
 step "rulebook"
 if tools/rulebook.sh check; then

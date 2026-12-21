@@ -158,18 +158,18 @@ fi
 
 # -- git hooks --------------------------------------------------------------------
 
-step "git hooks (husky)"
+step "git hooks (.githooks)"
 HOOKS_PATH="$(git -C "$REPO_ROOT" config core.hooksPath || true)"
 case "$HOOKS_PATH" in
-    .husky | .husky/*)
-        if [ -d "$REPO_ROOT/$HOOKS_PATH" ]; then
-            ok "husky hooks active (core.hooksPath=$HOOKS_PATH)"
+    .githooks)
+        if [ -d "$REPO_ROOT/.githooks" ]; then
+            ok "repo hooks active (core.hooksPath=.githooks)"
         else
-            warn "core.hooksPath=$HOOKS_PATH but that directory is missing (run: bun run prepare)"
+            warn "core.hooksPath=.githooks but that directory is missing"
         fi
         ;;
     *)
-        warn "husky hooks not active (core.hooksPath=${HOOKS_PATH:-unset}) -- commit lint and lint-staged will not run (run: bun run prepare)"
+        warn "repo hooks not active (core.hooksPath=${HOOKS_PATH:-unset}) -- commit lint and lint-staged will not run (enter the devenv shell once, or run: git config core.hooksPath .githooks)"
         ;;
 esac
 

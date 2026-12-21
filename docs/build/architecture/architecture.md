@@ -168,12 +168,14 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   stores label KEYS (`Shortcut.labelKey`), translated at each render site.
   A user-facing string hardcoded in a component is a review blocker -- see
   [the i18n standard](../standards/i18n.md).
-- **The Kanban board maps onto real task state, not the `state` field.** The
-  v0.9.0 project board's columns are derived: Ready = undated,
-  Scheduled = dated, Done = completed. The task model's `state`
-  ('ready' | 'scheduled' | 'done' | null) stays unused by the UI -- every
-  drag mutates `date`/`completed` so a card's column can never drift from
-  what the day list shows.
+- **The v0.9.0 board is gone; `state` stays a model-only field.** The
+  project board, Activate, and the dependency locks were reversed in
+  v0.16.0 (ADR-011: projects are umbrellas over tags, not containers).
+  The task model's `state`
+  ('ready' | 'scheduled' | 'done' | null) remains in the types and
+  the import validator (snapshots may carry it) but is unused by the
+  UI -- a task's position in the day list is manual order (ADR-013),
+  not a lifecycle column.
 - **Habits materialize as real tasks, idempotently.** A recurring template
   stamps generated instances with its `recurringTaskId` and `startTime`;
   generation skips dates that already exist
@@ -220,4 +222,4 @@ The observability core shipped in v0.8.0 ([ADR-004](../../../plans/adrs/ADR-004-
 
 ## Dockerized
 
-The app ships as containers: one multi-stage `Dockerfile` plus three compose files -- `compose.yaml` (dev: bind-mounted source, live `bun --watch`/vite HMR, dev DB in a named volume), `compose.prod.yaml` (prod: built artifacts behind a Caddy proxy on a single port), and `compose.test.yaml` (self-contained test stack with `STORAGE_ADAPTER=memory`). `mise run dev` / `prod` / `test-e2e` wrap them; see the root [README](../../../README.md) for details.
+The app ships as containers: one multi-stage `Dockerfile` plus three compose files -- `compose.yaml` (dev: bind-mounted source, live `bun --watch`/vite HMR, dev DB in a named volume), `compose.prod.yaml` (prod: built artifacts behind a Caddy proxy on a single port), and `compose.test.yaml` (self-contained test stack with `STORAGE_ADAPTER=memory`). `devenv tasks run app:dev` / `app:prod` / `test:e2e` wrap them; see the root [README](../../../README.md) for details.
