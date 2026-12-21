@@ -1,86 +1,66 @@
 # Erledigen
 
-**A paper calendar that fills itself in.** "Erledigen" is German for
+A self-hosted task manager. One scrolling day list; recurring
+tasks generate their own instances; work without a date parks in a
+Someday panel until you place it. "Erledigen" is German for
 *to get done*.
 
-Erledigen is a day list you write by hand, plus an engine that fills in
-everything that recurs -- and never moves your handwriting. Type "water
-plants every friday at 9am" once, and it is simply there, every Friday,
-on time. Park "learn to sail" in the Someday panel, and it waits,
-unhurried, until you give it a day. Organize everything with tags you
-invent -- `#p1`, `project:garage`, `#errands` -- and one filter covers
-all of it.
-
-It is self-hosted: your tasks live in your own SQLite database, every
-change syncs live to every open window, and everything exports to JSON
-you can restore anywhere. No accounts, no analytics, no telemetry.
+Tasks live in your own SQLite database. Every change syncs to every
+open window over WebSocket. No accounts, no analytics, no
+telemetry -- a written policy, in any deployment mode
+([docs/user/privacy.md](./docs/user/privacy.md)).
 
 [![CI](https://github.com/funkybooboo/erledigen/actions/workflows/ci.yml/badge.svg)](https://github.com/funkybooboo/erledigen/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](./LICENSE)
 
 ![The Erledigen daily list with the Someday panel open](docs/assets/screenshot.png)
 
-## The idea
+## Why Erledigen?
 
-The best task manager ever made is a paper calendar: one page per day,
-written in your own hand, honest about what actually happened. Its only
-flaws are that it forgets your routines, it loses your someday ideas, and
-it cannot search itself.
+- **One day list** -- days stack and load as you scroll; add and
+  edit inline; a month minimap keeps your position.
+- **Recurring tasks generate their instances** -- type "water
+  plants every friday at 9am" once; instances appear on each date
+  with streaks and a completion heatmap. Recurring tasks can wear
+  tags.
+- **A Someday panel** -- undated work in lists you name; a fresh
+  install owns one default tab. Toggle with `Cmd/Ctrl+\`.
+- **Tags are the whole organization system** -- `#p1`/`#p2`/`#p3`
+  priorities, `project:`-prefixed project tags, and free-form tags;
+  one filter covers all of them. There are no other settings to
+  configure.
+- **Markdown renders as you type** -- task titles, task notes, and
+  per-day notes; only the line under the cursor shows raw syntax.
+- **Keyboard-first** -- vim-style navigation, `g`-sequences for
+  modals, `1`/`2`/`3`/`0` for priority, `Cmd/Ctrl+Z` undo. Every
+  control is reachable by `Tab`; hovering a control shows its
+  binding.
+- **Accessibility** -- WCAG 2.1 AA, enforced by an automated
+  axe-core audit in CI on every page and modal, both themes.
+- **Live sync** -- every mutation broadcasts to every connected
+  window instantly.
+- **Import/export** -- a canonical JSON snapshot of all data
+  (tasks including the trash, Someday tabs and lists, projects,
+  recurring tasks, holidays, day notes, preferences); restore on a
+  fresh instance; import from Todoist, Things 3, CSV, and iCal.
+- **Also included** -- sub-tasks with completion roll-up,
+  incomplete tasks rolling forward marked late, project milestones,
+  holidays with `.ics` import, a soft-delete trash, themes and
+  accent schemes.
 
-Erledigen is that calendar, automated. You write the days; the engine
-remembers the rest. Habits arrive in the daily list on their own
-schedule, Someday ideas stay parked until you drag them onto a day, and
-no line you write is ever rewritten by a machine. The calm, spacious
-layout is a nod to [TeuxDeux](https://teuxdeux.com).
-
-## What you get
-
-*   **A scrolling daily list** -- the primary working surface. Days stack
-    and load as you scroll, you add and edit inline, and a month minimap
-    keeps you oriented.
-*   **A Someday panel** -- the capture net for unscheduled work, organized
-    into tag-based lists you invent yourself; drag-to-resize, collapsible
-    with `Cmd/Ctrl+\`.
-*   **Habits that fill themselves in** -- type "water plants every friday
-    at 9am" once, in any add input or the Habits modal; instances appear
-    on their schedule with streaks and a completion heatmap.
-*   **Markdown that renders as you write** -- task titles, task notes, and
-    each day's margin note are live markdown: only the line under your
-    cursor shows raw syntax, everything else renders.
-*   **Tags instead of settings** -- `#p1`/`#p2`/`#p3` priority,
-    `project:`-prefixed project tags, and any free-form tag you make up;
-    one filter covers everything, and there is nothing else to configure.
-*   **Keyboard-first, hover-taught** -- every action has a key: vim-style
-    navigation, `g`-sequences for modals, priority keys `1`/`2`/`3`/`0`,
-    `Cmd/Ctrl+Z` undo. Hover anything to learn its binding.
-*   **Live sync, your data** -- every change broadcasts instantly to every
-    connected window; a canonical JSON snapshot of everything exports and
-    restores on a fresh instance.
-
-And the details that make a daily list livable: sub-tasks with completion
-roll-up, incomplete tasks that roll forward marked *late*, project
-milestones, holidays with `.ics` import, a soft-delete trash, themes and
-accent schemes. The [user docs](./docs/user/README.md) cover all of it.
+The [user docs](./docs/user/README.md) cover all of it.
 
 ## One grammar everywhere
 
-Every input -- day list, Someday panel, command palette -- speaks the
-same language: text first, then qualifiers.
+Every input -- day list, Someday panel, command palette -- accepts
+the same text: the task first, then qualifiers.
 
 | You type | You get |
 |----------|---------|
 | `buy milk tomorrow` | A task on tomorrow's list |
 | `team sync next monday #p1` | A task on next Monday, priority `#p1` |
-| `stretch daily at 8am` | A habit, with instances every day at 8:00 |
+| `stretch daily at 8am` | A recurring task, with instances every day at 8:00 |
 | `/go next monday` | The list scrolled to next Monday |
-
-## Your data stays yours
-
-No accounts, no analytics, no telemetry -- in any deployment mode. That
-is [a written promise](./docs/user/privacy.md), not a default setting that
-could change. Everything lives in your own SQLite database, and one JSON
-export captures all of it. Moving in is easy too: import from Todoist,
-Things 3, CSV, and iCal.
 
 ## Run it
 
@@ -97,8 +77,8 @@ docker compose -f compose.prod.yaml up -d --build
 Open `http://localhost:8080` (override the port with `PROD_PORT`). A
 Caddy reverse proxy fronts the whole stack, SQLite persists in the
 `prod-data` volume, and prebuilt images are published to GHCR on every
-release if you would rather not build. `docker compose -f
-compose.prod.yaml down` stops the stack and keeps your data.
+release. `docker compose -f compose.prod.yaml down` stops the stack
+and keeps your data.
 
 ### Development
 
@@ -136,8 +116,8 @@ lives in the developer docs.
 
 ## Docker
 
-One multi-stage `Dockerfile` at the repo root; compose picks the stage via
-`build.target`:
+One multi-stage `Dockerfile` at the repo root; compose picks the stage
+via `build.target`:
 
 | Stage | Used by | What it is |
 |-------|---------|------------|
@@ -146,21 +126,21 @@ One multi-stage `Dockerfile` at the repo root; compose picks the stage via
 | `production-client` | prod stack | node runtime + SvelteKit adapter-node build |
 | `e2e` | e2e runner (test stack) | mcr.microsoft.com/playwright + bun + source |
 
-**Dev** (`compose.yaml`): source is bind-mounted, so code edits are picked
-up live -- no rebuild needed. The dev DB lives in the `dev-data` named
-volume, never in the repo.
+**Dev** (`compose.yaml`): source is bind-mounted, so code edits are
+picked up live. The dev DB lives in the `dev-data` named volume,
+never in the repo.
 
-**Prod** (`compose.prod.yaml`): built artifacts only, behind a Caddy
+**Prod** (`compose.prod.yaml`): built artifacts behind a Caddy
 reverse proxy on a single port (default 8080). Client and API are
-same-origin by default; pass an absolute `VITE_API_URL` build arg for a
-split-origin deployment.
+same-origin by default; pass an absolute `VITE_API_URL` build arg
+for a split-origin deployment.
 
-**Tests** (`compose.test.yaml`): fully self-contained -- no bind mounts,
-no published ports, `STORAGE_ADAPTER=memory`, Chromium bundled in the
-runner image.
+**Tests** (`compose.test.yaml`): self-contained -- no bind mounts,
+no published ports, `STORAGE_ADAPTER=memory`, Chromium bundled in
+the runner image.
 
-Version pins to keep in sync: `BUN_VERSION` in the `Dockerfile` should
-track the bun in `devenv.lock` (the doctor warns on drift);
+Version pins to keep in sync: `BUN_VERSION` in the `Dockerfile`
+should track the bun in `devenv.lock` (the doctor warns on drift);
 `PLAYWRIGHT_VERSION` must match the `@playwright/test` version in
 `bun.lock`.
 
@@ -171,8 +151,8 @@ erledigen/
 |-- packages/
 |   |-- client/   # SvelteKit frontend (scoped CSS, Svelte 5 runes)
 |   |-- server/   # Bun REST API + WebSocket server
-|   \-- shared/   # Types, adapter interfaces, constants, universal utilities
-|-- docs/         # User + developer documentation, ADRs
+|   \-- shared/   # Types, adapter interfaces, constants, domain logic
+|-- docs/         # User, operator, and developer documentation
 |-- tests/        # Playwright e2e + api suites
 |-- tools/        # Build, test, release, and maintenance scripts
 |-- deploy/       # Caddy edge proxy for the prod stack
@@ -180,22 +160,24 @@ erledigen/
 \-- package.json
 ```
 
-Client and server both talk to `@erledigen/shared` -- the same Zod-driven
-types and the same adapter interfaces, so the API contract cannot drift
-between the two sides. Testing: Bun unit tests, Playwright e2e + api;
-Biome for lint and format.
+Client and server both talk to `@erledigen/shared` -- the same
+types and the same adapter interfaces, so the API contract cannot
+drift between the two sides. Testing: Bun unit tests, Playwright
+e2e + api; Biome for lint and format.
 
 ## Documentation
 
 *   [User docs](./docs/user/README.md) -- introduction, design, notes,
     keyboard reference, import/export, privacy
-*   [Architecture](./docs/dev/architecture/architecture.md) -- how the
-    app is built, and the surprising domain facts
+*   [Operator docs](./docs/operator/README.md) -- install, upgrade,
+    backup, monitoring
+*   [Architecture](./docs/dev/architecture/architecture.md) -- how
+    the app is built
 *   [Getting started](./docs/dev/getting-started.md) -- setup
     and every task
 *   [Code standards](./docs/dev/standards/code-standards.md) -- how
     the code is written
-*   [Testing](./docs/dev/standards/testing.md) -- the three test layers
+*   [Testing](./docs/dev/standards/testing.md) -- the test layers
 *   [Git workflow](./docs/dev/standards/git-workflow.md) -- worktrees,
     PRs, commits
 *   [Roadmap](./plans/roadmap.md) -- the release queue
@@ -204,8 +186,7 @@ Biome for lint and format.
 
 ## Contribute
 
-This is a personal project, published openly -- you are welcome to hack
-on it. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), then the
+Start with [CONTRIBUTING.md](./CONTRIBUTING.md), then the
 [getting started guide](./docs/dev/getting-started.md).
 
 ## License

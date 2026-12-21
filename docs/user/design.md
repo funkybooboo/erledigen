@@ -6,15 +6,15 @@ This document describes the full product vision and design of Erledigen -- the l
 
 ## Core Philosophy
 
-Erledigen is an **automated paper calendar**: a day list you write by hand,
-plus an engine that fills in everything that recurs and never moves your
-handwriting. One place to manage your work and your life -- no accounts,
-no analytics, your data in your own database.
+Erledigen is a self-hosted day-list task manager. Recurring tasks
+generate their own instances into the day list; task order is
+manual and stays where you put it. One place to manage your work
+-- no accounts, no analytics, your data in your own database.
 
-The daily list is the execution surface. The Someday panel is the capture
-net. Habits generate their instances into the daily list automatically.
-Everything is organized with tags -- the same tag system works across tasks,
-lists, Someday, and filters.
+The daily list is the working surface. The Someday panel holds
+undated work. Habits generate their instances into the daily list
+automatically. Everything is organized with tags -- the same tag
+system works across tasks, lists, Someday, and filters.
 
 **Key principles:**
 - One task type that appears differently depending on its attributes and context
