@@ -4,8 +4,12 @@ For anyone who wants to know what shipping looked like, or how to
 write the next record. When you would read this: after a version's
 stories flip done, or when history needs checking.
 
-One dated record per shipped version, named
-`YYYY-MM-DD-vX.Y.Z.md`. Each record carries what shipped and the
+One dated record per shipped story. Most stories ship inside a
+version release, and the version carries one record bundling its
+stories, named `YYYY-MM-DD-vX.Y.Z.md`. Queue-less work (repo
+infrastructure outside the release queue, the BUILD-7 precedent)
+ships on its own and carries its own record, named
+`YYYY-MM-DD-<story>.md`. Each record carries what shipped and the
 as-built notes, verbatim from the era -- the human-facing summary
 lives in the [CHANGELOG](../../CHANGELOG.md), the living queue in
 [../roadmap.md](../roadmap.md).
@@ -40,3 +44,5 @@ runs last, so v0.13.2 is followed by v0.16.0.
 | v0.13.1 | [2026-11-04](./2026-11-04-v0.13.1.md) |
 | v0.13.2 | [2026-11-05](./2026-11-05-v0.13.2.md) |
 | v0.16.0 | [2026-11-06](./2026-11-06-v0.16.0.md) |
+| BUILD-7 | [2026-12-17](./2026-12-17-BUILD-7.md) |
+| BUILD-8 | [2026-12-17](./2026-12-17-BUILD-8.md) |

@@ -16,28 +16,42 @@ prefixes are declared in [../README.md](../README.md) (ADR-017).
 As a <role>, I want <capability>, so that <benefit>.
 
 **Status**: planned
-**Version**: vX.Y.Z
+**Version**: vX.Y.Z (or: repo infrastructure, outside the queue)
 
 ## Acceptance criteria
 
-- [ ] <a checkable criterion, in the role's words>
+- [ ] Given <a state>, when <an action>, then <an outcome>.
 
 ## Notes
 
 <the demand's origin, constraints, and anything the builder needs>
 ```
 
+The house form also carries the reasoning where it earned its
+place: links to the spec records behind the story, and as-built
+notes when the build taught something worth recording.
+
 ## What makes a story healthy
 
 - **Vertical.** The role can see the result. "Build the API" is
   not a story; "as a user, I can fetch my data over the API" is.
-- **Checkable.** Every criterion is a fact when done, not a
-  feeling -- checkboxes that flip, one at a time.
+- **Checkable.** Every criterion is a given/when/then scenario, so
+  done is a fact, not a feeling.
 - **Small and independent.** A few focused sessions; no story
   waits on another. Split by finding the smaller user-visible
   slice, never by architectural layer.
 - **Honest.** The story captures the need; the solution is
   negotiable until the build starts.
+- **Cross-cutting.** Every proposal weighs accessibility, security,
+  and reliability as part of its own design -- keyboard and
+  screen-reader reach (ADR-022), what it exposes and what it
+  parses, how it survives failure -- or records that it touches
+  none of them.
+
+A spike is a story too -- a BUILD-role story whose deliverable is
+knowledge: research, a prototype, a comparison. Its record lands
+in [../specs/](../specs/), and what it teaches graduates into a
+story or an ADR.
 
 ## The lifecycle
 
