@@ -33,6 +33,8 @@ export type {
     PluralCategory,
 } from './adapters/i18n/I18nAdapter';
 export { JsonI18nAdapter } from './adapters/i18n/JsonI18nAdapter';
+// i18n
+export { textDirection } from './adapters/i18n/localeDirection';
 export { autoDetectCsvMapping, CsvImportAdapter } from './adapters/import/CsvImportAdapter';
 export { IcalImportAdapter } from './adapters/import/IcalImportAdapter';
 export type { ImportAdapter } from './adapters/import/ImportAdapter';
@@ -91,6 +93,19 @@ export {
     USER_PREFERENCES_DEFAULTS,
     WEEKDAY_ABBREVIATIONS,
 } from './constants';
+// Domain -- dates
+export {
+    addDays,
+    addMonths,
+    dateRangeKeys,
+    daysBetween,
+    monthKeyOf,
+    monthRangeKeys,
+    splitKey,
+    weekdayOf,
+} from './dates/dateKeys';
+export type { ParsedDatePhrase } from './dates/parseDatePhrase';
+export { extractDatePhrase, resolveDatePhrase } from './dates/parseDatePhrase';
 // Errors
 export type { AppErrorJson } from './errors/AppError';
 export {
@@ -103,6 +118,31 @@ export {
     UnauthorizedError,
     ValidationError,
 } from './errors/AppError';
+// Domain -- markdown (ADR-015)
+export { renderInlineMarkdown, renderMarkdown } from './markdown/markdown';
+// Domain -- projections
+export { groupTasksByDate } from './projections/groupTasksByDate';
+export type {
+    DistributionAssignment,
+    DistributionOptions,
+} from './projections/projectDistribution';
+export {
+    distributionWindowStart,
+    planProjectDistribution,
+} from './projections/projectDistribution';
+// Domain -- recurrence
+export type { RecurrencePhrases } from './recurrence/formatFrequency';
+export { describeRecurrence, ENGLISH_RECURRENCE_PHRASES } from './recurrence/formatFrequency';
+export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parseRecurrence';
+export { parseRecurrence } from './recurrence/parseRecurrence';
+export { generateOccurrences, nextOccurrenceIso } from './recurrence/recurringTaskUtils';
+// Domain -- tags
+export { formatTags } from './tags/formatTags';
+export { hasDeadlineTag } from './tags/hasDeadlineTag';
+export type { ExtractedInlineTags } from './tags/parseTags';
+export { extractInlineTags, parseTags } from './tags/parseTags';
+export { slugify } from './tags/slugify';
+export { getTagsByKind, leastUsedTagColor } from './tags/tagKinds';
 export type { ApiResponse, ErrorResponseBody } from './types/api';
 // Types
 export type {
@@ -186,42 +226,3 @@ export {
     WS_RECONNECT_BASE_MS,
     WS_RECONNECT_MAX_MS,
 } from './types/websocket';
-// Utilities
-export {
-    addDays,
-    addMonths,
-    dateRangeKeys,
-    daysBetween,
-    describeRecurrence,
-    distributionWindowStart,
-    ENGLISH_RECURRENCE_PHRASES,
-    extractDatePhrase,
-    extractInlineTags,
-    formatTags,
-    generateOccurrences,
-    getTagsByKind,
-    groupTasksByDate,
-    hasDeadlineTag,
-    leastUsedTagColor,
-    monthKeyOf,
-    monthRangeKeys,
-    nextOccurrenceIso,
-    parseRecurrence,
-    parseTags,
-    planProjectDistribution,
-    renderInlineMarkdown,
-    renderMarkdown,
-    resolveDatePhrase,
-    slugify,
-    splitKey,
-    textDirection,
-    weekdayOf,
-} from './utils';
-export type { RecurrencePhrases } from './utils/formatFrequency';
-export type { ParsedDatePhrase } from './utils/parseDatePhrase';
-export type { ParsedRecurrence, RecurrenceSchedule } from './utils/parseRecurrence';
-export type { ExtractedInlineTags } from './utils/parseTags';
-export type {
-    DistributionAssignment,
-    DistributionOptions,
-} from './utils/projectDistribution';

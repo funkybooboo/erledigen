@@ -5,8 +5,8 @@
  * with per-task date updates; no I/O happens here.
  */
 
+import { addDays, daysBetween } from '../dates/dateKeys';
 import type { Task } from '../types/task';
-import { addDays, daysBetween } from './dateKeys';
 
 /** Days to spread across when the project has no due date. */
 export const DEFAULT_DISTRIBUTION_SPAN_DAYS = 14;

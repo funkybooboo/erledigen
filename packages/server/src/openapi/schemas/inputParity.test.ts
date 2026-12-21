@@ -29,7 +29,7 @@ import type {
     UpdateUserPreferencesInput,
 } from '@erledigen/shared';
 import { DEFAULT_TAG_KINDS, ValidationError } from '@erledigen/shared';
-import { parseBody } from '../../utils/validate';
+import { parseBody } from '../../middleware/validate';
 import { CreateProjectSchema, UpdateProjectSchema } from './project';
 import { CreateRecurringTaskSchema, UpdateRecurringTaskSchema } from './recurringTask';
 import { CreateSomedayListSchema, UpdateSomedayListSchema } from './somedayList';

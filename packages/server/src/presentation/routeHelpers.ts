@@ -12,10 +12,10 @@ import {
     type Logger,
     RequestLogger,
 } from '@erledigen/shared';
+import { negotiate } from '../adapters/http/contentNegotiation';
+import { extractPathParam } from '../adapters/http/pathUtils';
 import type { HttpRequest, HttpResponse } from '../adapters/http/types';
-import { negotiate } from './contentNegotiation';
 import { errorToResponse } from './errorHandler';
-import { extractPathParam } from './pathUtils';
 
 type RouteHandlerFn = (req: HttpRequest) => Promise<HttpResponse>;
 

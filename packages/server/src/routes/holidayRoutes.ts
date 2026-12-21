@@ -15,22 +15,22 @@ import {
 } from '@erledigen/shared';
 import type { HolidayRepository } from '../adapters/data/HolidayRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { parseBody } from '../middleware/validate';
 import {
     CreateHolidaySchema,
     HolidayImportUrlSchema,
     UpdateHolidaySchema,
 } from '../openapi/schemas/holiday';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatHolidaysAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import type { HolidayService } from '../services/HolidayService';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
+import type { HolidayService } from '../services/HolidayService';
 
 export function registerHolidayRoutes(
     server: HttpServer,

@@ -16,17 +16,17 @@ import {
 import type { DayNoteRepository } from '../adapters/data/DayNoteRepository';
 import type { HttpServer } from '../adapters/http/HttpServer';
 import type { HttpRequest } from '../adapters/http/types';
+import { parseBody } from '../middleware/validate';
 import { dayNoteDateParams, UpsertDayNoteSchema } from '../openapi/schemas/dayNote';
+import { notFoundError } from '../presentation/errorHandler';
 import { formatDayNotesAsText } from '../presentation/formatters';
-import type { EventBus } from '../services/EventBus';
-import { notFoundError } from '../utils/errorHandler';
 import {
     requirePathParam,
     respondNegotiated,
     successResponse,
     withErrorHandling,
-} from '../utils/routeHelpers';
-import { parseBody } from '../utils/validate';
+} from '../presentation/routeHelpers';
+import type { EventBus } from '../services/EventBus';
 
 export function registerDayNoteRoutes(
     server: HttpServer,

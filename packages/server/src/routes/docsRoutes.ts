@@ -17,8 +17,8 @@
 
 import { dirname } from 'node:path';
 import type { HttpServer } from '../adapters/http/HttpServer';
+import { extractPathParam } from '../adapters/http/pathUtils';
 import type { HttpResponse } from '../adapters/http/types';
-import { extractPathParam } from '../utils/pathUtils';
 
 interface Asset {
     contentType: string;

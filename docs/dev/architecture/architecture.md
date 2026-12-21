@@ -141,7 +141,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
 
 - **Tags ARE the domain model, not metadata.** Priority is not a field:
   `p1`/`p2`/`p3` are tags resolved through the tag-kind system
-  (`packages/shared/src/utils/tagKinds.ts`, `DEFAULT_TAG_KIND_MAP`); projects
+  (`packages/shared/src/tags/tagKinds.ts`, `DEFAULT_TAG_KIND_MAP`); projects
   own a `project:`-prefixed tag kind. Free-form tags organize tasks, groups,
   Someday, and filters alike.
 - **Tag colors live in `UserPreferences.tagColors`, not on tasks.** Tags
