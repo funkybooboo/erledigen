@@ -9,6 +9,12 @@ trail lives in plans/history/.
 ## [Unreleased]
 
 ### Changed
+- Developer tooling: the packages lose their utils drawers (DEV-11)
+  -- the server's five helpers join the HTTP adapter, presentation,
+  and middleware; shared's domain logic gets the homes it always
+  was (dates, recurrence, tags, markdown, projections). No behavior
+  change; the shared barrel's surface is byte-identical. The record:
+  [plans/history/2026-12-21-DEV-11.md](./plans/history/2026-12-21-DEV-11.md)
 - Developer tooling: the repo modernizes (DEV-9) -- the roles take
   the house vocabulary (USER/OPS/DEV story prefixes; docs/user,
   docs/operator, docs/dev), the roadmap becomes a simple
