@@ -9,7 +9,7 @@ fired and you want to know what.
 
 | Guard | Runs when | What it checks |
 |---|---|---|
-| `.githooks/pre-commit` | every commit | gitleaks on staged changes, then Biome + cspell on staged files (lint-staged), then the repo lint gate |
+| `.githooks/pre-commit` | every commit | `tools/secret-scan.sh` (gitleaks on staged changes -- a tool failure reports the scan did not happen, never a false finding), then Biome + cspell on staged files (lint-staged), then the repo lint gate |
 | `.githooks/commit-msg` | every commit | the message, via `tools/commitlint.sh`: Conventional Commits + the `Story:` footer (ADR-017) |
 | `.githooks/pre-push` | every push | the type-check across all packages |
 | `tools/lint.sh` (`guard:lint`) | pre-commit, and CI on every push | shell syntax, ASCII, compose/workflow YAML, the grep-c trap, dead words (no retired tool name returns in living docs), the rulebook -- the structure checks that need no JS toolchain |
