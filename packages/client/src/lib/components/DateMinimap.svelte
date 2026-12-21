@@ -24,7 +24,7 @@
     function monthLabel(monthKey: string): string {
         // Short month name against the ACTIVE LOCALE (the i18n adapter's,
         // same as every other date display): the hardcoded Jan..Dec list
-        // moved to Intl (USE-14). En output is identical to the old list.
+        // moved to Intl (USER-14). En output is identical to the old list.
         const y = Number(monthKey.slice(0, 4));
         const m = Number(monthKey.slice(5, 7));
         return new Intl.DateTimeFormat(container.i18n.locale, {
@@ -206,7 +206,7 @@
      *  scrollIntoView'd, which hijacked the first Tab after load -- a
      *  keyboard or screen reader user landed mid-minimap instead of at
      *  the top (skip link). scrollTop math scrolls identically with no
-     * focus side effect (USE-9). */
+     * focus side effect (USER-9). */
     function scrollMonthIntoView(btn: HTMLElement, mode: 'nearest' | 'center'): void {
         const container = scrollEl;
         if (!container) return;

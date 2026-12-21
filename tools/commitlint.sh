@@ -14,7 +14,7 @@
 #      cites every story it ships, so it carries no single footer.
 #
 # Replaces the npm commitlint (commitlint.config.js, retired in
-# BUILD-7): same teeth -- the header, the Story footer, the
+# DEV-7): same teeth -- the header, the Story footer, the
 # release exemption, no trailing period, not all upper-case -- one
 # implementation, no node dependency, wired via .githooks/commit-msg.
 # Called by .githooks/commit-msg. The escape hatch is --no-verify --
@@ -26,7 +26,7 @@ set -uo pipefail
 # tools on PATH (tools/lib.sh; sourced by scripts, never by a shell)
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-STORY_PREFIXES="USE,HOST,BUILD"
+STORY_PREFIXES="USER,OPS,DEV"
 
 MSG_FILE="${1:-}"
 [ -f "$MSG_FILE" ] || exit 0

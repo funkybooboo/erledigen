@@ -1,5 +1,5 @@
 /**
- * SomedayList API routes (USE-16, ADR-011)
+ * SomedayList API routes (USER-16, ADR-011)
  */
 
 import type { Logger } from '@erledigen/shared';

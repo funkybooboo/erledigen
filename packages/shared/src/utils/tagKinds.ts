@@ -1,7 +1,7 @@
 import { TAG_COLORS } from '../constants';
 import type { TagColorId, TagKind } from '../types/userPreferences';
 
-/** Pick the palette color already used by the fewest tags (USE-4's
+/** Pick the palette color already used by the fewest tags (USER-4's
  *  auto-assignment): ties break by palette order, so distinct tags stay
  *  visually distinct as a set. Pure -- lives in shared so both sides
  *  and the unit tests can use it without the client's runes store. */

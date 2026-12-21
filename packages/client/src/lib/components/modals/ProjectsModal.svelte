@@ -23,7 +23,7 @@
 
     onMount(() => {
         projectStore.fetchAll();
-        // Routines + their streaks ride the gathered view (USE-17).
+        // Routines + their streaks ride the gathered view (USER-17).
         void recurringTaskStore.fetchAll().then(() => {
             void recurringTaskStore.fetchStats(recurringTaskStore.habits.map(h => h.id));
         });
@@ -51,7 +51,7 @@
         return taskStore.tasks.filter(t => t.tags.includes(tag)).length;
     }
 
-    // -- the gathered home (USE-17, ADR-011) --------------------------------
+    // -- the gathered home (USER-17, ADR-011) --------------------------------
     // The tag is the join key: everything here already lives on days or
     // in someday lists. The home reads; it never moves or contains.
 
@@ -183,7 +183,7 @@
         });
         creating = false;
         if (result) {
-            // Auto-tab (USE-16, ADR-011): the project's Someday tab is
+            // Auto-tab (USER-16, ADR-011): the project's Someday tab is
             // born with it, carrying the project's tag -- the tab's lists
             // inherit it. The tag is the join key; nothing else links them.
             void somedayTabStore.create({
@@ -453,7 +453,7 @@
                     <!-- The card is a plain container; the OPEN affordance is a
                          real button wrapping name/description/meta, so the edit
                          and delete actions nest as SIBLINGS, not inside another
-                         interactive control (axe nested-interactive, USE-9).
+                         interactive control (axe nested-interactive, USER-9).
                          Enter/Space come from the button itself. -->
                     <div class="project-card">
                         <div class="card-top">

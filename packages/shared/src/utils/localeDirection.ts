@@ -1,12 +1,12 @@
 /**
- * Script direction for a locale (USE-15): 'rtl' or 'ltr'.
+ * Script direction for a locale (USER-15): 'rtl' or 'ltr'.
  *
  * Direction rides the SCRIPT, not the language (Kurdish is written in
  * both Arabic and Latin scripts), so the resolution maximizes the
  * locale to its likely script via Intl.Locale and checks that. A
  * language not in the script set is left-to-right -- if a future
  * contributed locale needs it, one script id enters the set (see
- * docs/build/standards/i18n.md).
+ * docs/dev/standards/i18n.md).
  */
 
 /** Script ids written right-to-left. */

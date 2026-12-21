@@ -1,7 +1,7 @@
 ## Story
 
-<!-- Every change serves one of the three roles: USE- (app user), HOST-
-(operator), BUILD- (developer). One file per story lives in
+<!-- Every change serves one of the three roles: USER- (app user), OPS-
+(operator), DEV- (developer). One file per story lives in
 plans/stories/. -->
 
 Story:

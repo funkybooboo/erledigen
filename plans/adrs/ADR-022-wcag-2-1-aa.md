@@ -7,9 +7,9 @@ Status: Accepted
 ## Context
 
 Erledigen is a calendar book people live in daily, and v0.12.0 is the
-accessibility build: full keyboard operability (USE-9), screen reader
-flows (USE-10), contrast and reduced motion (USE-11), labeled forms
-(USE-12), and the automated audit (USE-13). A standard had to be
+accessibility build: full keyboard operability (USER-9), screen reader
+flows (USER-10), contrast and reduced motion (USER-11), labeled forms
+(USER-12), and the automated audit (USER-13). A standard had to be
 named before the work could be measured against it. WCAG 2.0 is
 superseded within the industry, WCAG 2.2 adds criteria (focus
 appearance, dragging alternatives) that overlap the roadmap's later
@@ -31,15 +31,15 @@ Enforcement is layered, all in CI:
 
 - **axe-core** runs in the e2e suite over the page and every modal
   in both themes, with zero allowed violations against the
-  `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa` tags (USE-13).
+  `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa` tags (USER-13).
 - **A contrast unit test** parses `app.css` and asserts every
-  text-bearing token pair, all themes and accent schemes (USE-11).
+  text-bearing token pair, all themes and accent schemes (USER-11).
 - **svelte-check** a11y rules run with `--fail-on-warnings`.
 - **The manual half is required, not optional**: the NVDA (Windows)
   and VoiceOver (macOS) passes over the core flows -- add task,
   complete task, navigate the day list, open search, modal focus
   behavior -- are documented as a checklist in
-  [docs/build/standards/accessibility.md](../../docs/build/standards/accessibility.md)
+  [docs/dev/standards/accessibility.md](../../docs/dev/standards/accessibility.md)
   and must be walked by a human before a version that changes
   interaction surfaces is released.
 
@@ -51,7 +51,7 @@ Two product decisions ride along:
   single-key shortcuts remain available because every control is a
   real focusable element.
 - **Reduced motion follows the OS setting** globally (CSS kill
-  switch + the JS-side `motion.ts` gate), shared with USE-6 --
+  switch + the JS-side `motion.ts` gate), shared with USER-6 --
   `prefers-reduced-motion` is honored by every animation and
   transition in the app.
 
@@ -68,7 +68,7 @@ concrete rubric instead of a vibe.
 
 - The light theme's ink grades are set by the 4.5:1 line, not by
   taste alone; changing a color token now requires the contrast
-  test to stay green (USE-11's test is the guardrail).
+  test to stay green (USER-11's test is the guardrail).
 - New surfaces must be added to the axe audit list to keep the
   "every page/modal checked per run" promise true.
 - The manual passes are a standing cost: they cannot be automated

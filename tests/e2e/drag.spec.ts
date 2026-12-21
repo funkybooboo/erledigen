@@ -163,7 +163,7 @@ test.describe('drag and drop', () => {
     test('the scheduling bridge round-trips: day task returns to its list wearing the project chip', async ({
         page,
     }) => {
-        // USE-18: the date is the only bridge. A parked task dragged
+        // USER-18: the date is the only bridge. A parked task dragged
         // onto a day becomes a day task (still wearing the project
         // tag); clearing the date -- dragging it back -- returns it to
         // its list.

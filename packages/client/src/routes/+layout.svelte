@@ -52,7 +52,7 @@
         preferencesStore.load().then(() => {
             applyTheme(preferencesStore.theme);
             // Tags fetch AFTER the preferences land: color auto-assignment
-            // (USE-4) reads the persisted tagColors map, and assigning
+            // (USER-4) reads the persisted tagColors map, and assigning
             // from the defaults would race the user's saved colors.
             tagStore.fetchAll();
         });
@@ -110,13 +110,13 @@
         applyTheme(preferencesStore.theme);
     });
 
-    // The accent scheme reskins the accent token family (USE-3); it is
+    // The accent scheme reskins the accent token family (USER-3); it is
     // independent of light/dark, so it rides its own attribute + effect.
     $effect(() => {
         document.documentElement.setAttribute('data-accent', preferencesStore.accent);
     });
 
-    // Reading size and row spacing (USE-7) drive the --fs-*/--row-* token
+    // Reading size and row spacing (USER-7) drive the --fs-*/--row-* token
     // families in app.css through root attributes.
     $effect(() => {
         document.documentElement.setAttribute('data-font-size', preferencesStore.fontSize);
@@ -126,7 +126,7 @@
         document.documentElement.setAttribute('data-row-density', preferencesStore.rowDensity);
     });
 
-    // Shortcut remapping (USE-7): the matcher, help modal, and tooltips
+    // Shortcut remapping (USER-7): the matcher, help modal, and tooltips
     // all read the live registry; this is the single refresh point for
     // load and every change.
     $effect(() => {
@@ -141,7 +141,7 @@
          mode for the whole page. The app is ordinary widgets (buttons,
          inputs, lists) that browse mode reads fine; single-key shortcuts
          still work for keyboard users because every control is a real
-         focusable element (USE-9/USE-10). -->
+         focusable element (USER-9/USER-10). -->
     <a href="#main-content" class="skip-link">{i18nStore.t('app.skipToContent')}</a>
     <div class="main-area">
         <IconRail />

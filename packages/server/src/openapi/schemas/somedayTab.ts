@@ -1,5 +1,5 @@
 /**
- * SomedayTab entity schemas (USE-16, ADR-011).
+ * SomedayTab entity schemas (USER-16, ADR-011).
  */
 
 import { z } from 'zod';

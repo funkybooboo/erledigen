@@ -50,7 +50,7 @@ class TagStore {
         }
     }
 
-    /** USE-4: every tag gets a distinct pastel color. Tags without an
+    /** USER-4: every tag gets a distinct pastel color. Tags without an
      *  explicit entry in preferencesStore.tagColors (auto-assignments
      *  persist there too) get the palette color used by the fewest tags.
      *  Priority tags keep their semantic pill colors, so they never
@@ -70,7 +70,7 @@ class TagStore {
         if (changed) preferencesStore.setTagColors(colors);
     }
 
-    /** Move a tag's color entry along with a rename (USE-5 management;
+    /** Move a tag's color entry along with a rename (USER-5 management;
      *  the server renames tags across tasks, the color map is ours to
      *  keep in step). Runs after the server confirmed. */
     private rekeyTagColor(from: string, to: string) {

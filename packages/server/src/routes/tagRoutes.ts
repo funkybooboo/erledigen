@@ -68,7 +68,7 @@ export function registerTagRoutes(
         }, logger),
     );
 
-    // POST /api/tags/delete -- strip a tag from every task (USE-5; tags
+    // POST /api/tags/delete -- strip a tag from every task (USER-5; tags
     // derive from tasks, there is no entity to destroy).
     server.route(
         'POST',

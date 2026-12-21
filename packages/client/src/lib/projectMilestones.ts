@@ -1,5 +1,5 @@
 /**
- * Project milestones on their days (USE-19, ADR-011).
+ * Project milestones on their days (USER-19, ADR-011).
  *
  * A project's start, due, and completed dates draw notes on the day
  * list -- the same banner family the holidays shipped with. Pure
@@ -29,7 +29,7 @@ export function milestonesOn(projects: Project[], date: string): ProjectMileston
 }
 
 /**
- * The nag on today (USE-19): an uncompleted project whose due date
+ * The nag on today (USER-19): an uncompleted project whose due date
  * has passed keeps drawing its due note on today until it is marked
  * complete -- the calendar does not let the deadline fall out of
  * view. Only TODAY draws nags, and never alongside the due date

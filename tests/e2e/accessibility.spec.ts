@@ -1,8 +1,8 @@
 /**
- * Screen reader support (USE-10): the behaviors assistive tech relies
+ * Screen reader support (USER-10): the behaviors assistive tech relies
  * on, verified in the browser. The human half (NVDA + VoiceOver passes
  * over the core flows) is the manual protocol in
- * docs/build/standards/accessibility.md -- automation covers only the
+ * docs/dev/standards/accessibility.md -- automation covers only the
  * machine-checkable share.
  */
 import { expect, test } from '@playwright/test';

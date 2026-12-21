@@ -18,12 +18,12 @@ and product work can drift into building for the builder.
 
 ## Decision
 
-1. **Story IDs carry the role**: `USE-nn` (app user), `HOST-nn`
-   (operator), `BUILD-nn` (developer). The prefixes match the
+1. **Story IDs carry the role**: `USER-nn` (app user), `OPS-nn`
+   (operator), `DEV-nn` (developer). The prefixes match the
    documentation role verbs (ADR-020) on purpose -- one vocabulary
    across plans and docs.
 2. **One file per story** in `plans/stories/`
-   (`HOST-1-run-on-kubernetes.md`). A story file carries: the story
+   (`OPS-1-run-on-kubernetes.md`). A story file carries: the story
    ("As an operator, I want X, so that Y"), acceptance criteria,
    status, its planned version, and links to ADRs.
 3. **Versions remain the release cadence**: `plans/roadmap.md` stays a

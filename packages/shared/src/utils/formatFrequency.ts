@@ -6,7 +6,7 @@ const WEEKEND_SET = [0, 6];
 
 /**
  * The display phrases describeRecurrence builds sentences from (v0.13.0,
- * USE-14): one function per sentence shape. The English default below is
+ * USER-14): one function per sentence shape. The English default below is
  * what the app shipped before i18n; the client passes a locale-backed
  * implementation (recurrencePhrases.ts) so the sentences localize without
  * the schedule logic leaving this package.
@@ -14,7 +14,7 @@ const WEEKEND_SET = [0, 6];
  * The word order of each sentence is the template's own -- a locale can
  * reorder inside any one sentence, but the final " at <time>" clause
  * always composes after the schedule part (documented in
- * docs/build/standards/i18n.md).
+ * docs/dev/standards/i18n.md).
  */
 export interface RecurrencePhrases {
     /** Full weekday name for a 0=Sunday..6=Saturday index. */

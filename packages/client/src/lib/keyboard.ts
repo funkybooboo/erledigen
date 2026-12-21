@@ -123,7 +123,7 @@ export class KeybindingMatcher {
         this.#rebuild(shortcuts);
     }
 
-    /** Swap the active binding set (shortcut remapping, USE-7): the
+    /** Swap the active binding set (shortcut remapping, USER-7): the
      *  parsed maps are rebuilt and any pending chord is dropped -- a
      *  keypress mid-swap must not fire against the new registry.
      *  A registry whose BINDINGS are unchanged is a no-op: the refresh

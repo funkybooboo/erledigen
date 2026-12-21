@@ -1,5 +1,5 @@
 /**
- * Contrast enforcement (USE-11): WCAG 2.1 AA for color.
+ * Contrast enforcement (USER-11): WCAG 2.1 AA for color.
  *
  * The design tokens live in src/app.css as OKLCH values. This suite
  * parses them straight out of the stylesheet (so a token regression

@@ -1,7 +1,7 @@
 import type { CreateSomedayTabInput, SomedayTab, UpdateSomedayTabInput } from '@erledigen/shared';
 
 /**
- * Repository interface for SomedayTab persistence (USE-16, ADR-011).
+ * Repository interface for SomedayTab persistence (USER-16, ADR-011).
  */
 export interface SomedayTabRepository {
     findAll(): Promise<SomedayTab[]>;

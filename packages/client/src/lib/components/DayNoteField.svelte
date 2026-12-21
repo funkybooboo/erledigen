@@ -165,7 +165,7 @@
     }
 
     /* Quiet by ink grade alone -- the old 55% opacity trick put the
-       label below AA contrast in both themes (USE-11). */
+       label below AA contrast in both themes (USER-11). */
     .day-note-affordance:hover,
     .day-note-affordance:focus-visible {
         color: var(--color-text);

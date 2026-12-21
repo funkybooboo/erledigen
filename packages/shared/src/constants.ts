@@ -30,7 +30,7 @@ export const API_ROUTES = {
     TASK_TRASH: '/api/tasks/trash',
     TASK_PURGE: '/api/tasks/purge',
 
-    // Someday tabs + lists (v0.16.0, USE-16 -- tabs hold lists)
+    // Someday tabs + lists (v0.16.0, USER-16 -- tabs hold lists)
     SOMEDAY_TABS: '/api/someday-tabs',
     SOMEDAY_TAB_BY_ID: (id: string) => `/api/someday-tabs/${id}`,
     SOMEDAY_LISTS: '/api/someday-lists',
@@ -106,7 +106,7 @@ export const PURGE_RETENTION_DAYS = 7;
  *  runs behave like containerized ones; override with RATE_LIMIT_RPM. */
 export const DEFAULT_RATE_LIMIT_RPM = 600;
 
-/** The selectable accent schemes (USE-3): each is a full accent palette
+/** The selectable accent schemes (USER-3): each is a full accent palette
  *  drawn from the logo's pill colors -- blue is the Fizzy link blue the
  *  app has always shipped (sibling of the logo's blue pill), coral takes
  *  the red pill's hue, amber the yellow pill's. The ids are the API
@@ -121,7 +121,7 @@ export const ACCENT_SCHEMES: ReadonlyArray<{
     { id: 'amber', label: 'Amber' },
 ];
 
-/** The tag color palette (USE-4), in assignment order: auto-assignment
+/** The tag color palette (USER-4), in assignment order: auto-assignment
  *  walks this list picking the color already used by the fewest tags, so
  *  the ORDER decides ties. The ids are the tagColors map values and the
  *  --tag-<id> CSS token names. */
@@ -207,7 +207,7 @@ export const USER_PREFERENCES_DEFAULTS = {
 /** The fixed id of the default Someday tab every install owns
  *  (seeded by migration 013, undeletable). Dateless tasks with no
  *  list render in it -- the "unlisted" bucket -- so parked work is
- *  never invisible (USE-16). */
+ *  never invisible (USER-16). */
 export const DEFAULT_SOMEDAY_TAB_ID = 'default';
 
 /** The fixed id of the default list the migration seeds under the

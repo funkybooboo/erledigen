@@ -1,5 +1,5 @@
 /**
- * Project cross-links (USE-17, ADR-011).
+ * Project cross-links (USER-17, ADR-011).
  *
  * Anything wearing a project's tag -- day tasks, habits, someday lists
  * -- shows the project chip, and the chip hops to the project's home.

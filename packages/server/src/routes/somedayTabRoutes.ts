@@ -1,5 +1,5 @@
 /**
- * SomedayTab API routes (USE-16, ADR-011)
+ * SomedayTab API routes (USER-16, ADR-011)
  */
 
 import type { Logger } from '@erledigen/shared';
@@ -90,7 +90,7 @@ export function registerSomedayTabRoutes(
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_TAB_ROUTE_PATTERN, 'tab');
             // The default tab is the home of unlisted parked tasks; every
-            // install owns it (USE-16, migration 013).
+            // install owns it (USER-16, migration 013).
             if (id === DEFAULT_SOMEDAY_TAB_ID) {
                 throw new BadRequestError('The default Someday tab cannot be deleted');
             }

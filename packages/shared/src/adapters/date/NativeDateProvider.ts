@@ -20,7 +20,7 @@ import type { DateProvider } from './DateProvider';
  * timestamp grouping, and the live clock then follow the chosen zone instead,
  * even though the browser's Date local-getters remain fixed to the device zone.
  *
- * LOCALE MODEL (v0.13.0, USE-15)
+ * LOCALE MODEL (v0.13.0, USER-15)
  * ------------------------------
  * The DISPLAY methods (formatDate, formatTime, formatDateTime,
  * formatDateParts) format against the active locale ('en' by default,

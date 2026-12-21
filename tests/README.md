@@ -37,7 +37,7 @@ Covers, per resource:
   idempotent `generate-all` bulk endpoint, per-habit stats, weekday/weekend
   schedules (`daysOfWeek`), validation (frequency enum, ISO date,
   interval/day bounds), 404 paths.
-- **someday-tabs + someday-lists** (v0.16.0, USE-16) -- CRUD, validation
+- **someday-tabs + someday-lists** (v0.16.0, USER-16) -- CRUD, validation
   (name/tabId/position bounds), the undeletable default tab (DELETE 400),
   snapshot v2 shape, and the v1-snapshot forward-mapping restore
   (groups become lists, ADR-026).
@@ -127,12 +127,12 @@ Covers:
   between days (date + position rewrite), drag into a Someday list, drag
   out to a day section, and the scheduling-bridge round trip (a parked
   task keeps its list while scheduled, returns to it when the date
-  clears -- USE-18).
-- **project home** (v0.16.0, USE-17) -- the gathered lens: backlog
+  clears -- USER-18).
+- **project home** (v0.16.0, USER-17) -- the gathered lens: backlog
   grouped by list, scheduled by day, routines with streaks, done count +
   recent, add-from-home applying the project tag, Mark complete/Reopen,
   the dragged hill marker, and the project-chip hop from a day-task row.
-- **project milestones** (v0.16.0, USE-19) -- start/due/completed date
+- **project milestones** (v0.16.0, USER-19) -- start/due/completed date
   banners, the overdue-due nag on today, and its end when the project is
   completed.
 - **summary** -- the v0.9.0 sections: empty-state hiding, overdue rows
@@ -157,7 +157,7 @@ Covers:
   asserting zero violations per run; the contrast token pairs are
   unit-tested in `packages/client/src/lib/contrast.test.ts`.
   The manual NVDA/VoiceOver half of the standard is the protocol in
-  docs/build/standards/accessibility.md.
+  docs/dev/standards/accessibility.md.
 
 ## Running everything
 

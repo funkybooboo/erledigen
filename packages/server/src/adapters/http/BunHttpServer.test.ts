@@ -80,7 +80,7 @@ describe('BunHttpServer', () => {
         });
     });
 
-    describe('graceful shutdown (ADR-018, HOST-3)', () => {
+    describe('graceful shutdown (ADR-018, OPS-3)', () => {
         it('drains an in-flight request before stopping', async () => {
             const server = await startServer();
             let handlerDone = false;

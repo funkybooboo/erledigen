@@ -7,9 +7,9 @@ body:
       attributes:
           label: Which role does this serve?
           options:
-              - App user -- I use the day list (USE-)
-              - Operator -- I run an instance (HOST-)
-              - Developer -- I build on the code (BUILD-)
+              - App user -- I use the day list (USER-)
+              - Operator -- I run an instance (OPS-)
+              - Developer -- I build on the code (DEV-)
       validations:
           required: true
     - type: textarea

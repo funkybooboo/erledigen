@@ -7,9 +7,9 @@ Status: Accepted
 ## Context
 
 v0.13.0 is the internationalization build: the interface in the
-user's language (USE-14), locale-aware formatting (USE-15), and the
+user's language (USER-14), locale-aware formatting (USER-15), and the
 substrate that makes adding a language a file drop, not a code change
-(BUILD-3). The stories name a library shortlist -- paraglide-js
+(DEV-3). The stories name a library shortlist -- paraglide-js
 (compile-time) and svelte-i18n (runtime) -- and require the choice to
 be recorded here alongside the file format.
 
@@ -97,7 +97,7 @@ typo'd key still fails the build.
   ids); the raise rides this ADR's justification, re-evaluated at the
   v1.0.0 gate.
 - **Natural-language INPUT stays English** (the `createFromText` date
-  phrases and recurrence grammar). USE-14/15 localize display; the
+  phrases and recurrence grammar). USER-14/15 localize display; the
   input grammar localizing is future, deliberate work if lived
   experience asks.
 - **Translating a message means touching its component's template

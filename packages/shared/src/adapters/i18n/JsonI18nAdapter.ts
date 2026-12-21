@@ -1,7 +1,7 @@
 import type { I18nAdapter, I18nParams, LocaleMessages } from './I18nAdapter';
 
 /**
- * JSON-file I18n adapter (BUILD-3): the universal implementation of the
+ * JSON-file I18n adapter (DEV-3): the universal implementation of the
  * {@link I18nAdapter} port. Runs in both the browser and Bun -- the locale
  * files are plain JSON, so the same adapter serves the client bundle and
  * the completeness test.

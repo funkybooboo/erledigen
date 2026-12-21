@@ -160,7 +160,7 @@ test.describe('task CRUD through the UI', () => {
         // An explicit override (PATCH through the API) re-colors the chip
         // after a reload -- preference changes do not broadcast over WS,
         // so the page must re-read them (the management UI lands with
-        // USE-5).
+        // USER-5).
         await page.request.patch(`${SERVER_URL}/api/preferences`, {
             data: { tagColors: { [tag]: 'violet' } },
         });

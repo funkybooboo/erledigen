@@ -21,9 +21,9 @@ a fact and cannot remember which file owns it.
 
 | Home | Serves |
 |---|---|
-| [use/](./use/) | the app user: what Erledigen is, how to work in it, notes, import/export. Non-technical. |
-| [host/](./host/) | the operator: install and run an instance, configure it, upgrade it, back it up, monitor it. |
-| [build/](./build/) | the developer: architecture, standards, process, workflows. Start at the [build docs index](./build/README.md). |
+| [user/](./user/) | the app user: what Erledigen is, how to work in it, notes, import/export. Non-technical. |
+| [operator/](./operator/) | the operator: install and run an instance, configure it, upgrade it, back it up, monitor it. |
+| [dev/](./dev/) | the developer: architecture, standards, process, workflows. Start at the [dev docs index](./dev/README.md). |
 
 A repo discovers more roles as it grows: each new role gets a
 prefix for its stories and a docs home like these three
@@ -33,20 +33,21 @@ prefix for its stories and a docs home like these three
 
 | Read | When |
 |---|---|
-| [build/getting-started.md](./build/getting-started.md) | a fresh clone, a new machine, or the dev stack will not come up |
-| [build/workflows/README.md](./build/workflows/README.md) | before the first piece of work -- the shape of the whole loop |
-| [build/workflows/plan.md](./build/workflows/plan.md) | before proposing or starting any piece of work |
-| [build/workflows/build.md](./build/workflows/build.md) | before writing code |
-| [build/workflows/ship.md](./build/workflows/ship.md) | when acceptance criteria pass |
-| [build/workflows/fix.md](./build/workflows/fix.md) | when something breaks, fails a check, or gets corrected |
-| [build/standards/code-standards.md](./build/standards/code-standards.md) | while writing any code |
-| [build/standards/testing.md](./build/standards/testing.md) | while writing any test |
-| [build/standards/accessibility.md](./build/standards/accessibility.md) | while building any user-facing surface |
-| [build/standards/writing.md](./build/standards/writing.md) | while writing any file |
-| [build/standards/documentation-standards.md](./build/standards/documentation-standards.md) | before adding or editing a doc |
-| [build/guides/tooling.md](./build/guides/tooling.md) | before adding a check, a tool, or wondering what just fired |
-| [use/README.md](./use/README.md) | as the app user -- working in Erledigen without touching code |
-| [host/README.md](./host/README.md) | as the operator -- running an instance |
+| [dev/getting-started.md](./dev/getting-started.md) | a fresh clone, a new machine, or the dev stack will not come up |
+| [dev/workflows/README.md](./dev/workflows/README.md) | before the first piece of work -- the shape of the whole loop |
+| [dev/workflows/plan.md](./dev/workflows/plan.md) | before proposing or starting any piece of work |
+| [dev/workflows/build.md](./dev/workflows/build.md) | before writing code |
+| [dev/workflows/ship.md](./dev/workflows/ship.md) | when acceptance criteria pass |
+| [dev/workflows/fix.md](./dev/workflows/fix.md) | when something breaks, fails a check, or gets corrected |
+| [dev/standards/code-standards.md](./dev/standards/code-standards.md) | while writing any code |
+| [dev/standards/testing.md](./dev/standards/testing.md) | while writing any test |
+| [dev/standards/verify.md](./dev/standards/verify.md) | before claiming anything works -- the proof floor |
+| [dev/standards/accessibility.md](./dev/standards/accessibility.md) | while building any user-facing surface |
+| [dev/standards/writing.md](./dev/standards/writing.md) | while writing any file |
+| [dev/standards/documentation-standards.md](./dev/standards/documentation-standards.md) | before adding or editing a doc |
+| [dev/guides/tooling.md](./dev/guides/tooling.md) | before adding a check, a tool, or wondering what just fired |
+| [use/README.md](./user/README.md) | as the app user -- working in Erledigen without touching code |
+| [host/README.md](./operator/README.md) | as the operator -- running an instance |
 
 Everything the repo enforces is registered in
 [RULEBOOK.md](../RULEBOOK.md). Everything this repo is and how to

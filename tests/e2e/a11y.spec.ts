@@ -1,11 +1,11 @@
 /**
- * The automated accessibility audit (USE-13): axe-core over the page
+ * The automated accessibility audit (USER-13): axe-core over the page
  * and every modal, in both themes, on every e2e run. Zero violations
  * against WCAG 2.1 A/AA is the gate (ADR-022).
  *
  * This sees the machine-detectable share (~30-40%) of the standard;
  * the manual NVDA/VoiceOver protocol is the other half -- see
- * docs/build/standards/accessibility.md.
+ * docs/dev/standards/accessibility.md.
  *
  * Two timing traps live here:
  * - The shared Modal scales/fades in (150ms) and the completion

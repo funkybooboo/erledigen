@@ -27,7 +27,7 @@ async function openHome(page: Page, projectName: string) {
     return { projects, home };
 }
 
-test.describe('project home (USE-17)', () => {
+test.describe('project home (USER-17)', () => {
     test('gathers every member: backlog by list, scheduled by day, routines, done', async ({
         page,
     }) => {
@@ -215,7 +215,7 @@ test.describe('project home (USE-17)', () => {
     });
 });
 
-test.describe('project milestones on their days (USE-19)', () => {
+test.describe('project milestones on their days (USER-19)', () => {
     test('start, due, and completed dates draw banner notes', async ({ page }) => {
         const name = uniq(`${PREFIX} Milestones`);
         const today = todayISO();

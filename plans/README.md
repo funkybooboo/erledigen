@@ -20,9 +20,9 @@ cannot remember which file holds which kind of truth.
 Work serves roles; the roles are named here (ADR-017), and each
 matches its documentation home (ADR-020):
 
-- **USE-nn** -- the app user. Docs home: [../docs/use/](../docs/use/)
-- **HOST-nn** -- the operator. Docs home: [../docs/host/](../docs/host/)
-- **BUILD-nn** -- the developer. Docs home: [../docs/build/](../docs/build/)
+- **USER-nn** -- the app user. Docs home: [../docs/user/](../docs/user/)
+- **OPS-nn** -- the operator. Docs home: [../docs/operator/](../docs/operator/)
+- **DEV-nn** -- the developer. Docs home: [../docs/dev/](../docs/dev/)
 
 A repo discovers more roles as it grows: each new role gets a
 prefix for its stories and a docs home like these three.
@@ -40,12 +40,18 @@ prefix for its stories and a docs home like these three.
 ## Conventions
 
 - Numeric order: always complete the lowest incomplete version
-  before starting anything higher (the deliberate exceptions --
-  polish runs last -- are recorded in the roadmap). Repo
-  infrastructure may run outside the queue when it serves the
-  developer role directly; the roadmap records that too.
+  before starting anything higher. The deliberate exceptions
+  stand: the v0.14.0 time grid is deferred (ADR-014), and the
+  polish pass (v0.18.0) runs last so it lands on final surfaces.
+  Repo infrastructure may run outside the queue when it serves
+  the developer role directly.
 - Pre-1.0 allows one deliberate breaking pass per concept; after
   v1.0.0, breaking changes need a new major version.
+- The dependency policy (ADR-025): advisories land on the triage
+  order; they never wait for a release to be triaged.
+- The roadmap's Now line moves in the same pull request that
+  changes the head of the queue -- the queue's truth ships with
+  the work.
 - ADRs are the record for decisions; stories are the record for
   demand. If a "why" question has no ADR, write one; if a "for
   whom" question has no story, write one before building.

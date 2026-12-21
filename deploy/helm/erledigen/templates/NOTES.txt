@@ -5,7 +5,7 @@ Erledigen {{ .Chart.AppVersion }} is installed.
    {{ include "erledigen.fullname" . }}-client services.
 2. The database is the PersistentVolumeClaim
    {{ include "erledigen.fullname" . }}-data -- that volume is the
-   instance's entire data. Back it up (docs/host/backup-restore.md).
+   instance's entire data. Back it up (docs/operator/backup-restore.md).
 3. {{- if .Values.ingress.enabled }} Point your DNS at the ingress
    ({{ .Values.ingress.host }}) and open it in a browser.
    {{- else }} No ingress was installed (ingress.enabled=false) --

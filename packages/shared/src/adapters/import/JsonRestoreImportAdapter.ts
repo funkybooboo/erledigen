@@ -112,7 +112,7 @@ interface ProjectRow {
     /** v0.15 and earlier documents carry it; the v0.16.0 model dropped
      *  it (ADR-011) -- tolerated, ignored. */
     isActive?: unknown;
-    /** v2 snapshots written before the hill existed (USE-17) lack it. */
+    /** v2 snapshots written before the hill existed (USER-17) lack it. */
     hillPosition?: unknown;
     createdAt?: unknown;
     completedAt?: unknown;

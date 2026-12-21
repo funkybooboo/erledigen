@@ -1,5 +1,5 @@
 /**
- * SomedayTab -- one tab of the Someday panel (USE-16, ADR-011).
+ * SomedayTab -- one tab of the Someday panel (USER-16, ADR-011).
  *
  * Tabs hold lists; lists hold the parked, undated tasks. A tab tied to
  * a project carries the project's tag (the tag is the join key --

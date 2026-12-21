@@ -52,7 +52,7 @@ export interface ExportSnapshot {
     exportedAt: string;
     /** Every task, INCLUDING soft-deleted (trash) rows. */
     tasks: Task[];
-    /** Someday tabs and lists (v0.16.0, USE-16): tabs hold lists,
+    /** Someday tabs and lists (v0.16.0, USER-16): tabs hold lists,
      *  lists hold the parked, undated tasks. Snapshots exported before
      *  the restructure carry `someDayGroups` instead -- the restore
      *  path maps those forward (ADR-026). */

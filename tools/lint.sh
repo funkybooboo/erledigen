@@ -2,7 +2,7 @@
 # The repo's own lint gate -- the structure checks that run before
 # any commit, independent of the JS toolchain (Biome, cspell, lychee,
 # tsc stay package-side: they need bun install, run in CI, and are
-# named in docs/build/guides/tooling.md).
+# named in docs/dev/guides/tooling.md).
 #
 # Read-only; exit code is 1 if any check FAILED.
 #

@@ -10,7 +10,7 @@
  * - Consistent date handling across client and server
  * - Timezone override support via setTimeZone()
  * - Locale-aware DISPLAY with a fixed, locale-neutral STORAGE format (v0.13.0,
- *   USE-15): setLocale() localizes formatDate/formatTime/formatDateTime/
+ *   USER-15): setLocale() localizes formatDate/formatTime/formatDateTime/
  *   formatDateParts; every date KEY stays Gregorian ASCII yyyy-MM-dd no
  *   matter the locale (never run today()/dateFromTimestamp() through a
  *   locale-formatted calendar)

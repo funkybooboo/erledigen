@@ -1,5 +1,5 @@
 /**
- * Locale-file validation (BUILD-3): the CI completeness gate.
+ * Locale-file validation (DEV-3): the CI completeness gate.
  *
  * Every locale file that ships must (a) carry every key the canonical
  * en.json carries -- no missing keys, no extras -- and (b) be a

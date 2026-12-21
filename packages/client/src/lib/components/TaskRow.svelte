@@ -63,7 +63,7 @@
     let tagsValue = $state('');
     let tagsInput = $state<HTMLInputElement | undefined>(undefined);
 
-    // --- completion flash (USE-6) ----------------------------------------
+    // --- completion flash (USER-6) ----------------------------------------
     // A brief success-tinted pulse when this row's completed flag flips
     // false -> true: the visual acknowledgment of finishing something.
     // Plain (non-$state) previous value: the effect tracks task.completed,
@@ -74,7 +74,7 @@
     let justCompleted = $state(false);
     let completedTimer: ReturnType<typeof setTimeout> | null = null;
     $effect(() => {
-        // The user's motion preference gates the pulse (USE-7): reading it
+        // The user's motion preference gates the pulse (USER-7): reading it
         // here makes the effect re-run on preference changes, which is a
         // no-op for the flip tracking (now === before then).
         void preferencesStore.completionAnimation;
@@ -489,7 +489,7 @@
         to { background: transparent; }
     }
 
-    /* Completion flash (USE-6): a success-tinted pulse when the task's
+    /* Completion flash (USER-6): a success-tinted pulse when the task's
        completed flag flips on. The prefers-reduced-motion block in
        app.css collapses it to a no-op when the OS asks for stillness. */
     .task-row.just-completed {
@@ -605,7 +605,7 @@
         height: 12px;
     }
 
-    /* A project tag chip is a link to the project home (USE-17); the
+    /* A project tag chip is a link to the project home (USER-17); the
        inline chip style carries the colors, this resets the native
        button chrome so it renders identically to the span chips. */
     button.tag-chip-link {
@@ -634,7 +634,7 @@
     }
 
     /* Keyboard focus reveals the row actions too -- opacity alone must
-       never hide the focused control (USE-9: every action reachable,
+       never hide the focused control (USER-9: every action reachable,
        and visible, without a mouse). */
     .task-row:hover .task-actions,
     .task-actions:focus-within {

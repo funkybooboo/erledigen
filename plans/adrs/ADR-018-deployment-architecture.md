@@ -57,7 +57,7 @@ for months without first proving the hosted demand.
 
 - A release publishes images (GHCR) in addition to the git tag and
   GitHub Release.
-- `docs/host/` documents compose-first, k8s-second, with the
+- `docs/operator/` documents compose-first, k8s-second, with the
   single-replica constraint stated, and carries the upgrade + backup
   runbooks.
 - The Helm chart is maintained in-repo alongside the app it deploys.

@@ -1,7 +1,7 @@
 name: Publish images
 
 # Publishes the production images to GHCR on every release tag (ADR-018,
-# HOST-1): operators install from published images; building from source
+# OPS-1): operators install from published images; building from source
 # stays possible via the compose build sections.
 
 on:
@@ -54,7 +54,7 @@ jobs:
                   target: ${{ matrix.target }}
                   push: true
                   # The release tag pins the release; `latest` floats for
-                  # operators who want to track main (see docs/host/upgrade.md).
+                  # operators who want to track main (see docs/operator/upgrade.md).
                   tags: |
                       ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ matrix.name }}:${{ steps.version.outputs.version }}
                       ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ matrix.name }}:latest

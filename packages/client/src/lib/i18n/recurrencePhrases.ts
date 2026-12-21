@@ -1,11 +1,11 @@
 /**
- * The locale-backed RecurrencePhrases (USE-14): every sentence shape
+ * The locale-backed RecurrencePhrases (USER-14): every sentence shape
  * describeRecurrence builds comes from the locale file (recurrence.* in
  * en.json), and the weekday names come from Intl against the active
  * locale -- English output stays byte-identical to the shipped wording.
  *
  * The ' at <time>' clause keeps its composition order (schedule, then
- * time); see docs/build/standards/i18n.md for the documented compromise.
+ * time); see docs/dev/standards/i18n.md for the documented compromise.
  */
 
 import { ENGLISH_RECURRENCE_PHRASES, type RecurrencePhrases } from '@erledigen/shared';

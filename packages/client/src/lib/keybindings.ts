@@ -158,7 +158,7 @@ const IS_APPLE =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 
 // ------------------------------------------------------------------
-// Shortcut remapping (USE-7). Pure helpers -- no store imports: the
+// Shortcut remapping (USER-7). Pure helpers -- no store imports: the
 // keyboard unit tests run against this module bare.
 // ------------------------------------------------------------------
 

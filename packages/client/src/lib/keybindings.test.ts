@@ -92,7 +92,7 @@ describe('formatBinding', () => {
     });
 });
 
-describe('shortcut remapping helpers (USE-7)', () => {
+describe('shortcut remapping helpers (USER-7)', () => {
     test('isValidBinding accepts the documented grammar', () => {
         expect(isValidBinding('j')).toBe(true);
         expect(isValidBinding('J')).toBe(true);

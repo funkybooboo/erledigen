@@ -1,5 +1,5 @@
 /**
- * Project home derivation (USE-17, ADR-011).
+ * Project home derivation (USER-17, ADR-011).
  *
  * A project is a lens, never a container: everything here is derived
  * from work that lives on days or in someday lists, joined by the

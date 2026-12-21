@@ -37,7 +37,7 @@ test.describe('Calendar modal', () => {
 
         // The i18n adapter formats NUMBER params through
         // Intl.NumberFormat, which groups -- passing the year as a number
-        // rendered "Dec 2,024" in the accessible name (USE-13). yearOf
+        // rendered "Dec 2,024" in the accessible name (USER-13). yearOf
         // returns a string now; pin the format so a number never sneaks
         // back in.
         const firstMonth = page.locator('.month-row').first();
@@ -70,7 +70,7 @@ test.describe('Calendar modal', () => {
 
         // Pick the 15th of next month -- far enough out that the day list
         // must extend its render window to reach it. Day cells carry their
-        // full date as the accessible name (USE-9), so target it by date.
+        // full date as the accessible name (USER-9), so target it by date.
         await cal.getByRole('button', { name: 'Next month' }).click();
         const target = nextMonthDayISO(15);
         await cal

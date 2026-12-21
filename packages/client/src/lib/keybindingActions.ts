@@ -240,7 +240,7 @@ const keyboardActions: Record<ShortcutId, KeyboardAction> = {
 
 const matcher = new KeybindingMatcher();
 
-// --- Shortcut remapping (USE-7) ------------------------------------------
+// --- Shortcut remapping (USER-7) ------------------------------------------
 //
 // SHORTCUTS is the immutable DEFAULT registry; the LIVE registry overlays
 // the user's persisted overrides (UserPreferences.shortcutOverrides).

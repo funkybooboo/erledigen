@@ -200,7 +200,7 @@ test.describe('keyboard task actions on the day list', () => {
         await dateInput.press('Enter');
 
         // The failure lands in the aria-live notification region
-        // (role=status), so assistive tech hears it (USE-12) -- and the
+        // (role=status), so assistive tech hears it (USER-12) -- and the
         // task stays on today.
         await expect(page.getByRole('status').filter({ hasText: 'Could not parse' })).toBeVisible();
         await expect(page.locator(`section#day-${todayISO()}`).getByText(text)).toBeVisible();
@@ -214,7 +214,7 @@ test.describe('keyboard task actions on the day list', () => {
         await expect(target).toBeVisible();
 
         // The row actions are hidden until hover -- and, now, until
-        // keyboard focus lands inside them (USE-9: nothing may be
+        // keyboard focus lands inside them (USER-9: nothing may be
         // operable-but-invisible to a keyboard user).
         await expect(target.locator('.task-actions')).toHaveCSS('opacity', '0');
         await target.getByRole('button', { name: 'Task details' }).focus();
