@@ -9,13 +9,24 @@ what I now intend.
 **Version**: v0.17.0
 
 ## Acceptance criteria
-- [ ] Editing a schedule offers to reshape future instances
-      (completed history is never touched)
-- [ ] Until date: generation stops past it; an "ended" state shows
-- [ ] Pause/resume: same semantics, manual and reversible
-- [ ] History stays immutable (system rule 9)
+
+- [ ] Given a schedule edit, when it is saved, then it offers to
+      reshape future instances -- deleting uncompleted ones and
+      regenerating on the new schedule; completed history is never
+      touched.
+- [ ] Given an until date, when generation passes it, then
+      generation stops and an "ended" state shows.
+- [ ] Given pause/resume, when either is used, then the semantics
+      are manual and reversible.
+- [ ] Given the whole path, when anything regenerates, then
+      history stays immutable (system rule 9).
 
 ## Notes
 
 ADR-012, ADR-013. Generation is idempotent and client-driven (v0.8.0
 decision stands -- no queued generation job).
+
+Cross-cutting: weighs reliability -- regeneration must stay
+idempotent (the existing findByRecurringTaskId skip rule), or
+edits would double-create instances; no new exposure, no new a11y
+surface beyond USE-23's.

@@ -8,11 +8,19 @@ disagree.
 **Version**: v0.17.0
 
 ## Acceptance criteria
-- [ ] Type NL; the manual controls auto-populate and stay editable
-- [ ] Touching any control rewrites the text to the canonical phrase
-- [ ] The live hint always shows the understood schedule
+
+- [ ] Given a typed schedule, when the manual controls render, then
+      they auto-populate and stay editable.
+- [ ] Given a touched control, when it settles, then the text
+      rewrites to the canonical phrase.
+- [ ] Given the blend form, when anything changes, then the live
+      hint always shows the understood schedule.
 
 ## Notes
 
 System rule 4 ("typed words and manual controls can never disagree")
 made mechanical.
+
+Cross-cutting: weighs accessibility -- the controls stay real
+inputs reached by Tab with live announcements (ADR-022); touches
+no new exposure or failure mode beyond the parser USE-21 fences.

@@ -9,14 +9,22 @@ identifiable without visual noise.
 **Version**: v0.17.0
 
 ## Acceptance criteria
-- [ ] Clicking the recurrence icon on a row opens the Routines modal
-      at that routine's detail (UX-audit finding: no more hunting
-      through the modal)
-- [ ] No left-edge coloring on routine instances (UX-audit finding:
-      the icon is the only marker)
-- [ ] From the detail, jump back to the routine's instances on days
+
+- [ ] Given a row's recurrence icon, when it is clicked, then the
+      Routines modal opens at that routine's detail (UX-audit
+      finding: no more hunting through the modal).
+- [ ] Given a routine instance row, when it renders, then it
+      carries no left-edge coloring (UX-audit finding: the icon is
+      the only marker).
+- [ ] Given the detail, when the jump-back is used, then the
+      routine's instances on days are reachable from it.
 
 ## Notes
 
 ADR-013; the priority-sort left borders die with the sort mode
 (USE-26).
+
+Cross-cutting: weighs accessibility -- the icon stays a real
+button with a label (ADR-022); removing the left-edge color must
+not remove the non-color identification; touches no exposure or
+failure mode.
