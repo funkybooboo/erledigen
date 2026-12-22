@@ -9,6 +9,20 @@ trail lives in plans/history/.
 ## [Unreleased]
 
 ### Changed
+- Developer tooling: the edges validate and the wave finishes
+  (DEV-14) -- every inbound edge now proves its data before the
+  type system speaks: poisoned preference rows read back as
+  shipped defaults (never typed lies), malformed WebSocket
+  broadcasts are dropped with a warn and never reach a store, the
+  restore importer validates collection members (and caught a
+  drifted local guard accepting a value the shared union never
+  had), and the CSV/Things importers reject junk instead of
+  casting it. The client's fused surfaces finish decomposing:
+  SomedayPanel's list sections, TaskRow's inline editors, and the
+  Projects/TaskDetail/Habits modals split on the SettingsModal
+  discipline; every service carries direct proof (tag-service's
+  merge dedupe included). No behavior change intended; all unit
+  suites green, e2e green in CI.
 - Developer tooling: the code finishes its sentences (DEV-13) --
   shared types are the API source with compile-time schema parity
   (three real OpenAPI drifts fell out on first compile and were

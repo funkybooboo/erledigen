@@ -1,6 +1,6 @@
 # DEV-14: The edges validate and the wave finishes
 
-**Status**: doing
+**Status**: done
 **Version**: repo infrastructure (outside the release queue -- the
 DEV-7/DEV-12/DEV-13 precedent)
 
@@ -84,6 +84,14 @@ operator's word.
 
 ## Notes
 
+- The wave's judged end (no bounds meant every MULTI-DOMAIN surface,
+  not every long file): FilterModal stays -- its three fieldsets are
+  one domain (the active filter preferences); DateMinimap and
+  DayList stay -- cohesive single-domain virtual-scroll surfaces.
+  SearchModal split its LOGIC (the 150-line command dispatch to the
+  palette home) but kept its surface: the two listboxes share one
+  row chrome, and prop-soup panels would be decomposition for its
+  own sake.
 - Full entity validation on the WS wire (zod schemas for every
   event payload) would duplicate the server's OpenAPI schemas by
   hand -- a drift risk bigger than the edge it guards. The guard
