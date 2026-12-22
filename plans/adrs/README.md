@@ -66,3 +66,4 @@ your PR.
 | [ADR-027](ADR-027-no-storybook.md) | No Storybook -- Components Are Verified in the App | Accepted | 2026-12-17 |
 | [ADR-028](ADR-028-shared-types-are-the-api-source.md) | Shared Types Are the API Source | Accepted | 2026-12-22 |
 | [ADR-029](ADR-029-every-domain-has-a-service.md) | Every Domain Has a Service | Accepted | 2026-12-22 |
+| [ADR-030](ADR-030-every-edge-validates.md) | Every Edge Validates | Accepted | 2026-12-23 |

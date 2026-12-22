@@ -213,8 +213,22 @@ export type {
 } from './types/user-preferences';
 export {
     ACCENT_SCHEMES,
+    isAccent,
+    isCompletionAnimation,
+    isDeleteConfirmation,
+    isFontSize,
+    isRolloverTrigger,
+    isRowDensity,
+    isTagColorId,
+    isTheme,
+    isTimeFormat,
     isValidTimeZone,
     normalizeActiveFilters,
+    sanitizeShortcutOverrides,
+    sanitizeTagColors,
+    sanitizeTagKindMap,
+    sanitizeTagKinds,
+    sanitizeUserPreferences,
     USER_PREFERENCES_DEFAULTS,
 } from './types/user-preferences';
 export type {
@@ -232,6 +246,7 @@ export type {
     WsServerMessage,
 } from './types/websocket';
 export {
+    isWsServerMessage,
     WS_PING_INTERVAL_MS,
     WS_RECONNECT_BASE_MS,
     WS_RECONNECT_MAX_MS,

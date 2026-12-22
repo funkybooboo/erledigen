@@ -101,3 +101,86 @@ export interface RecurringTaskGeneratedPayload {
 export const WS_RECONNECT_BASE_MS = 500;
 export const WS_RECONNECT_MAX_MS = 10_000;
 export const WS_PING_INTERVAL_MS = 30_000;
+
+// ---------------------------------------------------------------------------
+// Edge validator (ADR-030): the client's inbound wire guard. The
+// envelope is checked strictly (known event type, record payload,
+// optional string origin) plus one invariant line per event -- the
+// id-like strings every handler of that event needs. The table is a
+// Record over WsServerEventType, so the compiler FORCES a new event
+// type to carry its invariant: the union and the guard finish each
+// other's sentences.
+//
+// Deliberately NOT a full entity validation: payloads are whole
+// entities the server publishes from validated domain objects;
+// hand-duplicating the OpenAPI schemas here would be a drift risk
+// bigger than the edge (see ADR-030, rejected alternative).
+// ---------------------------------------------------------------------------
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isString(value: unknown): value is string {
+    return typeof value === 'string';
+}
+
+function isStringArray(value: unknown): value is string[] {
+    return Array.isArray(value) && value.every(v => typeof v === 'string');
+}
+
+/** An entity-shaped payload member: a record carrying the string id
+ *  every store handler keys on. */
+function isEntityRef(value: unknown): boolean {
+    return isRecord(value) && isString(value['id']);
+}
+
+const WS_PAYLOAD_INVARIANTS: {
+    [K in WsServerEventType]: (payload: Record<string, unknown>) => boolean;
+} = {
+    'connection:ack': p => isString(p['clientId']) && isString(p['serverTime']),
+    'task:created': p => isEntityRef(p['task']),
+    'task:updated': p => isEntityRef(p['task']),
+    'task:deleted': p => isString(p['id']),
+    'task:restored': p => isEntityRef(p['task']),
+    'tag:renamed': p =>
+        isString(p['from']) && isString(p['to']) && typeof p['updated'] === 'number',
+    'tag:merged': p =>
+        isStringArray(p['sources']) && isString(p['target']) && typeof p['updated'] === 'number',
+    'tag:deleted': p => isString(p['name']) && typeof p['updated'] === 'number',
+    'project:created': p => isEntityRef(p['project']),
+    'project:updated': p => isEntityRef(p['project']),
+    'project:deleted': p => isString(p['id']),
+    'somedayTab:created': p => isEntityRef(p['tab']),
+    'somedayTab:updated': p => isEntityRef(p['tab']),
+    'somedayTab:deleted': p => isString(p['id']),
+    'somedayList:created': p => isEntityRef(p['list']),
+    'somedayList:updated': p => isEntityRef(p['list']),
+    'somedayList:deleted': p => isString(p['id']),
+    'holiday:created': p => isEntityRef(p['holiday']),
+    'holiday:updated': p => isEntityRef(p['holiday']),
+    'holiday:deleted': p => isString(p['id']),
+    'holidays:imported': p => Array.isArray(p['holidays']) && p['holidays'].every(isEntityRef),
+    'dayNote:created': p => isRecord(p['dayNote']) && isString(p['dayNote']['date']),
+    'dayNote:updated': p => isRecord(p['dayNote']) && isString(p['dayNote']['date']),
+    'dayNote:deleted': p => isString(p['date']),
+    'recurringTask:generated': p =>
+        Array.isArray(p['tasks']) &&
+        p['tasks'].every(isEntityRef) &&
+        isString(p['recurringTaskId']),
+    'data:restored': p => isRecord(p['restored']),
+    'server:shutdown': p => isString(p['reason']) && typeof p['graceMs'] === 'number',
+};
+
+/** The client's inbound WS edge: true only for a message the shared
+ *  union actually describes. Malformed frames are the caller's to
+ *  drop (with a warn), never to cast through (ADR-030). */
+export function isWsServerMessage(value: unknown): value is WsServerMessage {
+    if (!isRecord(value)) return false;
+    const type = value['type'];
+    if (!isString(type) || !(type in WS_PAYLOAD_INVARIANTS)) return false;
+    if ('originClientId' in value && !isString(value['originClientId'])) return false;
+    const payload = value['payload'];
+    if (!isRecord(payload)) return false;
+    return WS_PAYLOAD_INVARIANTS[type as WsServerEventType](payload);
+}

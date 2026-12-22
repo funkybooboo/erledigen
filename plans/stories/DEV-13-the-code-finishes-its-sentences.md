@@ -40,7 +40,7 @@ Six phases, one PR, each phase green before the next:
    552-line boilerplate); the bootstrap slims to orchestration.
    An ADR records the services rule.
 4. **Client decomposition** -- SettingsModal splits into per-domain
-   panels; SomedayPanel's tab strip, list section, and resize
+   panels; SomedayPanel's tab strip and resize
    machinery extract; the copy-pasted inline-form state machine
    becomes one helper; `upsert` deduplicates; a store registry
    replaces +layout's 18 hand-listed init/destroy lines; the three
@@ -56,6 +56,13 @@ Six phases, one PR, each phase green before the next:
 6. **Guards + docs + ship** -- rulebook rows with watched-fire
    proofs; architecture.md and code-standards follow the code;
    full gates + CI e2e; CHANGELOG; the dated record lands at ship.
+
+## Ledger correction (2026-12-23)
+
+The list-section extract promised below shipped in DEV-14 (the
+operator's ruling on the gap found by the research sweep); the
+story text above is corrected to what shipped here. Everything
+else in the criteria landed in this story.
 
 ## Criteria (all are scenarios)
 

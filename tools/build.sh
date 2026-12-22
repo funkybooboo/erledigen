@@ -22,12 +22,19 @@
 # v0.13.1 (SvelteKit 3, ADR-025) raised it +32 KiB: the kit 3 runtime
 # (modulepreload everywhere, cookie v2) measures 784.7 KiB.
 # Re-evaluate at the v1.0.0 gate.
+# DEV-14 (2026-12-23) raised it +12 KiB: the ADR-030 edge validators
+# (sanitizeUserPreferences, the WS wire guard) ride the shared barrel
+# into the browser payload -- the honest price of every inbound edge
+# proving its data. 812 KiB is the ceiling; the toolchain-sensitive
+# measure (rolldown output varies by build env -- build with THIS
+# repo's devenv, not a stale worktree profile) came in at 823.6 KiB.
+# Re-evaluate at the v1.0.0 gate.
 
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-DEFAULT_MAX_BYTES=819200 # 800 KiB
+DEFAULT_MAX_BYTES=831488 # 812 KiB
 MAX_BYTES="${MAX_CLIENT_BYTES:-$DEFAULT_MAX_BYTES}"
 
 step "Building server"

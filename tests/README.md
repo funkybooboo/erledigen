@@ -5,16 +5,20 @@ Erledigen has three layers of automated tests:
 ## 1. Unit tests (`bun run test:unit` / `devenv tasks run test:unit`)
 
 Fast, isolated tests of pure logic and adapters -- no network, no browser.
-Run with Bun's built-in test runner. 950+ tests across the three packages:
+Run with Bun's built-in test runner. 1000+ tests across the three packages:
 
 - `packages/shared` -- date provider, HTTP client, errors, task types, tag utils, recurrence parsing (`parseRecurrence`), frequency formatting, the project auto-distribution planner (`planProjectDistribution`), and the safe-by-construction markdown renderer with its adversarial XSS battery (`renderMarkdown`, ADR-015)
-- `packages/server` -- repositories (in-memory **and** SQLite, via shared contract suites), per-domain services and routes, the platform/ machinery (http, db, jobs), the migration runner
+- `packages/server` -- repositories (in-memory **and** SQLite, via shared contract suites; the
+  SQLite preferences repo proves poisoned rows read back as shipped defaults, ADR-030),
+  every domain's service (the thin ones carry delegation pins; tag/task/holiday/routine
+  services carry their real rules), routes, the platform/ machinery (http, db, jobs),
+  the migration runner the platform/ machinery (http, db, jobs), the migration runner
 - `packages/client` -- DI container, filters, shortcut-registry invariants
   (`keybindings`: every shortcut documented in help, no duplicate keystrokes),
-  the live-editor line ops (`liveLines`: split/merge/list continuation), and
-  the i18n gates (`locales.test.ts`: every locale file at full key parity
-  with en.json; `keyboard` keeps a pending chord armed across a no-op
-  registry refresh)
+  the live-editor line ops (`liveLines`: split/merge/list continuation), the
+  i18n gates (`locales.test.ts`: every locale file at full key parity with
+  en.json), and the WS wire edge (`websocket-service`: malformed broadcasts
+  are dropped with a warn and never reach a store handler, ADR-030)
 
 ## 2. API integration tests (`bun run test:e2e:api` / `devenv tasks run test:e2e`)
 

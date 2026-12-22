@@ -10,14 +10,13 @@
         type TaskSection,
     } from '#lib/stores/index.ts';
     import { applyFilters } from '#lib/tasks/filters.ts';
-    import { byPositionThenCreated, snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
+    import { byPositionThenCreated } from '#lib/tasks/drag-reorder.ts';
     import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
     import { startPanelResize } from '#lib/ui/panel-resize.ts';
     import { createInlineNameForm } from '#lib/ui/inline-name-form.svelte.ts';
     import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
-    import TaskRow from './TaskRow.svelte';
     import TabStrip from '#lib/components/someday/tab-strip.svelte';
-    import InlineAddTask from './InlineAddTask.svelte';
+    import SomedayGroup from '#lib/components/someday/someday-group.svelte';
     import SectionHeader from './SectionHeader.svelte';
     import { Icon } from 'svelte-icons-pack';
     import { LuChevronRight, LuPencil, LuTrash2, LuCheck } from 'svelte-icons-pack/lu';
@@ -135,30 +134,23 @@
         return filteredSomedayTasks.filter(t => t.somedayListId === list.id).sort(byPositionThenCreated);
     }
 
-    // --- drop zones (native HTML5 DnD) ---------------------------------
-    // Each list is a zone (dragging in sets date=null + the list id);
-    // the unlisted section and the panel padding share the
-    // someday-unlisted zone (list id null). List handlers stop
-    // propagation so the padding fallback never double-fires.
-
-    let listEls = $state<Record<string, HTMLDivElement | undefined>>({});
+    // --- unlisted drop zone -------------------------------------------
+    // List sections own their zones (someday-group.svelte). The unlisted
+    // zone stays shared: the section's group owns the element, and the
+    // panel padding reuses it for its dragover fallback (its own handlers
+    // fire only when the group's stopPropagation lets them).
+    let unlistedZoneEl = $state<HTMLDivElement | undefined>();
 
     const UNLISTED_ZONE = 'someday-unlisted';
 
-    function zoneDrop(zoneTasks: Task[], listId: string | null, e: DragEvent) {
+    function unlistedPaddingDrop(e: DragEvent) {
         e.preventDefault();
-        e.stopPropagation();
         const dragged = dragStore.draggingTask;
         if (!dragged) return;
         const base: UpdateTaskInput = {};
         if (dragged.date !== null) base.date = null;
-        if (dragged.somedayListId !== listId) base.somedayListId = listId;
-        commitZoneDrop(zoneTasks, dragged, base, (id, input) => void taskStore.update(id, input));
-    }
-
-    function indicatorBeforeId(zoneId: string, zoneTasks: Task[]): string | null {
-        if (dragStore.overZone !== zoneId) return null;
-        return snapInsertBeforeId(zoneTasks, dragStore.insertBeforeId);
+        if (dragged.somedayListId !== null) base.somedayListId = null;
+        commitZoneDrop(unlistedTasks, dragged, base, (id, input) => void taskStore.update(id, input));
     }
 
     // --- tabs CRUD --------------------------------------------------------
@@ -315,9 +307,9 @@
             class="panel-content"
             role="region"
             aria-label={i18nStore.t('someday.listsRegion')}
-            ondragover={(e) => showUnlisted && zoneDragOver(UNLISTED_ZONE, e, listEls[UNLISTED_ZONE])}
+            ondragover={(e) => showUnlisted && zoneDragOver(UNLISTED_ZONE, e, unlistedZoneEl)}
             ondragleave={(e) => showUnlisted && zoneDragLeave(UNLISTED_ZONE, e, e.currentTarget)}
-            ondrop={(e) => showUnlisted && zoneDrop(unlistedTasks, null, e)}
+            ondrop={(e) => showUnlisted && unlistedPaddingDrop(e)}
         >
             <div class="panel-header">
                 <div class="panel-actions">
@@ -366,113 +358,92 @@
                     {@const taskCount = tasks.length}
                     {@const completedCount = tasks.filter(t => t.completed).length}
                     {@const sectionId = `someday-${list.id}`}
-                    {@const zone = `someday-list:${list.id}`}
-                    {@const indicator = indicatorBeforeId(zone, tasks)}
 
-                    <div
-                        class="someday-group"
-                        class:drop-target={dragStore.overZone === zone && dragStore.draggingTask !== null}
-                        role="listitem"
-                        ondragover={(e) => zoneDragOver(zone, e, listEls[list.id])}
-                        ondragleave={(e) => zoneDragLeave(zone, e, e.currentTarget)}
-                        ondrop={(e) => zoneDrop(tasks, list.id, e)}
+                    <SomedayGroup
+                        zone={`someday-list:${list.id}`}
+                        {tasks}
+                        dropListId={list.id}
+                        {newlyCreated}
+                        addDate=""
+                        addSomedayListId={list.id}
+                        autoTag={activeTab?.projectTag ?? null}
+                        onCreated={handleTaskCreated}
                     >
-                        {#if editingListId === list.id}
-                            <div class="group-rename-row">
-                                <input
-                                    bind:this={editListInput}
-                                    bind:value={editListName}
-                                    class="rename-input"
-                                    aria-label={i18nStore.t('someday.renameList')}
-                                    onkeydown={handleRenameKeydown}
-                                    onblur={commitRenameList}
-                                />
-                                <button class="icon-btn" onclick={commitRenameList} use:tooltip={{ label: i18nStore.t('someday.saveRenameHint') }} aria-label={i18nStore.t('someday.saveRename')}>
-                                    <Icon src={LuCheck} size={13} />
-                                </button>
-                                <button class="icon-btn" onclick={cancelRenameList} use:tooltip={{ label: i18nStore.t('someday.cancelRenameHint') }} aria-label={i18nStore.t('someday.cancelRename')}>
-                                    &#x2715;
-                                </button>
-                            </div>
-                        {:else}
-                            <div class="group-header-row">
-                                <SectionHeader
-                                    {sectionId}
-                                    title={list.name}
-                                    {taskCount}
-                                    {completedCount}
-                                />
-                                {#if activeTab?.projectTag}
-                                    <button
-                                        class="tab-project-chip"
-                                        onclick={(e) => {
-                                            e.stopPropagation();
-                                            openProjectHomeByTag(activeTab!.projectTag!);
-                                        }}
-                                        aria-label={i18nStore.t('someday.projectChip', { tag: activeTab!.projectTag! })}
-                                    >
-                                        #{activeTab!.projectTag}
+                        {#snippet header()}
+                            {#if editingListId === list.id}
+                                <div class="group-rename-row">
+                                    <input
+                                        bind:this={editListInput}
+                                        bind:value={editListName}
+                                        class="rename-input"
+                                        aria-label={i18nStore.t('someday.renameList')}
+                                        onkeydown={handleRenameKeydown}
+                                        onblur={commitRenameList}
+                                    />
+                                    <button class="icon-btn" onclick={commitRenameList} use:tooltip={{ label: i18nStore.t('someday.saveRenameHint') }} aria-label={i18nStore.t('someday.saveRename')}>
+                                        <Icon src={LuCheck} size={13} />
                                     </button>
-                                {/if}
-                                <div class="group-actions">
-                                    <button class="icon-btn" onclick={() => startRenameList(list)} use:tooltip={{ label: i18nStore.t('someday.renameList') }} aria-label={i18nStore.t('someday.renameList')}>
-                                        <Icon src={LuPencil} size={13} />
-                                    </button>
-                                    <button class="icon-btn icon-btn-danger" onclick={() => handleDeleteList(list.id)} use:tooltip={{ label: i18nStore.t('someday.deleteList') }} aria-label={i18nStore.t('someday.deleteList')}>
-                                        <Icon src={LuTrash2} size={13} />
+                                    <button class="icon-btn" onclick={cancelRenameList} use:tooltip={{ label: i18nStore.t('someday.cancelRenameHint') }} aria-label={i18nStore.t('someday.cancelRename')}>
+                                        &#x2715;
                                     </button>
                                 </div>
-                            </div>
-                        {/if}
-                        <div class="group-tasks" role="list" bind:this={listEls[list.id]}>
-                            {#each tasks as task (task.id)}
-                                <div
-                                    class="task-row-wrapper"
-                                    data-task-id={task.id}
-                                    class:drop-before={indicator === task.id}
-                                >
-                                    <TaskRow {task} isNew={newlyCreated.has(task.id)} />
+                            {:else}
+                                <div class="group-header-row">
+                                    <SectionHeader
+                                        {sectionId}
+                                        title={list.name}
+                                        {taskCount}
+                                        {completedCount}
+                                    />
+                                    {#if activeTab?.projectTag}
+                                        <button
+                                            class="tab-project-chip"
+                                            onclick={(e) => {
+                                                e.stopPropagation();
+                                                openProjectHomeByTag(activeTab!.projectTag!);
+                                            }}
+                                            aria-label={i18nStore.t('someday.projectChip', { tag: activeTab!.projectTag! })}
+                                        >
+                                            #{activeTab!.projectTag}
+                                        </button>
+                                    {/if}
+                                    <div class="group-actions">
+                                        <button class="icon-btn" onclick={() => startRenameList(list)} use:tooltip={{ label: i18nStore.t('someday.renameList') }} aria-label={i18nStore.t('someday.renameList')}>
+                                            <Icon src={LuPencil} size={13} />
+                                        </button>
+                                        <button class="icon-btn icon-btn-danger" onclick={() => handleDeleteList(list.id)} use:tooltip={{ label: i18nStore.t('someday.deleteList') }} aria-label={i18nStore.t('someday.deleteList')}>
+                                            <Icon src={LuTrash2} size={13} />
+                                        </button>
+                                    </div>
                                 </div>
-                            {/each}
-                        </div>
-                        <InlineAddTask date="" somedayListId={list.id} autoTag={activeTab?.projectTag ?? null} oncreated={handleTaskCreated} />
-                    </div>
+                            {/if}
+                        {/snippet}
+                    </SomedayGroup>
                 {:else}
                     <p class="empty-state">{i18nStore.t('someday.emptyState')}</p>
                 {/each}
 
                 {#if showUnlisted && unlistedTasks.length > 0}
-                    {@const zone = UNLISTED_ZONE}
-                    {@const indicator = indicatorBeforeId(zone, unlistedTasks)}
-                    <div
-                        class="someday-group"
-                        class:drop-target={dragStore.overZone === zone && dragStore.draggingTask !== null}
-                        role="listitem"
-                        ondragover={(e) => zoneDragOver(zone, e, listEls[UNLISTED_ZONE])}
-                        ondragleave={(e) => zoneDragLeave(zone, e, e.currentTarget)}
-                        ondrop={(e) => zoneDrop(unlistedTasks, null, e)}
+                    <SomedayGroup
+                        zone={UNLISTED_ZONE}
+                        tasks={unlistedTasks}
+                        dropListId={null}
+                        onElReady={el => (unlistedZoneEl = el)}
+                        {newlyCreated}
+                        addDate=""
+                        onCreated={handleTaskCreated}
                     >
-                        <div class="group-header-row">
-                            <SectionHeader
-                                sectionId="someday-unlisted"
-                                title={i18nStore.t('someday.unlisted')}
-                                taskCount={unlistedTasks.length}
-                                completedCount={unlistedTasks.filter(t => t.completed).length}
-                            />
-                        </div>
-                        <div class="group-tasks" role="list" bind:this={listEls[UNLISTED_ZONE]}>
-                            {#each unlistedTasks as task (task.id)}
-                                <div
-                                    class="task-row-wrapper"
-                                    data-task-id={task.id}
-                                    class:drop-before={indicator === task.id}
-                                >
-                                    <TaskRow {task} isNew={newlyCreated.has(task.id)} />
-                                </div>
-                            {/each}
-                        </div>
-                        <InlineAddTask date="" oncreated={handleTaskCreated} />
-                    </div>
+                        {#snippet header()}
+                            <div class="group-header-row">
+                                <SectionHeader
+                                    sectionId="someday-unlisted"
+                                    title={i18nStore.t('someday.unlisted')}
+                                    taskCount={unlistedTasks.length}
+                                    completedCount={unlistedTasks.filter(t => t.completed).length}
+                                />
+                            </div>
+                        {/snippet}
+                    </SomedayGroup>
                 {/if}
             </div>
         </div>
@@ -695,12 +666,6 @@
         transition: opacity 0.15s;
     }
 
-    /* Keyboard focus reveals the group actions too (USER-9). */
-    .someday-group:hover .group-actions,
-    .group-actions:focus-within {
-        opacity: 1;
-    }
-
     .group-rename-row {
         display: flex;
         align-items: center;
@@ -725,27 +690,6 @@
         flex: 1;
         overflow-y: auto;
         padding: 8px 0;
-    }
-
-    .someday-group {
-        margin-bottom: 16px;
-        padding: 0 12px;
-    }
-
-    /* Drop-zone highlight + insertion line (same treatment as the day
-       sections; see DaySection.svelte). */
-    .someday-group.drop-target {
-        background: color-mix(in oklab, var(--color-accent) 7%, transparent);
-        border-radius: 8px;
-    }
-
-    .task-row-wrapper.drop-before {
-        box-shadow: inset 0 2px 0 0 var(--color-accent);
-    }
-
-    .group-tasks {
-        display: flex;
-        flex-direction: column;
     }
 
     .empty-state {
