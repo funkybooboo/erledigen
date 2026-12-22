@@ -1,11 +1,11 @@
 import { DEFAULT_RATE_LIMIT_RPM } from '@erledigen/shared';
 import { container } from './container';
-import { createRateLimiterGuard } from './middleware/rateLimiter';
-import { createSecurityHeadersMiddleware } from './middleware/securityHeaders';
-import { registerAllRoutes } from './routes/index';
-import { JobScheduler } from './services/JobScheduler';
-import { registerJobHandlers } from './services/jobHandlers';
-import { RolloverService } from './services/RolloverService';
+import { createRateLimiterGuard } from './platform/http/rate-limiter';
+import { createSecurityHeadersMiddleware } from './platform/http/security-headers';
+import { registerJobHandlers } from './platform/jobs/job-handlers';
+import { JobScheduler } from './platform/jobs/job-scheduler';
+import { registerAllRoutes } from './routes';
+import { RolloverService } from './tasks/rollover-service';
 
 const PORT = container.config.getNumber('PORT', 4000);
 const NODE_ENV = container.config.get('NODE_ENV', 'production');
@@ -31,7 +31,7 @@ server.addGuard(createRateLimiterGuard(RATE_LIMIT_RPM));
 server.use(createSecurityHeadersMiddleware(NODE_ENV));
 
 // Register all resource routes (root greeting, health, metrics, OpenAPI,
-// and every /api resource -- all registrations live in routes/index.ts)
+// and every /api resource -- all registrations live in routes.ts)
 registerAllRoutes(server, container);
 
 // Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring

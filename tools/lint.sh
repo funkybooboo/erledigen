@@ -111,10 +111,33 @@ while IFS= read -r line; do
     _bad=1
 done < <(grep -rniE '\b(mise|storybook|husky)\b' \
     docs README.md AGENTS.md tests/README.md devenv.nix tools .githooks \
+    package.json packages/*/package.json \
     2>/dev/null | grep -v 'tools/lint.sh')
 [ $_bad -eq 0 ] && ok "living docs name no retired tool"
 
-# 6. The rulebook: every enforced rule has an enforcer and a live
+# 6. Naming (DEV-12): module files are kebab-case -- PascalCase
+#    survives only for .svelte components -- and the retired
+#    Adapter suffix never returns to a file name.
+step "file naming (kebab modules, no Adapter suffix)"
+_bad=0
+while IFS= read -r f; do
+    case "$(basename "$f")" in
+    *Adapter.ts|*Adapter.test.ts)
+        fail "adapter-suffix: $f"
+        _bad=1
+        ;;
+    *.d.ts) ;;
+    *)
+        if ! printf '%s' "$(basename "$f")" | grep -qE '^[a-z0-9-]+(\.test)?(\.svelte)?\.ts$'; then
+            fail "not-kebab: $f"
+            _bad=1
+        fi
+        ;;
+    esac
+done < <(git ls-files 'packages/*/src/*.ts' 'packages/*/src/**/*.ts' 'packages/*/src/**/**/*.ts' | grep -v 'docs/assets')
+[ $_bad -eq 0 ] && ok "module files are kebab, no adapter suffix"
+
+# 7. The rulebook: every enforced rule has an enforcer and a live
 #    proof, and the table is never empty.
 step "rulebook"
 if tools/rulebook.sh check; then

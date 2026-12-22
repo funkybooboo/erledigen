@@ -165,7 +165,7 @@ Each of these has cost real debugging time in this repo.
   and verify with `lsof -ti:<port>` after killing (`bun run kill-server-port`
   reclaims 4000).
 - **`bun build` does not bundle `.sql`.** The server build script copies
-  `src/adapters/data/migrations/` into `dist/` explicitly -- a migration that
+  `src/platform/db/migrations/` into `dist/` explicitly -- a migration that
   is not committed passes locally (dev runs from source) but breaks every
   docker and CI build. Always commit migrations together with the code that
   needs them.
@@ -173,7 +173,7 @@ Each of these has cost real debugging time in this repo.
   `projects.tag` is UNIQUE in SQLite but not in-memory, so the same POST
   passes on memory and 500s on SQLite. Any repository-behavior change must
   extend the contract suites in
-  `packages/server/src/adapters/data/contracts/`, which run against both
+  `the per-domain contract files beside their repositories`, which run against both
   adapters.
 - **Test code sets `process.env['STORAGE_ADAPTER']` with bracket access** --
   `noPropertyAccessFromIndexSignature` rejects dot access on index

@@ -26,10 +26,10 @@
         type RecurringFrequency,
         type RecurringTask,
     } from '@erledigen/shared';
-    import { container } from '#lib/container.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
-    import { openProjectHomeByTag, projectByTag } from '#lib/projectLink.ts';
-    import { recurrencePhrases } from '#lib/i18n/recurrencePhrases.ts';
+    import { container } from '#lib/app/container.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
+    import { openProjectHomeByTag, projectByTag } from '#lib/projects/project-link.ts';
+    import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
     import { onMount } from 'svelte';
 
     /** Localized recurrence descriptions (schedule sentences from the

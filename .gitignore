@@ -46,7 +46,5 @@ docker-compose.override.yml
 .DS_Store
 Thumbs.db
 
-# Husky internals
-.husky/_/
 # devenv (DEV-7): the nix profile lives here, never tracked
 .devenv/

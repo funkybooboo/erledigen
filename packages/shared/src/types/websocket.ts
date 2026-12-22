@@ -1,9 +1,9 @@
-import type { DayNote } from './dayNote';
+import type { DayNote } from './day-note';
 import type { Holiday } from './holiday';
 import type { ImportResult } from './import';
 import type { Project } from './project';
-import type { SomedayList } from './somedayList';
-import type { SomedayTab } from './somedayTab';
+import type { SomedayList } from './someday-list';
+import type { SomedayTab } from './someday-tab';
 import type { Task } from './task';
 
 /** Event type -> payload shape for every server-broadcast message.

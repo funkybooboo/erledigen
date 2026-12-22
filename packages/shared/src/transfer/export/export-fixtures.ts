@@ -1,0 +1,91 @@
+/**
+ * Test fixtures for the export adapters.
+ *
+ * Test-only helpers -- NOT exported from the package index. The adapter
+ * test files import these directly; the server-side ExportService tests
+ * build snapshots through the real in-memory repositories instead (real
+ * dependencies over fixtures).
+ */
+
+import type { ExportSnapshot } from '../../types/export';
+import type { Task } from '../../types/task';
+import type { UserPreferences } from '../../types/user-preferences';
+
+/** A minimal valid Task with every field overridable. */
+export function makeTask(overrides: Partial<Task> & Pick<Task, 'id' | 'text'>): Task {
+    return {
+        notes: null,
+        completed: false,
+        date: '2026-01-15',
+        createdAt: '2026-01-10T09:00:00.000Z',
+        updatedAt: '2026-01-10T09:00:00.000Z',
+        tags: [],
+        parentId: null,
+        rolloverEnabled: true,
+        somedayListId: null,
+        position: null,
+        state: null,
+        recurringTaskId: null,
+        instanceDate: null,
+        originalScheduledDate: null,
+        daysLate: 0,
+        dependsOn: null,
+        startTime: null,
+        endTime: null,
+        reminder: null,
+        deletedAt: null,
+        ...overrides,
+    };
+}
+
+function makeUserPreferences(): UserPreferences {
+    return {
+        id: 'default',
+        theme: 'system',
+        accent: 'blue',
+        locale: 'en',
+        someDayPanelWidth: 280,
+        someDayPanelCollapsed: false,
+        someDayPanelLastOpenWidth: 280,
+        rolloverEnabled: true,
+        rolloverTriggerTime: 'midnight',
+        showEmptyDays: true,
+        deleteConfirmation: 'instant',
+        activeFilters: {
+            tags: [],
+            showCompleted: true,
+            sortMode: 'manual',
+            dateFrom: null,
+            dateTo: null,
+        },
+        tagKinds: [],
+        tagKindMap: {},
+        tagColors: {},
+        timeFormat: '12h',
+        fontSize: 'medium',
+        rowDensity: 'comfortable',
+        completionAnimation: 'flash',
+        persistActiveFilters: true,
+        shortcutOverrides: {},
+        timezone: null,
+        updatedAt: '2026-01-10T09:00:00.000Z',
+    };
+}
+
+/** A minimal valid ExportSnapshot with every field overridable. */
+export function makeSnapshot(overrides: Partial<ExportSnapshot> = {}): ExportSnapshot {
+    return {
+        format: 'erledigen-export',
+        version: 2,
+        exportedAt: '2026-01-15T12:00:00.000Z',
+        tasks: [],
+        somedayTabs: [],
+        somedayLists: [],
+        projects: [],
+        recurringTasks: [],
+        holidays: [],
+        dayNotes: [],
+        userPreferences: makeUserPreferences(),
+        ...overrides,
+    };
+}

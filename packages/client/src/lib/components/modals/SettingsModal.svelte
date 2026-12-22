@@ -1,12 +1,12 @@
 <script lang="ts">
     import Modal from '#lib/components/Modal.svelte';
     import { holidayStore, preferencesStore, refetchAllStores, tagStore, uiStore } from '#lib/stores/index.ts';
-    import { container } from '#lib/container.ts';
-    import { ExportService } from '#lib/services/exportService.ts';
-    import { HolidayService, type HolidayImportResult } from '#lib/services/holidayService.ts';
-    import { ImportService } from '#lib/services/importService.ts';
-    import { tagColorVar } from '#lib/tagColors.ts';
-    import { currentShortcuts } from '#lib/keybindingActions.ts';
+    import { container } from '#lib/app/container.ts';
+    import { ExportService } from '#lib/api/export-service.ts';
+    import { HolidayService, type HolidayImportResult } from '#lib/api/holiday-service.ts';
+    import { ImportService } from '#lib/api/import-service.ts';
+    import { tagColorVar } from '#lib/tags/tag-colors.ts';
+    import { currentShortcuts } from '#lib/keyboard/keybinding-actions.ts';
     import {
         bindingConflicts,
         formatBinding,
@@ -14,13 +14,13 @@
         SHORTCUTS,
         SHORTCUT_SECTIONS,
         type ShortcutId,
-    } from '#lib/keybindings.ts';
-    import { canonicalKey } from '#lib/keyboard.ts';
+    } from '#lib/keyboard/keybindings.ts';
+    import { canonicalKey } from '#lib/keyboard/keyboard.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuGitMerge, LuPencil, LuRotateCcw, LuTrash2 } from 'svelte-icons-pack/lu';
     import {
         autoDetectCsvMapping,
-        CsvImportAdapter,
+        CsvImporter,
         CSV_IMPORT_FIELDS,
         HttpClientError,
         IMPORT_FORMAT_META,
@@ -37,7 +37,7 @@
         type TagColorId,
     } from '@erledigen/shared';
     import { onMount } from 'svelte';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import type { TranslationKey } from '#lib/i18n/locales.ts';
 
     let { onclose = () => {} }: { onclose?: () => void } = $props();
@@ -549,7 +549,7 @@
         importSource = await file.text();
         if (importFormat === 'csv') {
             // Column mapping UI: header + auto-detected defaults.
-            csvHeader = CsvImportAdapter.readHeader(importSource);
+            csvHeader = CsvImporter.readHeader(importSource);
             csvMapping = autoDetectCsvMapping(csvHeader);
         }
     }

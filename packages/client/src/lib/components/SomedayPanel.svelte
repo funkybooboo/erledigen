@@ -9,10 +9,10 @@
         uiStore,
         type TaskSection,
     } from '#lib/stores/index.ts';
-    import { applyFilters } from '#lib/filters.ts';
-    import { byPositionThenCreated, snapInsertBeforeId } from '#lib/dragReorder.ts';
-    import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/nndZone.ts';
-    import { createNewlyCreatedTracker } from '#lib/newlyCreated.svelte.ts';
+    import { applyFilters } from '#lib/tasks/filters.ts';
+    import { byPositionThenCreated, snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
+    import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
+    import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
     import TaskRow from './TaskRow.svelte';
     import InlineAddTask from './InlineAddTask.svelte';
     import SectionHeader from './SectionHeader.svelte';
@@ -25,9 +25,9 @@
         type Task,
         type UpdateTaskInput,
     } from '@erledigen/shared';
-    import { tooltip } from '#lib/tooltip.ts';
-    import { openProjectHomeByTag } from '#lib/projectLink.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
+    import { openProjectHomeByTag } from '#lib/projects/project-link.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     // -- tabs --------------------------------------------------------------
     // Tabs hold lists (USER-16); the default tab (fixed id, undeletable) is

@@ -3,8 +3,8 @@
     import { notificationStore, taskStore } from '#lib/stores/index.ts';
     import type { Task } from '@erledigen/shared';
     import { PURGE_RETENTION_DAYS } from '@erledigen/shared';
-    import { container } from '#lib/container.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { container } from '#lib/app/container.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { onMount } from 'svelte';
 
     let { onclose = () => {} }: { onclose?: () => void } = $props();

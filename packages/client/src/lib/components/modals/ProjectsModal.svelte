@@ -12,12 +12,12 @@
         taskStore,
         uiStore,
     } from '#lib/stores/index.ts';
-    import { gatherProjectHome } from '#lib/projectHome.ts';
-    import { container } from '#lib/container.ts';
+    import { gatherProjectHome } from '#lib/projects/project-home.ts';
+    import { container } from '#lib/app/container.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuPlus, LuPencil, LuTrash2, LuArrowLeft, LuCheck, LuListPlus } from 'svelte-icons-pack/lu';
     import { onMount } from 'svelte';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     let { onclose = () => {} }: { onclose?: () => void } = $props();
 

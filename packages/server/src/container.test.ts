@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { NullMetricsAdapter, PrometheusMetricsAdapter } from '@erledigen/shared';
+import { NullMetrics, PrometheusMetrics } from '@erledigen/shared';
 import { Container } from './container';
 
 // Unit tests run against the ephemeral in-memory adapter so they never
@@ -40,7 +40,7 @@ describe('Container metrics (see ADR-005)', () => {
     test('defaults to the Prometheus adapter with metrics enabled', () => {
         const metricsContainer = new Container();
         expect(metricsContainer.metricsEnabled).toBe(true);
-        expect(metricsContainer.metricsAdapter).toBeInstanceOf(PrometheusMetricsAdapter);
+        expect(metricsContainer.metricsAdapter).toBeInstanceOf(PrometheusMetrics);
     });
 
     test('returns the same adapter instance on repeat access', () => {
@@ -53,7 +53,7 @@ describe('Container metrics (see ADR-005)', () => {
         try {
             const metricsContainer = new Container();
             expect(metricsContainer.metricsEnabled).toBe(false);
-            expect(metricsContainer.metricsAdapter).toBeInstanceOf(NullMetricsAdapter);
+            expect(metricsContainer.metricsAdapter).toBeInstanceOf(NullMetrics);
         } finally {
             delete process.env['METRICS_ENABLED'];
         }

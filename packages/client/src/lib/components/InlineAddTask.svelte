@@ -2,14 +2,14 @@
     import { tick } from 'svelte';
     import { notificationStore } from '#lib/stores/index.ts';
     import { TASK_CONSTRAINTS, parseRecurrence } from '@erledigen/shared';
-    import { createFromText } from '#lib/createFromText.ts';
+    import { createFromText } from '#lib/tasks/create-from-text.ts';
     import RecurrenceHint from './RecurrenceHint.svelte';
     import { Icon } from 'svelte-icons-pack';
     import { LuCircle } from 'svelte-icons-pack/lu';
-    import { tooltip } from '#lib/tooltip.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { describeRecurrence } from '@erledigen/shared';
-    import { recurrencePhrases } from '#lib/i18n/recurrencePhrases.ts';
+    import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
 
     let {
         date,

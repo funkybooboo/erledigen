@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { notificationStore } from '#lib/stores/notificationStore.svelte.ts';
-    import { tooltip } from '#lib/tooltip.ts';
+    import { notificationStore } from '#lib/stores/notification-store.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
 
     // Inline SVG icons for the notification kinds. Removes the
     // svelte-icons-pack dependency from this component (part of the
