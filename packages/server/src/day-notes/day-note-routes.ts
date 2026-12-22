@@ -26,7 +26,7 @@ import {
     withErrorHandling,
 } from '../platform/http/route-helpers';
 import type { HttpRequest } from '../platform/http/types';
-import { parseBody } from '../platform/http/validate';
+import { parseBodyAs } from '../platform/http/validate';
 
 export function registerDayNoteRoutes(
     server: HttpServer,
@@ -64,7 +64,7 @@ export function registerDayNoteRoutes(
             const date = requireDayNoteDate(req);
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpsertDayNoteSchema, raw) as UpsertDayNoteInput;
+            const input: UpsertDayNoteInput = parseBodyAs(UpsertDayNoteSchema, raw);
             const { dayNote, created } = await dayNoteRepo.upsert(date, input);
             eventBus.publish(
                 created ? 'dayNote:created' : 'dayNote:updated',

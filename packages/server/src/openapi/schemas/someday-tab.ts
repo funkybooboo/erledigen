@@ -2,8 +2,10 @@
  * SomedayTab entity schemas (USER-16, ADR-011).
  */
 
+import type { SomedayTab } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import type { SchemaEquals } from './schema-parity';
 
 export const SomedayTabSchema = registry.register(
     'SomedayTab',
@@ -17,6 +19,9 @@ export const SomedayTabSchema = registry.register(
         })
         .openapi('SomedayTab'),
 );
+
+// Parity proof: the schema's output IS the shared SomedayTab type.
+export const _parity: SchemaEquals<typeof SomedayTabSchema, SomedayTab> = true;
 
 export const CreateSomedayTabSchema = registry.register(
     'CreateSomedayTabInput',

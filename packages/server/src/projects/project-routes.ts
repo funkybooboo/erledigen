@@ -20,7 +20,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBodyAs } from '../platform/http/validate';
 import type { ProjectRepository } from '../projects/project-repository';
 
 export function registerProjectRoutes(
@@ -46,7 +46,7 @@ export function registerProjectRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateProjectSchema, raw) as CreateProjectInput;
+            const input: CreateProjectInput = parseBodyAs(CreateProjectSchema, raw);
             const project = await projectRepo.create(input);
             eventBus.publish('project:created', { project }, originClientId);
             return successResponse(project, 201);
@@ -73,7 +73,7 @@ export function registerProjectRoutes(
             const id = requirePathParam(req, API_ROUTES.PROJECT_ROUTE_PATTERN, 'project');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateProjectSchema, raw) as UpdateProjectInput;
+            const input: UpdateProjectInput = parseBodyAs(UpdateProjectSchema, raw);
             const project = await projectRepo.update(id, input);
             if (!project) throw notFoundError('Project', id);
             eventBus.publish('project:updated', { project }, originClientId);

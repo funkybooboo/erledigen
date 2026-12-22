@@ -5,9 +5,11 @@
  * ImportResultSchema documents the response shape (ADR-009).
  */
 
+import type { ImportResult } from '@erledigen/shared';
 import { CSV_IMPORT_FIELDS, IMPORT_FORMATS } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import type { SchemaCovers } from './schema-parity';
 
 /** Result summary for POST /api/import (ADR-009). */
 export const ImportResultSchema = registry.register(
@@ -23,6 +25,9 @@ export const ImportResultSchema = registry.register(
                 projects: z.number(),
                 recurringTasks: z.number(),
                 holidays: z.number(),
+                dayNotes: z
+                    .number()
+                    .describe('Day notes restored (0 when the snapshot predates v0.10.0)'),
                 preferences: z.literal(true),
             })
             .nullable()
@@ -36,6 +41,10 @@ export const ImportResultSchema = registry.register(
             .describe('Non-fatal issues: skipped rows and conversions (capped)'),
     }),
 );
+
+// Parity proof: every ImportResult field survives parsing. Covers, not
+// equality -- the nested ImportIssue optionals carry zod's undefined idiom.
+export const _parity: SchemaCovers<typeof ImportResultSchema, ImportResult> = true;
 
 /**
  * Column mapping for the generic CSV format: comma-separated

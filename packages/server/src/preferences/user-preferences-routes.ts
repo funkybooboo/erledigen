@@ -12,7 +12,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBodyAs } from '../platform/http/validate';
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
 
 export function registerUserPreferencesRoutes(
@@ -36,7 +36,7 @@ export function registerUserPreferencesRoutes(
         API_ROUTES.USER_PREFERENCES,
         withErrorHandling(async req => {
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateUserPreferencesSchema, raw) as UpdateUserPreferencesInput;
+            const input: UpdateUserPreferencesInput = parseBodyAs(UpdateUserPreferencesSchema, raw);
             const prefs = await userPreferencesRepo.update(input);
             return successResponse(prefs);
         }, logger),

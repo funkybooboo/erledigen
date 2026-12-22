@@ -26,7 +26,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBody, parseBodyAs } from '../platform/http/validate';
 import type { RecurringTaskRepository } from '../routines/recurring-task-repository';
 import type { RecurringTaskService } from '../routines/recurring-task-service';
 
@@ -53,7 +53,7 @@ export function registerRecurringTaskRoutes(
         API_ROUTES.RECURRING_TASKS,
         withErrorHandling(async req => {
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateRecurringTaskSchema, raw) as CreateRecurringTaskInput;
+            const input: CreateRecurringTaskInput = parseBodyAs(CreateRecurringTaskSchema, raw);
             const task = await recurringTaskRepo.create(input);
             return successResponse(task, 201);
         }, logger),
@@ -69,7 +69,7 @@ export function registerRecurringTaskRoutes(
             const originClientId = req.headers['x-client-id'];
 
             const raw = await req.json<unknown>();
-            const input = parseBody(AdoptTaskAsRecurringSchema, raw) as AdoptTaskAsRecurringInput;
+            const input: AdoptTaskAsRecurringInput = parseBodyAs(AdoptTaskAsRecurringSchema, raw);
 
             const result = await recurringTaskService.adoptTaskAsRecurring(input.taskId, input);
 
@@ -139,7 +139,7 @@ export function registerRecurringTaskRoutes(
                 'recurring task',
             );
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateRecurringTaskSchema, raw) as UpdateRecurringTaskInput;
+            const input: UpdateRecurringTaskInput = parseBodyAs(UpdateRecurringTaskSchema, raw);
             const task = await recurringTaskRepo.update(id, input);
             if (!task) throw notFoundError('RecurringTask', id);
             return successResponse(task);

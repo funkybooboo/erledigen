@@ -3,9 +3,11 @@
  * and request validation.
  */
 
+import type { Holiday } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
 import { IsoDate } from './common';
+import type { SchemaEquals } from './schema-parity';
 
 /** Holiday names share the task text ceiling so an imported VEVENT
  *  summary never truncates (the .ics import maps summaries 1:1). */
@@ -20,6 +22,9 @@ export const HolidaySchema = registry.register(
         })
         .openapi('Holiday'),
 );
+
+// Parity proof: the schema's output IS the shared Holiday type.
+export const _parity: SchemaEquals<typeof HolidaySchema, Holiday> = true;
 
 export const CreateHolidaySchema = registry.register(
     'CreateHolidayInput',

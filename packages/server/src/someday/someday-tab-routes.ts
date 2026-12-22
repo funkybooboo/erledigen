@@ -22,7 +22,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBodyAs } from '../platform/http/validate';
 import type { SomedayTabRepository } from '../someday/someday-tab-repository';
 
 export function registerSomedayTabRoutes(
@@ -48,7 +48,7 @@ export function registerSomedayTabRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateSomedayTabSchema, raw) as CreateSomedayTabInput;
+            const input: CreateSomedayTabInput = parseBodyAs(CreateSomedayTabSchema, raw);
             const tab = await somedayTabRepo.create(input);
             eventBus.publish('somedayTab:created', { tab }, originClientId);
             return successResponse(tab, 201);
@@ -75,7 +75,7 @@ export function registerSomedayTabRoutes(
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_TAB_ROUTE_PATTERN, 'tab');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateSomedayTabSchema, raw) as UpdateSomedayTabInput;
+            const input: UpdateSomedayTabInput = parseBodyAs(UpdateSomedayTabSchema, raw);
             const tab = await somedayTabRepo.update(id, input);
             if (!tab) throw notFoundError('SomedayTab', id);
             eventBus.publish('somedayTab:updated', { tab }, originClientId);

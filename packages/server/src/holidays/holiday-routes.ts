@@ -30,7 +30,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBody, parseBodyAs } from '../platform/http/validate';
 
 export function registerHolidayRoutes(
     server: HttpServer,
@@ -91,7 +91,7 @@ export function registerHolidayRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateHolidaySchema, raw) as CreateHolidayInput;
+            const input: CreateHolidayInput = parseBodyAs(CreateHolidaySchema, raw);
             const holiday = await holidayRepo.create(input);
             eventBus.publish('holiday:created', { holiday }, originClientId);
             return successResponse(holiday, 201);
@@ -118,7 +118,7 @@ export function registerHolidayRoutes(
             const id = requirePathParam(req, API_ROUTES.HOLIDAY_ROUTE_PATTERN, 'id');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateHolidaySchema, raw) as UpdateHolidayInput;
+            const input: UpdateHolidayInput = parseBodyAs(UpdateHolidaySchema, raw);
             const holiday = await holidayRepo.update(id, input);
             if (!holiday) throw notFoundError('Holiday', id);
             eventBus.publish('holiday:updated', { holiday }, originClientId);

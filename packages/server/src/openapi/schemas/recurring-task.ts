@@ -2,9 +2,11 @@
  * RecurringTask entity schemas.
  */
 
+import type { RecurringTask } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
 import { IsoDate } from './common';
+import type { SchemaEquals } from './schema-parity';
 
 /** 24h clock time, "HH:MM". */
 const TimeHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -40,6 +42,9 @@ export const RecurringTaskSchema = registry.register(
         })
         .openapi('RecurringTask'),
 );
+
+// Parity proof: the schema's output IS the shared RecurringTask type.
+export const _parity: SchemaEquals<typeof RecurringTaskSchema, RecurringTask> = true;
 
 export const CreateRecurringTaskSchema = registry.register(
     'CreateRecurringTaskInput',

@@ -2,9 +2,11 @@
  * UserPreferences entity schemas.
  */
 
+import type { UserPreferences } from '@erledigen/shared';
 import { isValidTimeZone } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import type { SchemaEquals } from './schema-parity';
 
 const TagKindSchema = z.object({
     id: z.string(),
@@ -61,6 +63,9 @@ export const UserPreferencesSchema = registry.register(
         })
         .openapi('UserPreferences'),
 );
+
+// Parity proof: the schema's output IS the shared UserPreferences type.
+export const _parity: SchemaEquals<typeof UserPreferencesSchema, UserPreferences> = true;
 
 export const UpdateUserPreferencesSchema = registry.register(
     'UpdateUserPreferencesInput',

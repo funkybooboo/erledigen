@@ -20,7 +20,7 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody, parseQuery } from '../platform/http/validate';
+import { parseBodyAs, parseQuery } from '../platform/http/validate';
 import type { RecurringTaskService } from '../routines/recurring-task-service';
 import type { TaskRepository } from '../tasks/task-repository';
 import type { TaskService } from '../tasks/task-service';
@@ -60,7 +60,7 @@ export function registerTaskRoutes(
         withErrorHandling(async req => {
             const raw = await req.json<unknown>();
             const originClientId = req.headers['x-client-id'];
-            const input = parseBody(CreateTaskSchema, raw) as CreateTaskInput;
+            const input: CreateTaskInput = parseBodyAs(CreateTaskSchema, raw);
             const task = await taskService.createTask(input);
             eventBus.publish('task:created', { task }, originClientId);
             return successResponse(task, 201);
@@ -132,7 +132,7 @@ export function registerTaskRoutes(
             const id = requirePathParam(req, API_ROUTES.TASK_ROUTE_PATTERN, 'task');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateTaskSchema, raw) as UpdateTaskInput;
+            const input: UpdateTaskInput = parseBodyAs(UpdateTaskSchema, raw);
             const task = await taskService.updateTask(id, input);
             if (!task) throw notFoundError('Task', id);
             refreshStats(task.recurringTaskId);
