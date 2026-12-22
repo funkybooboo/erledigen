@@ -85,8 +85,8 @@
     let startValue = $state('');
     let dueValue = $state('');
     $effect(() => {
-        startValue = selectedProject?.startDate ?? ';
-        dueValue = selectedProject?.dueDate ?? ';
+        startValue = selectedProject?.startDate ?? '';
+        dueValue = selectedProject?.dueDate ?? '';
     });
 
     function patchDate(field: 'startDate' | 'dueDate', value: string): void {
@@ -145,12 +145,12 @@
             notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
             return;
         }
-        newListName = ';
+        newListName = '';
         showAddListForm = false;
     }
 
     function cancelAddList() {
-        newListName = ';
+        newListName = '';
         showAddListForm = false;
     }
 
@@ -191,8 +191,8 @@
                 position: somedayTabStore.items.length,
                 projectTag: result.tag,
             });
-            newProjectName = ';
-            newProjectDesc = ';
+            newProjectName = '';
+            newProjectDesc = '';
             showNewForm = false;
         } else {
             // A failed create must be heard, not just silently kept (the
@@ -203,20 +203,20 @@
 
     function cancelNew() {
         showNewForm = false;
-        newProjectName = ';
-        newProjectDesc = ';
+        newProjectName = '';
+        newProjectDesc = '';
     }
 
     function startEdit(projectId: string, name: string, description: string | null) {
         editingProjectId = projectId;
         editName = name;
-        editDesc = description ?? ';
+        editDesc = description ?? '';
     }
 
     function cancelEdit() {
         editingProjectId = null;
-        editName = ';
-        editDesc = ';
+        editName = '';
+        editDesc = '';
     }
 
     function handleEditKeydown(e: KeyboardEvent) {

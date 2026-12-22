@@ -89,7 +89,7 @@
     let drafts = $state<Record<string, Draft>>({});
 
     function draftValue(task: Task): string {
-        return drafts[task.id]?.text ?? task.notes ?? ';
+        return drafts[task.id]?.text ?? task.notes ?? '';
     }
 
     function handleTaskNoteChange(task: Task, value: string): void {

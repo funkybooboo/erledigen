@@ -97,8 +97,8 @@
             isResizing = false;
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
-            document.body.style.cursor = ';
-            document.body.style.userSelect = ';
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
             const w = preferencesStore.someDayPanelWidth;
             if (w < COLLAPSE_THRESHOLD) {
                 preferencesStore.setPanelWidth(0);
@@ -215,13 +215,13 @@
             notificationStore.push(i18nStore.t('someday.createTabFailed'), { kind: 'error' });
             return;
         }
-        newTabName = ';
+        newTabName = '';
         showAddTabForm = false;
         activeTabId = created.id;
     }
 
     function cancelNewTab() {
-        newTabName = ';
+        newTabName = '';
         showAddTabForm = false;
     }
 
@@ -298,12 +298,12 @@
             notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
             return;
         }
-        newListName = ';
+        newListName = '';
         showAddListForm = false;
     }
 
     function cancelNewList() {
-        newListName = ';
+        newListName = '';
         showAddListForm = false;
     }
 
@@ -329,7 +329,7 @@
             void commitRename();
         } else {
             editingListId = null;
-            editListName = ';
+            editListName = '';
         }
     }
 
@@ -345,13 +345,13 @@
         }
         if (editingListId === id) {
             editingListId = null;
-            editListName = ';
+            editListName = '';
         }
     }
 
     function cancelRenameList() {
         editingListId = null;
-        editListName = ';
+        editListName = '';
     }
 
     function handleRenameKeydown(e: KeyboardEvent) {

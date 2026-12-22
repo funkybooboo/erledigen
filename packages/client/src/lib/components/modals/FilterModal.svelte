@@ -24,7 +24,7 @@
         const trimmed = tag.trim().toLowerCase();
         if (!trimmed || activeTags.includes(trimmed)) return;
         preferencesStore.setTags([...activeTags, trimmed]);
-        tagInput = ';
+        tagInput = '';
         showSuggestions = false;
     }
 

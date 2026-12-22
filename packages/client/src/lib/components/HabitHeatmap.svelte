@@ -85,7 +85,7 @@
 
     const columns = $derived.by(() => {
         const out: WeekColumn[] = [];
-        let previousMonth = ';
+        let previousMonth = '';
         for (let w = 0; w < weeks; w++) {
             const sunday = addDays(firstCell, w * 7);
             const month = monthKeyOf(sunday);

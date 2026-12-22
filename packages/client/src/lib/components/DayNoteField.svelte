@@ -42,7 +42,7 @@
 
     $effect(() => {
         if (!dirty) {
-            text = note?.notes ?? ';
+            text = note?.notes ?? '';
         }
     });
 

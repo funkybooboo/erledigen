@@ -49,7 +49,7 @@
         recurInterval = 1;
         recurDaysOfWeek = [];
         recurDayOfMonth = null;
-        recurStartTime = task?.startTime ?? ';
+        recurStartTime = task?.startTime ?? '';
         showRecurringForm = true;
     }
 
@@ -106,10 +106,10 @@
             task = taskStore.tasks.find(t => t.id === id) ?? null;
             if (task) {
                 editText = task.text;
-                editNotes = task.notes ?? ';
-                editDate = task.date ?? ';
-                editStartTime = task.startTime ?? ';
-                editEndTime = task.endTime ?? ';
+                editNotes = task.notes ?? '';
+                editDate = task.date ?? '';
+                editStartTime = task.startTime ?? '';
+                editEndTime = task.endTime ?? '';
                 editTags = formatTags(task.tags);
                 editRollover = task.rolloverEnabled;
             }
@@ -151,7 +151,7 @@
     }
 
     function clearDate() {
-        editDate = ';
+        editDate = '';
     }
 
     async function handleAddSubTask() {
@@ -161,7 +161,7 @@
             parentId: task.id,
             date: task.date,
         });
-        newSubTaskText = ';
+        newSubTaskText = '';
     }
 
     function handleSubTaskKeydown(e: KeyboardEvent) {
@@ -170,7 +170,7 @@
             handleAddSubTask();
         } else if (e.key === 'Escape') {
             showAddSubTask = false;
-            newSubTaskText = ';
+            newSubTaskText = '';
         }
     }
 
@@ -351,7 +351,7 @@
                         />
                     </div>
                 {:else}
-                    <button class="add-subtask-btn" onclick={() => { showAddSubTask = true; newSubTaskText = '; }}>
+                    <button class="add-subtask-btn" onclick={() => { showAddSubTask = true; newSubTaskText = ''; }}>
                         <Icon src={LuPlus} size={14} />
                         {i18nStore.t('taskDetail.addSubTask')}
                     </button>

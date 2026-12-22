@@ -181,7 +181,7 @@
         const result = holidayImportResult;
         if (result === null) return null;
         const skipped =
-            result.skipped > 0 ? i18nStore.t('settings.holidaySkippedSuffix', { count: result.skipped }) : ';
+            result.skipped > 0 ? i18nStore.t('settings.holidaySkippedSuffix', { count: result.skipped }) : '';
         return i18nStore.t('settings.holidayImported', { count: result.holidays.length }) + skipped + '.';
     });
 
@@ -191,8 +191,8 @@
         holidayError = null;
         const created = await holidayStore.create({ name, date: newHolidayDate });
         if (created) {
-            newHolidayName = ';
-            newHolidayDate = ';
+            newHolidayName = '';
+            newHolidayDate = '';
         } else {
             // The store swallows the failure (logged); surface it here.
             holidayError = i18nStore.t('settings.holidayAddFailed');
@@ -215,7 +215,7 @@
         if (file === null) return;
         const source = await file.text();
         await runHolidayImport(() => holidayService.importIcs(source));
-        input.value = ';
+        input.value = '';
     }
 
     async function runHolidayImport(fn: () => Promise<HolidayImportResult>): Promise<void> {
@@ -292,10 +292,10 @@
         }
         if (kind === 'rename') {
             renameValue = name;
-            mergeTarget = ';
+            mergeTarget = '';
         } else if (kind === 'merge') {
-            mergeTarget = tagStore.tags.find(other => other !== name) ?? ';
-            renameValue = ';
+            mergeTarget = tagStore.tags.find(other => other !== name) ?? '';
+            renameValue = '';
         }
         tagEditor = { name, kind };
     }

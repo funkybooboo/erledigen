@@ -104,7 +104,7 @@
             form.interval = parsed.schedule.interval;
             form.daysOfWeek = parsed.schedule.daysOfWeek ?? [];
             form.dayOfMonth = parsed.schedule.dayOfMonth;
-            form.startTime = parsed.schedule.startTime ?? ';
+            form.startTime = parsed.schedule.startTime ?? '';
         }
     });
 

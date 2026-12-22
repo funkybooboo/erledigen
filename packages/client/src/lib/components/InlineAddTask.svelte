@@ -57,7 +57,7 @@
             notificationStore.push(i18nStore.t('inlineAddTask.createFailed'), { kind: 'error' });
             return;
         }
-        text = ';
+        text = '';
 
         if (result.kind === 'habit') {
             notificationStore.push(
@@ -85,7 +85,7 @@
             handleSubmit();
         } else if (e.key === 'Escape') {
             e.preventDefault();
-            text = ';
+            text = '';
             inputEl?.blur();
         }
     }
