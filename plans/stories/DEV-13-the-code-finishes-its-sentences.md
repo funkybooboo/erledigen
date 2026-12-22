@@ -1,6 +1,6 @@
 # DEV-13: The code finishes its sentences
 
-**Status**: doing
+**Status**: done
 **Version**: repo infrastructure (outside the release queue -- the
 DEV-7/DEV-12 precedent)
 

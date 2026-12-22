@@ -115,9 +115,9 @@ This approach allows us to easily manage the lifecycle of our dependencies and p
 
 The `@erledigen/shared` package is the secret sauce that enables type-safe, end-to-end communication between our client and server. It contains all the code that is shared between the two, including:
 
-*   **Types**: All of our data models, such as `Task` and `UserPreferences`.
-*   **API Contracts**: The request and response types for our API endpoints.
-*   **Constants**: Shared constants like API routes and validation rules.
+*   **Types**: All of our data models, such as `Task` and `UserPreferences` -- and the API's single source of truth (ADR-028: the server's zod schemas prove their relation to these types at compile time).
+*   **API Contracts**: The request and response types plus the route table (`api/api-routes.ts`).
+*   **Constants**: Homed with their domains (task constraints, habit defaults, the tag palette, calendar names) -- no constants drawer.
 *   **Interfaces**: The adapter interfaces described above.
 *   **Universal Implementations**: Implementations of our adapters that can run in both the browser and Bun (e.g., `FetchHttpClient`).
 
@@ -141,7 +141,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
 
 - **Tags ARE the domain model, not metadata.** Priority is not a field:
   `p1`/`p2`/`p3` are tags resolved through the tag-kind system
-  (`packages/shared/src/tags/tagKinds.ts`, `DEFAULT_TAG_KIND_MAP`); projects
+  (the tag palette module in `packages/shared/src/tags/`, `DEFAULT_TAG_KIND_MAP`); projects
   own a `project:`-prefixed tag kind. Free-form tags organize tasks, groups,
   Someday, and filters alike.
 - **Tag colors live in `UserPreferences.tagColors`, not on tasks.** Tags
