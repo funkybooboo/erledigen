@@ -5,7 +5,7 @@ all three packages -- no adapters drawers, no mixed casing, no
 six words for the same concept -- so that any file's home and any
 name's meaning are obvious without opening anything.
 
-**Status**: doing
+**Status**: done
 **Version**: repo infrastructure (outside the release queue -- the
 DEV-7 precedent)
 
