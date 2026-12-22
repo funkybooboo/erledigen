@@ -13,6 +13,7 @@
     import { byPositionThenCreated, snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
     import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
     import { startPanelResize } from '#lib/ui/panel-resize.ts';
+    import { createInlineNameForm } from '#lib/ui/inline-name-form.svelte.ts';
     import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
     import TaskRow from './TaskRow.svelte';
     import TabStrip from '#lib/components/someday/tab-strip.svelte';
@@ -53,9 +54,7 @@
         activeTab ? lists.filter(l => l.tabId === activeTab.id) : [],
     );
 
-    let showAddListForm = $state(false);
-    let newListName = $state('');
-    let newListInput: HTMLInputElement | undefined = $state();
+    const newListForm = createInlineNameForm();
     let editingListId = $state<string | null>(null);
     let editListName = $state('');
     let editListInput: HTMLInputElement | undefined = $state();
@@ -125,9 +124,6 @@
     // Newly created rows flash for 600ms (shared helper).
     let newlyCreated = createNewlyCreatedTracker();
 
-    $effect(() => {
-        if (showAddListForm && newListInput) newListInput.focus();
-    });
 
     $effect(() => {
         if (editingListId && editListInput) editListInput.focus();
@@ -195,35 +191,32 @@
 
     // --- lists CRUD -------------------------------------------------------
 
-    async function submitNewList() {
-        const name = newListName.trim();
-        if (!name || activeTab === null) return;
-        const created = await somedayListStore.create({
-            tabId: activeTab.id,
-            name,
-            position: lists.length,
-        });
-        if (!created) {
-            notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
-            return;
-        }
-        newListName = '';
-        showAddListForm = false;
-    }
-
-    function cancelNewList() {
-        newListName = '';
-        showAddListForm = false;
-    }
-
+    // The add-list form's keydown wiring (per-surface: the helper owns
+    // open/value/focus, the caller owns Enter/Escape).
     function handleNewListKeydown(e: KeyboardEvent) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            submitNewList();
+            void submitNewList();
         } else if (e.key === 'Escape') {
             e.preventDefault();
-            cancelNewList();
+            newListForm.cancel();
         }
+    }
+
+    async function submitNewList(): Promise<void> {
+        if (activeTab === null) return;
+        await newListForm.commit(async name => {
+            const created = await somedayListStore.create({
+                tabId: activeTab.id,
+                name,
+                position: lists.length,
+            });
+            if (!created) {
+                notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
+                return false;
+            }
+            return true;
+        });
     }
 
     function startRenameList(list: SomedayList) {
@@ -328,23 +321,23 @@
         >
             <div class="panel-header">
                 <div class="panel-actions">
-                    {#if showAddListForm}
+                    {#if newListForm.open}
                         <div class="new-list-form">
                             <input
-                                bind:this={newListInput}
-                                bind:value={newListName}
+                                bind:this={newListForm.input}
+                                bind:value={newListForm.text}
                                 class="new-list-input"
                                 placeholder={i18nStore.t('someday.listNamePlaceholder')}
                                 aria-label={i18nStore.t('someday.newListName')}
                                 onkeydown={handleNewListKeydown}
-                                onblur={() => { if (!newListName.trim()) cancelNewList(); }}
+                                onblur={() => { if (!newListForm.value.trim()) newListForm.cancel(); }}
                             />
                             <button class="icon-btn" onclick={submitNewList} use:tooltip={{ label: i18nStore.t('someday.createList') }} aria-label={i18nStore.t('someday.createList')}>
                                 <Icon src={LuCheck} size={14} />
                             </button>
                         </div>
                     {:else}
-                        <button class="add-list-btn" onclick={() => (showAddListForm = true)} use:tooltip={{ label: i18nStore.t('someday.addList') }} aria-label={i18nStore.t('someday.addList')}>
+                        <button class="add-list-btn" onclick={() => newListForm.begin()} use:tooltip={{ label: i18nStore.t('someday.addList') }} aria-label={i18nStore.t('someday.addList')}>
                             {i18nStore.t('someday.addListVisible')}
                         </button>
                     {/if}
