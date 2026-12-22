@@ -111,6 +111,7 @@ while IFS= read -r line; do
     _bad=1
 done < <(grep -rniE '\b(mise|storybook|husky)\b' \
     docs README.md AGENTS.md tests/README.md devenv.nix tools .githooks \
+    package.json packages/*/package.json \
     2>/dev/null | grep -v 'tools/lint.sh')
 [ $_bad -eq 0 ] && ok "living docs name no retired tool"
 
