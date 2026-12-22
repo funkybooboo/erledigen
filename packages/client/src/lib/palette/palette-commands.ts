@@ -1,9 +1,10 @@
 /**
  * Command palette: command metadata + pure argument parsing.
  *
- * The SearchModal owns the thin dispatch (it has the stores); these
- * helpers stay pure so the matching/parsing rules are unit-tested the
- * same way the keybinding matcher is.
+ * These helpers stay pure so the matching/parsing rules are
+ * unit-tested the same way the keybinding matcher is. The store-
+ * touching half (the effects of Enter) lives one file over:
+ * command-dispatch.ts.
  */
 
 import type { Task } from '@erledigen/shared';
