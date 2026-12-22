@@ -1,5 +1,8 @@
-import { SOMEDAY_KEY } from '../constants';
 import type { Task } from '../types/task';
+
+/** The sentinel date key for Someday tasks in grouped views (date is
+ *  null for parked work; the projections need a string key). */
+export const SOMEDAY_KEY = '__someday__';
 
 /**
  * Group tasks into day sections (position order, children under their

@@ -4,29 +4,18 @@
  * Shared types, domain logic, and platform interfaces for the app
  */
 
-// Constants
+// Constants (each homed with its domain -- the drawer is dissolved)
 export {
-    ACCENT_SCHEMES,
     API_ROUTES,
     CONTENT_TYPE_TEXT,
     DEFAULT_RATE_LIMIT_RPM,
-    DEFAULT_SOMEDAY_LIST_ID,
-    DEFAULT_SOMEDAY_TAB_ID,
-    DEFAULT_TAG_KIND_MAP,
-    DEFAULT_TAG_KINDS,
-    GENERATE_HORIZON_DAYS,
-    HABIT_HEATMAP_WEEKS,
-    HABIT_HEATMAP_WINDOW_DAYS,
-    PRIORITY_TAGS,
-    PURGE_RETENTION_DAYS,
-    RECURRING_TASK_DEFAULTS,
-    SOMEDAY_KEY,
-    TAG_COLORS,
-    TASK_CONSTRAINTS,
-    TASK_DEFAULTS,
-    USER_PREFERENCES_DEFAULTS,
+} from './api/api-routes';
+export {
+    MONTH_ABBREVIATIONS,
+    MONTH_NAMES,
     WEEKDAY_ABBREVIATIONS,
-} from './constants';
+    WEEKDAY_NAMES,
+} from './dates/calendar-names';
 // Domain -- dates
 export {
     addDays,
@@ -103,7 +92,7 @@ export type {
     Translator,
 } from './platform/translator/translator';
 // Domain -- projections
-export { groupTasksByDate } from './projections/group-tasks-by-date';
+export { groupTasksByDate, SOMEDAY_KEY } from './projections/group-tasks-by-date';
 export type {
     DistributionAssignment,
     DistributionOptions,
@@ -117,6 +106,12 @@ export type { RecurrencePhrases } from './recurrence/format-frequency';
 export { describeRecurrence, ENGLISH_RECURRENCE_PHRASES } from './recurrence/format-frequency';
 export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parse-recurrence';
 export { parseRecurrence } from './recurrence/parse-recurrence';
+export {
+    GENERATE_HORIZON_DAYS,
+    HABIT_HEATMAP_WEEKS,
+    HABIT_HEATMAP_WINDOW_DAYS,
+    RECURRING_TASK_DEFAULTS,
+} from './recurrence/recurring-task-defaults';
 export { generateOccurrences, nextOccurrenceIso } from './recurrence/recurring-task-utils';
 // Domain -- tags
 export { formatTags } from './tags/format-tags';
@@ -125,6 +120,13 @@ export type { ExtractedInlineTags } from './tags/parse-tags';
 export { extractInlineTags, parseTags } from './tags/parse-tags';
 export { slugify } from './tags/slugify';
 export { getTagsByKind, leastUsedTagColor } from './tags/tag-kinds';
+export {
+    DEFAULT_TAG_KIND_MAP,
+    DEFAULT_TAG_KINDS,
+    PRIORITY_TAGS,
+    TAG_COLORS,
+} from './tags/tag-palette';
+export { PURGE_RETENTION_DAYS, TASK_CONSTRAINTS, TASK_DEFAULTS } from './tasks/task-constraints';
 export {
     type CsvColumn,
     CsvExporter,
@@ -181,11 +183,13 @@ export type {
     SomedayList,
     UpdateSomedayListInput,
 } from './types/someday-list';
+export { DEFAULT_SOMEDAY_LIST_ID } from './types/someday-list';
 export type {
     CreateSomedayTabInput,
     SomedayTab,
     UpdateSomedayTabInput,
 } from './types/someday-tab';
+export { DEFAULT_SOMEDAY_TAB_ID } from './types/someday-tab';
 export type { CreateTaskInput, Task, UpdateTaskInput } from './types/task';
 export {
     isValidTimeRange,
@@ -207,7 +211,12 @@ export type {
     UpdateUserPreferencesInput,
     UserPreferences,
 } from './types/user-preferences';
-export { isValidTimeZone, normalizeActiveFilters } from './types/user-preferences';
+export {
+    ACCENT_SCHEMES,
+    isValidTimeZone,
+    normalizeActiveFilters,
+    USER_PREFERENCES_DEFAULTS,
+} from './types/user-preferences';
 export type {
     ConnectionAckPayload,
     ConnectionStatus,

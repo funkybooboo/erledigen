@@ -29,7 +29,7 @@ import {
     MONTH_NAMES,
     WEEKDAY_ABBREVIATIONS,
     WEEKDAY_NAMES,
-} from '../constants';
+} from './calendar-names';
 import { addDays, daysBetween, splitKey, weekdayOf } from './date-keys';
 
 export interface ParsedDatePhrase {

@@ -15,7 +15,6 @@
  * backup silently violates the lossless contract.
  */
 
-import { DEFAULT_SOMEDAY_TAB_ID } from '../../constants';
 import type { DayNote } from '../../types/day-note';
 import type { ExportSnapshot } from '../../types/export';
 import type { Holiday } from '../../types/holiday';
@@ -23,6 +22,7 @@ import type { Project } from '../../types/project';
 import type { RecurringTask } from '../../types/recurring-task';
 import type { SomedayList } from '../../types/someday-list';
 import type { SomedayTab } from '../../types/someday-tab';
+import { DEFAULT_SOMEDAY_TAB_ID } from '../../types/someday-tab';
 import type { Task } from '../../types/task';
 import type { ActiveFilters, UserPreferences } from '../../types/user-preferences';
 import { normalizeActiveFilters } from '../../types/user-preferences';

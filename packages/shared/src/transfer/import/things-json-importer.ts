@@ -27,7 +27,7 @@
  *   equivalent of Things' canceled bucket): restorable, never lost.
  */
 
-import { TASK_CONSTRAINTS } from '../../constants';
+import { TASK_CONSTRAINTS } from '../../tasks/task-constraints';
 import type { ImportedTask, ImportIssue, ParsedTasks } from '../../types/import';
 import { ImportValidationError } from './import-validation-error';
 import type { Importer } from './importer';

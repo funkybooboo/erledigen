@@ -1,5 +1,5 @@
-import { TAG_COLORS } from '../constants';
 import type { TagColorId, TagKind } from '../types/user-preferences';
+import { TAG_COLORS } from './tag-palette';
 
 /** Pick the palette color already used by the fewest tags (USER-4's
  *  auto-assignment): ties break by palette order, so distinct tags stay

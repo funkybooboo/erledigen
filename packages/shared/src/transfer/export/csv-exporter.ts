@@ -8,7 +8,7 @@
  * the domain model, not a separate field).
  */
 
-import { PRIORITY_TAGS } from '../../constants';
+import { PRIORITY_TAGS } from '../../tags/tag-palette';
 import type { ExportSnapshot } from '../../types/export';
 import { EXPORT_FORMAT_META } from '../../types/export';
 import type { Task } from '../../types/task';

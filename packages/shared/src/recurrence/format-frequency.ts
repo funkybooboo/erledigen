@@ -1,4 +1,4 @@
-import { WEEKDAY_ABBREVIATIONS, WEEKDAY_NAMES } from '../constants';
+import { WEEKDAY_ABBREVIATIONS, WEEKDAY_NAMES } from '../dates/calendar-names';
 import type { RecurrenceSchedule } from './parse-recurrence';
 
 const WEEKDAYS_SET = [1, 2, 3, 4, 5];

@@ -26,7 +26,7 @@
  * Pure functions, no I/O -- fully unit testable.
  */
 
-import { WEEKDAY_ABBREVIATIONS, WEEKDAY_NAMES } from '../constants';
+import { WEEKDAY_ABBREVIATIONS, WEEKDAY_NAMES } from '../dates/calendar-names';
 import type { RecurringFrequency } from '../types/recurring-task';
 
 export interface RecurrenceSchedule {
