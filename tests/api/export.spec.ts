@@ -26,7 +26,7 @@ test.describe('export -- GET /api/export (ADR-008)', () => {
         // Raw document, NOT the usual { data } envelope.
         const snapshot = res.body;
         expect(snapshot.format).toBe('erledigen-export');
-        expect(snapshot.version).toBe(2);
+        expect(snapshot.version).toBe(3);
         expect(typeof snapshot.exportedAt).toBe('string');
         expect(Array.isArray(snapshot.somedayTabs)).toBe(true);
         expect(Array.isArray(snapshot.somedayLists)).toBe(true);

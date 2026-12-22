@@ -25,7 +25,7 @@ async function restoreEmpty(request: Parameters<typeof get>[0]): Promise<void> {
             tasks: [],
             someDayGroups: [],
             projects: [],
-            routines: [],
+            recurringTasks: [],
             userPreferences: prefs,
         }),
     );
@@ -108,7 +108,7 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
                         someDayGroupId: 'v1-g1',
                         position: null,
                         state: null,
-                        routineId: null,
+                        recurringTaskId: null,
                         instanceDate: null,
                         originalScheduledDate: null,
                         daysLate: 0,
@@ -130,7 +130,7 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
                     },
                 ],
                 projects: [],
-                routines: [],
+                recurringTasks: [],
                 userPreferences: prefs,
             }),
         );
@@ -169,7 +169,7 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
             '/api/import?format=json',
             JSON.stringify({
                 format: 'erledigen-export',
-                version: 3, // unreleased future version (v3 = ADR-012)
+                version: 4, // unreleased future version (v3 = ADR-012, released v0.17.0)
                 exportedAt: '2026-01-01T00:00:00.000Z',
                 tasks: [],
                 someDayGroups: [],
@@ -209,7 +209,7 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
                         someDayGroupId: null,
                         position: null,
                         state: null,
-                        routineId: null,
+                        recurringTaskId: null,
                         instanceDate: null,
                         originalScheduledDate: null,
                         daysLate: 0,
@@ -222,7 +222,7 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
                 ],
                 someDayGroups: [],
                 projects: [],
-                routines: [],
+                recurringTasks: [],
                 userPreferences: prefs,
             }),
         );

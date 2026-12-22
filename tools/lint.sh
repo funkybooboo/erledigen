@@ -105,6 +105,9 @@ done < <(grep -rn 'grep -c' tools/ .githooks/ 2>/dev/null | grep -E '\$\(|=[^=]'
 #    (plans/, CHANGELOG.md, RULEBOOK.md) are exempt -- they name
 #    retired things verbatim, by design. Word boundaries keep
 #    "mise" out of "Promise" and "recurring" out of "recurrence"
+#    (the grammar's own noun) and of camelCase old-shape fixture keys
+#    (recurringTasks in version-1 snapshots -- forward-compatibility
+#    fixtures keep the retired vocabulary by design, ADR-008)
 #    (the grammar's own noun survives, ADR-012); the migrations/
 #    directory is history -- old table names live there, and 016
 #    names both sides of the rename by necessity. This file is

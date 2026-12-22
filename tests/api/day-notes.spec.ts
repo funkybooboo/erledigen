@@ -129,7 +129,7 @@ test.describe('day notes -- export & restore coverage (ADR-008/009)', () => {
             tasks: [],
             someDayGroups: [],
             projects: [],
-            routines: [],
+            recurringTasks: [],
             userPreferences: prefsRes.body.data,
         };
         const res = await postText(request, '/api/import?format=json', JSON.stringify(snapshot));
@@ -149,7 +149,7 @@ test.describe('day notes -- export & restore coverage (ADR-008/009)', () => {
             tasks: [],
             someDayGroups: [],
             projects: [],
-            routines: [],
+            recurringTasks: [],
             dayNotes: [
                 {
                     id: 'n42',
@@ -188,7 +188,7 @@ test.describe('day notes -- export & restore coverage (ADR-008/009)', () => {
             tasks: [],
             someDayGroups: [],
             projects: [],
-            routines: [],
+            recurringTasks: [],
             dayNotes: [note, { ...note, id: 'n2' }],
             userPreferences: prefsRes.body.data,
         };
