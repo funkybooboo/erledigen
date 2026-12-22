@@ -1,6 +1,6 @@
 /**
  * Task API routes -- the HTTP layer for the task domain: parse, call
- * the service, publish the event. No repository access (ADR-022);
+ * the service, publish the event. No repository access (ADR-029);
  * every mutation's stats orchestration lives in TaskService.
  */
 
@@ -26,7 +26,7 @@ import { parseBodyAs, parseQuery } from '../platform/http/validate';
 import type { TaskService } from './task-service';
 
 /** Everything the task routes need, as one object (the uniform
- *  registration signature -- ADR-022). */
+ *  registration signature -- ADR-029). */
 export interface TaskRouteDeps {
     taskService: TaskService;
     eventBus: EventBus<WsServerEventMap>;

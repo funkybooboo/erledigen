@@ -3,7 +3,7 @@
  *
  * Thin by design: tabs are list containers with no cross-domain
  * rules, so the service exists for the uniform layering rule
- * (ADR-022) -- routes never touch repositories. Tab logic lands
+ * (ADR-029) -- routes never touch repositories. Tab logic lands
  * here when it grows (USER-20's routines-era work will touch the
  * someday panels).
  */

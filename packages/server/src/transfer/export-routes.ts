@@ -13,7 +13,7 @@ import { withErrorHandling } from '../platform/http/route-helpers';
 import { parseQuery } from '../platform/http/validate';
 import type { ExportService } from '../transfer/export-service';
 
-/** Everything the export route needs, as one object (ADR-022). */
+/** Everything the export route needs, as one object (ADR-029). */
 export interface ExportRouteDeps {
     exportService: ExportService;
     logger: Logger;

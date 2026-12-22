@@ -3,7 +3,7 @@
  *
  * Thin by design: lists park undated tasks inside their tab, with no
  * cross-domain rules today, so the service exists for the uniform
- * layering rule (ADR-022) -- routes never touch repositories.
+ * layering rule (ADR-029) -- routes never touch repositories.
  */
 
 import type {

@@ -23,7 +23,7 @@ import {
 import { parseBodyAs } from '../platform/http/validate';
 import type { ProjectService } from '../projects/project-service';
 
-/** Everything the project routes need, as one object (ADR-022). */
+/** Everything the project routes need, as one object (ADR-029). */
 export interface ProjectRouteDeps {
     projectService: ProjectService;
     eventBus: EventBus<WsServerEventMap>;

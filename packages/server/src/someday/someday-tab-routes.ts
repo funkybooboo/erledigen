@@ -25,7 +25,7 @@ import {
 import { parseBodyAs } from '../platform/http/validate';
 import type { SomedayTabService } from '../someday/someday-tab-service';
 
-/** Everything the Someday-tab routes need, as one object (ADR-022). */
+/** Everything the Someday-tab routes need, as one object (ADR-029). */
 export interface SomedayTabRouteDeps {
     somedayTabService: SomedayTabService;
     eventBus: EventBus<WsServerEventMap>;

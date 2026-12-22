@@ -31,7 +31,7 @@ import {
 } from '../platform/http/route-helpers';
 import { parseBody, parseBodyAs } from '../platform/http/validate';
 
-/** Everything the holiday routes need, as one object (ADR-022). */
+/** Everything the holiday routes need, as one object (ADR-029). */
 export interface HolidayRouteDeps {
     holidayService: HolidayService;
     eventBus: EventBus<WsServerEventMap>;

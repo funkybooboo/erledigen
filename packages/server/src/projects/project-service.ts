@@ -2,7 +2,7 @@
  * Project application service.
  *
  * Thin by design: projects carry no cross-domain rules today, so the
- * service exists for the uniform layering rule (ADR-022) -- routes
+ * service exists for the uniform layering rule (ADR-029) -- routes
  * never touch repositories. Project logic (milestones, distribution)
  * lives in @erledigen/shared projections where both sides can use it;
  * anything that needs the repositories lands here.

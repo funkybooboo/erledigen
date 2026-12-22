@@ -29,7 +29,7 @@ import {
 import { parseBody, parseBodyAs } from '../platform/http/validate';
 import type { RecurringTaskService } from '../routines/recurring-task-service';
 
-/** Everything the recurring-task routes need, as one object (ADR-022). */
+/** Everything the recurring-task routes need, as one object (ADR-029). */
 export interface RecurringTaskRouteDeps {
     recurringTaskService: RecurringTaskService;
     eventBus: EventBus<WsServerEventMap>;

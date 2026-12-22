@@ -1,6 +1,6 @@
 /**
  * UserPreferences API routes -- the HTTP layer: parse, call the
- * service, respond. No repository access (ADR-022). Preferences
+ * service, respond. No repository access (ADR-029). Preferences
  * changes carry no WS event by design: each client applies its own
  * saves locally; other clients pick changes up on their next read.
  */
@@ -18,7 +18,7 @@ import {
 import { parseBodyAs } from '../platform/http/validate';
 import type { UserPreferencesService } from '../preferences/user-preferences-service';
 
-/** Everything the preferences routes need, as one object (ADR-022). */
+/** Everything the preferences routes need, as one object (ADR-029). */
 export interface UserPreferencesRouteDeps {
     preferencesService: UserPreferencesService;
     logger: Logger;

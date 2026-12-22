@@ -23,7 +23,7 @@ import {
 import { parseBodyAs } from '../platform/http/validate';
 import type { SomedayListService } from '../someday/someday-list-service';
 
-/** Everything the Someday-list routes need, as one object (ADR-022). */
+/** Everything the Someday-list routes need, as one object (ADR-029). */
 export interface SomedayListRouteDeps {
     somedayListService: SomedayListService;
     eventBus: EventBus<WsServerEventMap>;

@@ -8,7 +8,7 @@
  * -- a holiday calendar is just a calendar, and the adapter already
  * handles folding, VALUE=DATE, TZID conversion, and recurring-event
  * first-occurrence warnings. Routes speak only to this service
- * (ADR-022).
+ * (ADR-029).
  */
 
 import {
@@ -110,7 +110,7 @@ export class HolidayService {
         return this.importFromIcs(await this.fetchText(url));
     }
 
-    // -- plain CRUD (the uniform layering rule, ADR-022) ------------
+    // -- plain CRUD (the uniform layering rule, ADR-029) ------------
 
     async listAll(): Promise<Holiday[]> {
         return this.holidayRepo.findAll();

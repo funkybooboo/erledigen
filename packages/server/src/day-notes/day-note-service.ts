@@ -2,7 +2,7 @@
  * Day-note application service.
  *
  * Thin by design: day notes are one note per date with no cross-domain
- * rules, so the service exists for the uniform layering rule (ADR-022)
+ * rules, so the service exists for the uniform layering rule (ADR-029)
  * -- routes never touch repositories; every domain has exactly one
  * service the routes speak to. New day-note logic lands here, not in
  * the route file.

@@ -2,7 +2,7 @@
  * DayNote API routes (v0.10.0): the paper calendar's margin.
  *
  * The HTTP layer for day notes: parse, call the service, publish the
- * event. No repository access (ADR-022).
+ * event. No repository access (ADR-029).
  */
 
 import type { Logger } from '@erledigen/shared';
@@ -27,7 +27,7 @@ import {
 import type { HttpRequest } from '../platform/http/types';
 import { parseBodyAs } from '../platform/http/validate';
 
-/** Everything the day-note routes need, as one object (ADR-022). */
+/** Everything the day-note routes need, as one object (ADR-029). */
 export interface DayNoteRouteDeps {
     dayNoteService: DayNoteService;
     eventBus: EventBus<WsServerEventMap>;

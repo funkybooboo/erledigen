@@ -45,7 +45,7 @@ function parseMappingParam(raw: string, header: readonly string[]): CsvColumnMap
     return mapping;
 }
 
-/** Everything the import routes need, as one object (ADR-022). */
+/** Everything the import routes need, as one object (ADR-029). */
 export interface ImportRouteDeps {
     importService: ImportService;
     eventBus: EventBus<WsServerEventMap>;

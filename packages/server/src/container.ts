@@ -1,5 +1,5 @@
 /**
- * Dependency injection container for the server (ADR-022: all wiring
+ * Dependency injection container for the server (ADR-029: all wiring
  * is born here, exactly one place).
  *
  * Every dependency is a lazy getter over a private nullable field --
@@ -291,7 +291,7 @@ export class Container {
                 : new InMemoryUserPreferencesRepository(this.clock));
     }
 
-    // -- services (ADR-022: the routes' only partners) -----------------
+    // -- services (ADR-029: the routes' only partners) -----------------
 
     #taskService: TaskService | null = null;
 

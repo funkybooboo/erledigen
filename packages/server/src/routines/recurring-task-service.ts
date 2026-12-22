@@ -47,7 +47,7 @@ export class RecurringTaskService {
         private clock: Clock,
     ) {}
 
-    // -- plain CRUD (the uniform layering rule, ADR-022) --------
+    // -- plain CRUD (the uniform layering rule, ADR-029) --------
 
     async listAll(): Promise<RecurringTask[]> {
         return this.recurringTaskRepo.findAll();

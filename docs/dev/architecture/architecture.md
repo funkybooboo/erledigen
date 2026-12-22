@@ -193,7 +193,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
 - **Literal routes must register before `:id` routes** (`/tasks/purge`,
   `/recurring-tasks/generate-all`) or the literal is parsed as the id.
 - **Every domain has a service; routes never touch repositories**
-  (ADR-022, the DEV-13 uniformity rule). The service is the route
+  (ADR-029, the DEV-13 uniformity rule). The service is the route
   layer's only partner: parse, call the service, publish the event.
   Some services are thin by design today (day notes, projects,
   Someday tabs/lists, preferences) -- that thinness is the price of one

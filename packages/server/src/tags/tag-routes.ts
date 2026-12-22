@@ -18,7 +18,7 @@ import {
 import { parseBody } from '../platform/http/validate';
 import type { TagService } from '../tags/tag-service';
 
-/** Everything the tag routes need, as one object (ADR-022). */
+/** Everything the tag routes need, as one object (ADR-029). */
 export interface TagRouteDeps {
     tagService: TagService;
     eventBus: EventBus<WsServerEventMap>;

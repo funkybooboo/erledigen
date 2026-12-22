@@ -2,7 +2,7 @@
  * User-preferences application service.
  *
  * Thin by design: preferences are a single row with no cross-domain
- * rules, so the service exists for the uniform layering rule (ADR-022)
+ * rules, so the service exists for the uniform layering rule (ADR-029)
  * -- routes never touch repositories. The rollover toggle's consumers
  * (TaskService.createTask's default, the JobScheduler) read the
  * repository directly; anything the HTTP layer does lands here.

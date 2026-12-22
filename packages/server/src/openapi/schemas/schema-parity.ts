@@ -1,5 +1,5 @@
 /**
- * Compile-time schema/type parity (DEV-13, ADR-021).
+ * Compile-time schema/type parity (DEV-13, ADR-028).
  *
  * The shared input and entity types are the single source of truth
  * for the API's shapes; the zod schemas in this directory re-declare

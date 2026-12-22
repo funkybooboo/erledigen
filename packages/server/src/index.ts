@@ -38,7 +38,7 @@ registerAllRoutes(server, container);
 // Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
 // work (catching up runs missed while the server was down), then start
 // the poll loop. The scheduler and rollover service are container-born
-// (ADR-022); the bootstrap only orchestrates.
+// (ADR-029); the bootstrap only orchestrates.
 registerJobHandlers(container.jobRunner, {
     rolloverService: container.rolloverService,
     taskRepository: container.taskRepository,
