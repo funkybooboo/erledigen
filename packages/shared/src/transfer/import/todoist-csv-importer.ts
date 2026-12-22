@@ -17,7 +17,7 @@
  * - INDENT:    1 = top level; deeper levels become sub-tasks of the
  *              nearest preceding row at INDENT-1 (arbitrary depth).
  * - DATE:      absolute "yyyy-MM-dd[ HH:MM[:SS]]" imports date (+time);
- *              recurring or relative strings ("every Monday", "in 5
+ *              routine or relative strings ("every Monday", "in 5
  *              days") import undated (Someday) with a warning.
  *
  * Completed tasks are not part of a Todoist CSV export; there is no
@@ -141,10 +141,7 @@ export class TodoistCsvImporter implements Importer<ParsedTasks> {
                         startTime = `${match[2]}:${match[3]}`;
                     }
                 } else {
-                    warn(
-                        sourceRow,
-                        `due date "${rawDate}" (recurring or relative) imported undated`,
-                    );
+                    warn(sourceRow, `due date "${rawDate}" (routine or relative) imported undated`);
                 }
             }
 

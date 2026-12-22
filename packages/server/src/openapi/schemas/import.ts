@@ -23,7 +23,7 @@ export const ImportResultSchema = registry.register(
                 somedayTabs: z.number(),
                 somedayLists: z.number(),
                 projects: z.number(),
-                recurringTasks: z.number(),
+                routines: z.number(),
                 holidays: z.number(),
                 dayNotes: z
                     .number()

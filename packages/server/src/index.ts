@@ -32,10 +32,10 @@ server.use(createSecurityHeadersMiddleware(NODE_ENV));
 // and every /api resource -- all registrations live in routes.ts)
 registerAllRoutes(server, container);
 
-// Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
+// Background jobs (v0.8.0, ADR-002): register handlers, schedule routine
 // work (catching up runs missed while the server was down), then start the
 // poll loop.
-// Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
+// Background jobs (v0.8.0, ADR-002): register handlers, schedule routine
 // work (catching up runs missed while the server was down), then start
 // the poll loop. The scheduler and rollover service are container-born
 // (ADR-029); the bootstrap only orchestrates.

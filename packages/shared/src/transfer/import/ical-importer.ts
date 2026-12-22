@@ -6,7 +6,7 @@
  * exports. All-day events (VALUE=DATE) import date-only; timed events
  * import the local wall-clock date and time (floating, or converted
  * from UTC/TZID to the runtime zone -- the server is the writer, so its
- * effective timezone governs). Recurring events (RRULE) import only
+ * effective timezone governs). Routine events (RRULE) import only
  * their first occurrence, with a warning. Non-VEVENT components
  * (VTODO, VJOURNAL, ...) are skipped with a warning.
  */
@@ -292,7 +292,7 @@ export class IcalImporter implements Importer<ParsedTasks> {
                 }
                 if (start.time !== null) startTime = start.time;
                 if (rrule !== null) {
-                    warn(`recurring event "${summary}" imported as its first occurrence only`);
+                    warn(`routine event "${summary}" imported as its first occurrence only`);
                 }
                 tasks.push({
                     text: summary,

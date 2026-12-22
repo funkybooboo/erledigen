@@ -169,12 +169,12 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
             '/api/import?format=json',
             JSON.stringify({
                 format: 'erledigen-export',
-                version: 3, // unreleased future version (v3 = ADR-012)
+                version: 4, // unreleased future version (v3 = ADR-012, released v0.17.0)
                 exportedAt: '2026-01-01T00:00:00.000Z',
                 tasks: [],
                 someDayGroups: [],
                 projects: [],
-                recurringTasks: [],
+                routines: [],
                 userPreferences: {},
             }),
         );
@@ -238,14 +238,14 @@ test.describe('import -- POST /api/import (ADR-009)', () => {
             'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE',
             `task,@errands ${uniq('todoist-top')} with @home label,First row,2,1,,,2026-03-14 17:00,en,Europe/Berlin`,
             `task,${uniq('todoist-sub')},,4,2,,,,`,
-            `task,${uniq('todoist-undated')},Recurring,3,1,,,every Monday,en,Europe/Berlin`,
+            `task,${uniq('todoist-undated')},Routine,3,1,,,every Monday,en,Europe/Berlin`,
         ].join('\r\n');
         const res = await postText(request, '/api/import?format=todoist-csv', csv);
 
         expect(res.status).toBe(200);
         expect(res.body.data.mode).toBe('import');
         expect(res.body.data.created).toBe(3);
-        expect(res.body.data.warnings.length).toBe(1); // the recurring date
+        expect(res.body.data.warnings.length).toBe(1); // the routine date
         expect(res.body.data.warnings[0]?.message).toContain('every Monday');
 
         const after = await get(request, '/api/tasks');

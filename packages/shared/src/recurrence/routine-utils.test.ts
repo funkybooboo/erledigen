@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import type { RecurringTask } from '../types/recurring-task';
-import { generateOccurrences, nextOccurrenceIso } from './recurring-task-utils';
+import type { Routine } from '../types/routine';
+import { generateOccurrences, nextOccurrenceIso } from './routine-utils';
 
-function makeTask(overrides: Partial<RecurringTask> = {}): RecurringTask {
+function makeTask(overrides: Partial<Routine> = {}): Routine {
     return {
         id: 'rt-1',
         text: 'Test task',

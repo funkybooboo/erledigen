@@ -1,16 +1,16 @@
 <script lang="ts">
     /**
-     * GitHub-style completion heatmap for one habit: one column per week,
+     * GitHub-style completion heatmap for one routine: one column per week,
      * one cell per day, colored by how many completions landed on that
      * date. The grid always covers the trailing weeks ending today (the
      * server bounds completedDates to the same window, so every cell the
      * grid draws is backed by data).
      *
-     * Pure presentation: it takes the dates and renders them. The Habits
+     * Pure presentation: it takes the dates and renders them. The Routines
      * modal fetches the stats; this component never talks to a store.
      */
     import {
-        HABIT_HEATMAP_WEEKS,
+        ROUTINE_HEATMAP_WEEKS,
         addDays,
         monthKeyOf,
         splitKey,
@@ -23,7 +23,7 @@
     let {
         completedDates,
         today,
-        weeks = HABIT_HEATMAP_WEEKS,
+        weeks = ROUTINE_HEATMAP_WEEKS,
     }: {
         /** ISO dates of completed occurrences inside the window. */
         completedDates: string[];

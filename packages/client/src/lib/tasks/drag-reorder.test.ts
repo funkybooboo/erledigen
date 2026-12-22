@@ -23,7 +23,7 @@ function task(id: string, position: number | null, createdAt = '2026-01-01T00:00
         somedayListId: null,
         position,
         state: null,
-        recurringTaskId: null,
+        routineId: null,
         instanceDate: null,
         originalScheduledDate: null,
         daysLate: 0,

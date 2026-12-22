@@ -24,7 +24,7 @@ with states and steps labeled in the user's words via `view.mjs`.
 - `RestoringDeviceHeals` -- once the restoring device's own refetch has
   run, its screen shows what the server holds.
 
-Each habits store's wiring to the restore path is a free choice of the
+Each routines store's wiring to the restore path is a free choice of the
 model, so TLC explores both the wired and unwired worlds.
 
 ## What it proves
@@ -32,10 +32,10 @@ model, so TLC explores both the wired and unwired worlds.
 Both rules break, and the shortest paths are the two sides of the
 defect class fixed in PR #25:
 
-1. Bystander: *"device B gets the notice, but its habits store never
-   hears it"* -> *"screen still shows deleted habits, forever"*.
-2. Restoring client: *"device A's refetch list forgets the habits
-   store"* -> *"screen still shows deleted habits after its own
+1. Bystander: *"device B gets the notice, but its routines store never
+   hears it"* -> *"screen still shows deleted routines, forever"*.
+2. Restoring client: *"device A's refetch list forgets the routines
+   store"* -> *"screen still shows deleted routines after its own
    refetch"*.
 
 The structural guard for this class is mechanical and runs in CI:
@@ -45,7 +45,7 @@ rule, in the user's words.
 
 Not modeled, verified by reading the code instead (honest about the
 model's reach): a stale update against a row the restore deleted gets
-an honest 404 (`notFoundError` in `recurringTaskRoutes.ts`).
+an honest 404 (`notFoundError` in `routineRoutes.ts`).
 
 ## Running it
 

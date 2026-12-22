@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { cleanup, createHoliday, createRecurring, createTask, uniq } from '../api/helpers';
+import { cleanup, createHoliday, createRoutine, createTask, uniq } from '../api/helpers';
 import { dayISO, hydrated, modal, SERVER_URL, todayISO } from './util';
 
 /**
  * Summary-modal section tests (v0.9.0). Seeded through the API; the
- * marker prefix lets the hand-rolled habit/instance cleanup find what
+ * marker prefix lets the hand-rolled routine/instance cleanup find what
  * the tracked-entity cleanup cannot (generated instances survive their
  * template's deletion).
  */
@@ -12,11 +12,11 @@ import { dayISO, hydrated, modal, SERVER_URL, todayISO } from './util';
 const MARKER = 'SummaryE2E';
 
 test.afterEach(async ({ request }) => {
-    // Tracked entities (tasks, holidays, recurring templates) first.
+    // Tracked entities (tasks, holidays, routine templates) first.
     await cleanup(request, SERVER_URL);
 
-    // The habit's generated instances are hand-rolled cleanup (deleting a
-    // habit keeps its instances).
+    // The routine's generated instances are hand-rolled cleanup (deleting a
+    // routine keeps its instances).
     const tasksRes = await request.get(`${SERVER_URL}/api/tasks`);
     const tasks = ((await tasksRes.json()).data ?? []) as Array<{
         id: string;
@@ -27,14 +27,14 @@ test.afterEach(async ({ request }) => {
             await request.delete(`${SERVER_URL}/api/tasks/${task.id}`).catch(() => {});
         }
     }
-    const habitsRes = await request.get(`${SERVER_URL}/api/recurring-tasks`);
-    const habits = ((await habitsRes.json()).data ?? []) as Array<{
+    const routinesRes = await request.get(`${SERVER_URL}/api/routines`);
+    const routines = ((await routinesRes.json()).data ?? []) as Array<{
         id: string;
         text: string;
     }>;
-    for (const habit of habits) {
-        if (habit.text.includes(MARKER)) {
-            await request.delete(`${SERVER_URL}/api/recurring-tasks/${habit.id}`).catch(() => {});
+    for (const routine of routines) {
+        if (routine.text.includes(MARKER)) {
+            await request.delete(`${SERVER_URL}/api/routines/${routine.id}`).catch(() => {});
         }
     }
 });
@@ -48,7 +48,7 @@ async function openSummary(page: import('@playwright/test').Page) {
     return summary;
 }
 
-/** Clear everything the Summary sections read: holidays, habits (with
+/** Clear everything the Summary sections read: holidays, routines (with
  *  their instances -- deleting a template keeps them), and any task that
  *  would surface as overdue or as an upcoming deadline. On CI's fresh
  *  per-suite server this is a near-no-op; a long-lived local test
@@ -60,15 +60,15 @@ async function wipeSummaryState(request: import('@playwright/test').APIRequestCo
         await request.delete(`${SERVER_URL}/api/holidays/${holiday.id}`).catch(() => {});
     }
 
-    const habits = await request.get(`${SERVER_URL}/api/recurring-tasks`);
-    for (const habit of ((await habits.json()).data ?? []) as Array<{ id: string }>) {
-        await request.delete(`${SERVER_URL}/api/recurring-tasks/${habit.id}`).catch(() => {});
+    const routines = await request.get(`${SERVER_URL}/api/routines`);
+    for (const routine of ((await routines.json()).data ?? []) as Array<{ id: string }>) {
+        await request.delete(`${SERVER_URL}/api/routines/${routine.id}`).catch(() => {});
         const instances = await request.get(`${SERVER_URL}/api/tasks`);
         for (const task of ((await instances.json()).data ?? []) as Array<{
             id: string;
-            recurringTaskId: string | null;
+            routineId: string | null;
         }>) {
-            if (task.recurringTaskId === habit.id) {
+            if (task.routineId === routine.id) {
                 await request.delete(`${SERVER_URL}/api/tasks/${task.id}`).catch(() => {});
             }
         }
@@ -150,24 +150,23 @@ test.describe('Summary modal', () => {
         await expect(summary.locator('.list-item', { hasText: farText })).toHaveCount(0);
     });
 
-    test('a habit with completed instances renders its active streak', async ({ page }) => {
-        const habitText = uniq(`${MARKER} Streak habit`);
-        // startDate = the first recurrence date we complete: a habit
+    test('a routine with completed instances renders its active streak', async ({ page }) => {
+        const routineText = uniq(`${MARKER} Streak routine`);
+        // startDate = the first recurrence date we complete: a routine
         // starting earlier would let the day list materialize an earlier
-        // incomplete instance on page load (habits generate on demand),
+        // incomplete instance on page load (routines generate on demand),
         // which would surface in the Overdue section and break the
         // strict row lookup.
-        const habit = await createRecurring(
+        const routine = await createRoutine(
             page.request,
-            { text: habitText, frequency: 'daily', startDate: dayISO(-1) },
+            { text: routineText, frequency: 'daily', startDate: dayISO(-1) },
             SERVER_URL,
         );
 
         // Yesterday and today, completed -- a current streak of 2.
-        const gen = await page.request.post(
-            `${SERVER_URL}/api/recurring-tasks/${habit.id}/generate`,
-            { data: { startDate: dayISO(-1), endDate: todayISO() } },
-        );
+        const gen = await page.request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: dayISO(-1), endDate: todayISO() },
+        });
         expect(gen.status()).toBe(200);
         const instances = ((await gen.json()).data ?? []) as Array<{ id: string; date: string }>;
         expect(instances.length).toBe(2);
@@ -180,7 +179,7 @@ test.describe('Summary modal', () => {
 
         const summary = await openSummary(page);
         await expect(summary.getByRole('heading', { name: 'Active Streaks' })).toBeVisible();
-        const row = summary.locator('.list-item', { hasText: habitText });
+        const row = summary.locator('.list-item', { hasText: routineText });
         await expect(row).toBeVisible();
         await expect(row.locator('.streak-badge')).toHaveText('2 days');
     });

@@ -1,5 +1,5 @@
 // Plain-English labels for the Erledigen restore model. States are what
-// each device's Habits screen shows; steps are what the user does or
+// each device's Routines screen shows; steps are what the user does or
 // what happens to them. No variable names.
 
 export const title = "Erledigen restore: what each screen shows";
@@ -13,30 +13,30 @@ function aState(v) {
     if (!v.restored) return "browsing, everything fresh";
     if (!v.originRefetched)
         return "restore accepted, refetching own world";
-    return v.originHabitsWired
+    return v.originRoutinesWired
         ? "screen fresh again"
-        : "screen still shows deleted habits after its own refetch";
+        : "screen still shows deleted routines after its own refetch";
 }
 
 function bState(v) {
     if (!v.restored) return "browsing, everything fresh";
     if (v.inFlight) return "restore happening, notice on its way";
     if (!v.bystanderSignal) return "browsing";
-    return v.bystanderHabitsWired
+    return v.bystanderRoutinesWired
         ? "heard the notice, refetched, fresh"
-        : "screen still shows deleted habits, forever";
+        : "screen still shows deleted routines, forever";
 }
 
 export const step = (action, from, to) => {
     if (action === "Restore")
         return "you restore a backup: every table swaps at once";
     if (action === "DeliverSignal")
-        return to.bystanderHabitsWired
+        return to.bystanderRoutinesWired
             ? "device B gets the all-data-replaced notice and refetches"
-            : "device B gets the notice, but its habits store never hears it";
+            : "device B gets the notice, but its routines store never hears it";
     if (action === "OriginRefetch")
-        return to.originHabitsWired
+        return to.originRoutinesWired
             ? "device A's own refetch heals its screen"
-            : "device A's refetch list forgets the habits store";
+            : "device A's refetch list forgets the routines store";
     return null; // hide browsing/Done no-ops
 };

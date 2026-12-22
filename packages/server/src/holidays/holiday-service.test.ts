@@ -91,7 +91,7 @@ describe('HolidayService.importFromIcs', () => {
         expect(outcome.warnings.some(w => w.message.includes('DTSTART'))).toBe(true);
     });
 
-    test('passes adapter warnings through (recurring first-occurrence, etc.)', async () => {
+    test('passes adapter warnings through (routine first-occurrence, etc.)', async () => {
         const { service } = makeService();
         const ics = [
             'BEGIN:VCALENDAR',

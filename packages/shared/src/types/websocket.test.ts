@@ -35,7 +35,7 @@ const VALID_BY_EVENT: { [K in WsServerEventType]: unknown } = {
     'dayNote:created': { dayNote: { date: '2026-12-23', body: 'x' } },
     'dayNote:updated': { dayNote: { date: '2026-12-23', body: 'x' } },
     'dayNote:deleted': { date: '2026-12-23' },
-    'recurringTask:generated': { tasks: [entity()], recurringTaskId: 'r1' },
+    'routine:generated': { tasks: [entity()], routineId: 'r1' },
     'data:restored': { restored: { tasks: 1 } },
     'server:shutdown': { reason: 'restart', graceMs: 100 },
 };

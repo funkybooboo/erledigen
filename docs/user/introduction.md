@@ -1,7 +1,7 @@
 # Introduction
 
 Erledigen is a self-hosted task manager: a scrolling day list plus
-a Someday panel for undated work. Recurring tasks generate their
+a Someday panel for undated work. Routine tasks generate their
 own instances into the day list; tasks stay exactly where you put
 them. It is self-hosted -- your tasks live in your own database,
 on your own machine, with no accounts, no analytics, and no
@@ -18,7 +18,7 @@ In practice:
     you oriented.
 *   The **Someday panel** holds undated work in lists you name;
     dragging a task onto a day schedules it.
-*   **Habits** are written once ("water plants every friday at 9am") and
+*   **Routines** are written once ("water plants every friday at 9am") and
     generate their instances into the daily list on their own schedule.
 *   **Notes** live on every day and every task, rendered as live
     markdown while you write.

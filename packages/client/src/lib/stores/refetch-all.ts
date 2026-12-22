@@ -12,7 +12,7 @@ import { dayNoteStore } from './day-note-store.svelte';
 import { holidayStore } from './holiday-store.svelte';
 import { preferencesStore } from './preferences-store.svelte';
 import { projectStore } from './project-store.svelte';
-import { recurringTaskStore } from './recurring-task-store.svelte';
+import { routineStore } from './routine-store.svelte';
 import { somedayListStore } from './someday-list-store.svelte';
 import { somedayTabStore } from './someday-tab-store.svelte';
 import { tagStore } from './tag-store.svelte';
@@ -30,6 +30,6 @@ export async function refetchAllStores(): Promise<void> {
         somedayListStore.fetchAll(),
         holidayStore.fetchAll(),
         dayNoteStore.fetchAll(),
-        recurringTaskStore.fetchAll(),
+        routineStore.fetchAll(),
     ]);
 }

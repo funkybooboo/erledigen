@@ -1,22 +1,22 @@
 import type { CreateTaskInput, Logger, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
-import type { RecurringTaskService } from '../routines/recurring-task-service';
+import type { RoutineService } from '../routines/routine-service';
 import type { TaskRepository } from '../tasks/task-repository';
 
 export class TaskService {
     constructor(
         private taskRepo: TaskRepository,
         private readonly preferencesRepository: UserPreferencesRepository,
-        private readonly recurringTaskService: RecurringTaskService,
+        private readonly routineService: RoutineService,
         private readonly logger: Logger,
     ) {}
 
-    /** Refresh habit streak stats for a task's template. Stats failures
+    /** Refresh routine streak stats for a task's template. Stats failures
      *  must never break the task mutation that triggered them. */
-    private refreshStats(recurringTaskId: string | null): void {
-        if (!recurringTaskId) return;
-        this.recurringTaskService.computeStats(recurringTaskId).catch(error => {
-            this.logger.warn('Failed to refresh recurring task stats', { error, recurringTaskId });
+    private refreshStats(routineId: string | null): void {
+        if (!routineId) return;
+        this.routineService.computeStats(routineId).catch(error => {
+            this.logger.warn('Failed to refresh routine task stats', { error, routineId });
         });
     }
 
@@ -79,7 +79,7 @@ export class TaskService {
             }
         }
 
-        this.refreshStats(task.recurringTaskId);
+        this.refreshStats(task.routineId);
 
         return task;
     }
@@ -90,7 +90,7 @@ export class TaskService {
     async deleteTask(id: string): Promise<boolean> {
         const existing = await this.taskRepo.findById(id);
         const deleted = await this.taskRepo.delete(id);
-        if (deleted) this.refreshStats(existing?.recurringTaskId ?? null);
+        if (deleted) this.refreshStats(existing?.routineId ?? null);
         return deleted;
     }
 
@@ -98,7 +98,7 @@ export class TaskService {
      *  instances count again. */
     async restoreTask(id: string): Promise<Task | null> {
         const task = await this.taskRepo.restore(id);
-        if (task) this.refreshStats(task.recurringTaskId);
+        if (task) this.refreshStats(task.routineId);
         return task;
     }
 
@@ -111,12 +111,10 @@ export class TaskService {
      *  their stats must refresh, same as the single-delete path. */
     async purge(): Promise<number> {
         const trashed = await this.taskRepo.findDeleted();
-        const affected = [
-            ...new Set(trashed.flatMap(t => (t.recurringTaskId ? [t.recurringTaskId] : []))),
-        ];
+        const affected = [...new Set(trashed.flatMap(t => (t.routineId ? [t.routineId] : [])))];
         const purged = await this.taskRepo.purgeDeleted();
-        for (const recurringTaskId of affected) {
-            this.refreshStats(recurringTaskId);
+        for (const routineId of affected) {
+            this.refreshStats(routineId);
         }
         return purged;
     }

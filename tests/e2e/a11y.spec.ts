@@ -27,7 +27,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const MODALS: ReadonlyArray<readonly [string, string]> = [
     ['Summary', 'Summary'],
     ['Projects', 'Projects'],
-    ['Habits', 'Habits'],
+    ['Routines', 'Routines'],
     ['Calendar', 'Calendar'],
     ['Search', 'Search'],
     ['Notes', 'Notes'],
@@ -109,13 +109,13 @@ test('the task detail modal has no violations', async ({ page }) => {
     await audit(page, 'modal Task Details');
 });
 
-test('the Habits modal with the create form open has no violations', async ({ page }) => {
+test('the Routines modal with the create form open has no violations', async ({ page }) => {
     await hydrated(page);
-    await page.getByRole('button', { name: 'Habits', exact: true }).click();
-    const habits = modal(page, 'Habits');
-    await habits.getByRole('button', { name: 'New habit' }).click();
-    await habits.getByLabel('Habit name').waitFor();
-    await audit(page, 'modal Habits + form');
+    await page.getByRole('button', { name: 'Routines', exact: true }).click();
+    const routines = modal(page, 'Routines');
+    await routines.getByRole('button', { name: 'New routine' }).click();
+    await routines.getByLabel('Routine name').waitFor();
+    await audit(page, 'modal Routines + form');
 });
 
 test('the project detail board has no violations', async ({ page }) => {

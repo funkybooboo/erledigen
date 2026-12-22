@@ -34,7 +34,7 @@ services:
             PORT: 4000
             CORS_ORIGIN: '*'
             STORAGE_ADAPTER: memory
-            # One trusted client (the Playwright runner); the habits cleanup
+            # One trusted client (the Playwright runner); the routines cleanup
             # bursts past the default 600 rpm and 429s would flake the suite.
             RATE_LIMIT_RPM: "10000"
             # Keep the boot-time rollover catch-up from firing mid-suite and

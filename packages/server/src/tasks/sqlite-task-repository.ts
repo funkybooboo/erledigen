@@ -16,7 +16,7 @@ import type { TaskRepository } from './task-repository';
 const TASK_COLUMNS = `
     id, text, notes, completed, date, created_at, updated_at, tags,
     parent_id, rollover_enabled, someday_list_id, position, state,
-    recurring_task_id, instance_date, original_scheduled_date, days_late,
+    routine_id, instance_date, original_scheduled_date, days_late,
     depends_on, start_time, end_time, reminder, deleted_at
 `;
 
@@ -34,7 +34,7 @@ interface TaskRow {
     someday_list_id: string | null;
     position: number | null;
     state: string | null;
-    recurring_task_id: string | null;
+    routine_id: string | null;
     instance_date: string | null;
     original_scheduled_date: string | null;
     days_late: number;
@@ -60,7 +60,7 @@ function mapTaskRow(row: TaskRow): Task {
         somedayListId: row.someday_list_id,
         position: row.position,
         state: (row.state as Task['state']) ?? null,
-        recurringTaskId: row.recurring_task_id,
+        routineId: row.routine_id,
         instanceDate: row.instance_date,
         originalScheduledDate: row.original_scheduled_date,
         daysLate: row.days_late,
@@ -149,7 +149,7 @@ export class SqliteTaskRepository implements TaskRepository {
                 input.somedayListId ?? null,
                 input.position ?? null,
                 input.state ?? null,
-                input.recurringTaskId ?? null,
+                input.routineId ?? null,
                 input.instanceDate ?? null,
                 null,
                 0,
@@ -195,7 +195,7 @@ export class SqliteTaskRepository implements TaskRepository {
                     input.somedayListId ?? null,
                     input.position ?? null,
                     input.state ?? null,
-                    input.recurringTaskId ?? null,
+                    input.routineId ?? null,
                     input.instanceDate ?? null,
                     null,
                     0,
@@ -251,7 +251,7 @@ export class SqliteTaskRepository implements TaskRepository {
                     task.somedayListId,
                     task.position,
                     task.state,
-                    task.recurringTaskId,
+                    task.routineId,
                     task.instanceDate,
                     task.originalScheduledDate,
                     task.daysLate,
@@ -282,7 +282,7 @@ export class SqliteTaskRepository implements TaskRepository {
         if ('endTime' in input) patch.assign('end_time', input.endTime);
         // Server-internal only (adopt stamps these; the public
         // UpdateTaskSchema strips them -- see UpdateTaskInput).
-        if ('recurringTaskId' in input) patch.assign('recurring_task_id', input.recurringTaskId);
+        if ('routineId' in input) patch.assign('routine_id', input.routineId);
         if ('instanceDate' in input) patch.assign('instance_date', input.instanceDate);
         if ('reminder' in input) {
             patch.assign('reminder', input.reminder ? JSON.stringify(input.reminder) : null);
@@ -381,7 +381,7 @@ export class SqliteTaskRepository implements TaskRepository {
             `WHERE deleted_at IS NULL
              AND completed = 0
              AND rollover_enabled = 1
-             AND recurring_task_id IS NULL
+             AND routine_id IS NULL
              AND date IS NOT NULL
              AND date < ?
              ORDER BY date ASC, created_at ASC`,
@@ -405,10 +405,10 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.findById(id);
     }
 
-    async findByRecurringTaskId(recurringTaskId: string): Promise<Task[]> {
+    async findByRoutineId(routineId: string): Promise<Task[]> {
         return this.select(
-            'WHERE deleted_at IS NULL AND recurring_task_id = ? ORDER BY date ASC, created_at ASC',
-            [recurringTaskId],
+            'WHERE deleted_at IS NULL AND routine_id = ? ORDER BY date ASC, created_at ASC',
+            [routineId],
         );
     }
 

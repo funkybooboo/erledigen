@@ -47,9 +47,9 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`ProjectRepository`**: Abstracts data persistence for projects.
     *   **`InMemoryProjectRepository`** (server): An in-memory implementation.
     *   **`SqliteProjectRepository`** (server): SQLite-backed persistence.
-*   **`RecurringTaskRepository`**: Abstracts data persistence for recurring task templates and stats.
-    *   **`InMemoryRecurringTaskRepository`** (server): An in-memory implementation.
-    *   **`SqliteRecurringTaskRepository`** (server): SQLite-backed persistence.
+*   **`RoutineRepository`**: Abstracts data persistence for routine task templates and stats.
+    *   **`InMemoryRoutineRepository`** (server): An in-memory implementation.
+    *   **`SqliteRoutineRepository`** (server): SQLite-backed persistence.
 *   **`SomeDayGroupRepository`**: Abstracts data persistence for Someday panel groups.
     *   **`InMemorySomeDayGroupRepository`** (server): An in-memory implementation.
     *   **`SqliteSomeDayGroupRepository`** (server): SQLite-backed persistence.
@@ -71,7 +71,7 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`JobQueue`**: Abstracts background job scheduling and processing (see [ADR-002](../../../plans/adrs/ADR-002-sqlite-backed-job-queue.md)).
     *   `SqliteJobQueue` (server): jobs persist in the application database and survive restarts.
     *   `InMemoryJobQueue` (server): ephemeral queue for `STORAGE_ADAPTER=memory` runs.
-    *   The `JobRunner` polls the queue and executes handlers with retry/backoff/dead-letter; the `JobScheduler` chain-schedules the recurring rollover and trash-purge jobs. Recurring-task generation stays client-driven on demand by design -- there is no generate-recurring job.
+    *   The `JobRunner` polls the queue and executes handlers with retry/backoff/dead-letter; the `JobScheduler` chain-schedules the routine rollover and trash-purge jobs. Routine-task generation stays client-driven on demand by design -- there is no generate-routine job.
 *   **`Exporter` / `Importer`**: Serialize the export snapshot into portable formats and parse external documents back (see [ADR-008](../../../plans/adrs/ADR-008-export-format-stability.md) and [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)).
     *   Export adapters (shared): `JsonExporter` (the canonical, lossless backup -- includes the trash), `CsvExporter`, `MarkdownExporter`, `IcalExporter` (views of the active task list).
     *   The server's `ExportService` assembles the snapshot from the repositories and serves it at `GET /api/export` as a raw, attachment-disposition document -- NOT wrapped in the usual `{ data }` envelope.
@@ -117,7 +117,7 @@ The `@erledigen/shared` package is the secret sauce that enables type-safe, end-
 
 *   **Types**: All of our data models, such as `Task` and `UserPreferences` -- and the API's single source of truth (ADR-028: the server's zod schemas prove their relation to these types at compile time).
 *   **API Contracts**: The request and response types plus the route table (`api/api-routes.ts`).
-*   **Constants**: Homed with their domains (task constraints, habit defaults, the tag palette, calendar names) -- no constants drawer.
+*   **Constants**: Homed with their domains (task constraints, routine defaults, the tag palette, calendar names) -- no constants drawer.
 *   **Interfaces**: The adapter interfaces described above.
 *   **Universal Implementations**: Implementations of our adapters that can run in both the browser and Bun (e.g., `FetchHttpClient`).
 
@@ -176,12 +176,12 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   the import validator (snapshots may carry it) but is unused by the
   UI -- a task's position in the day list is manual order (ADR-013),
   not a lifecycle column.
-- **Habits materialize as real tasks, idempotently.** A recurring template
-  stamps generated instances with its `recurringTaskId` and `startTime`;
+- **Routines materialize as real tasks, idempotently.** A routine template
+  stamps generated instances with its `routineId` and `startTime`;
   generation skips dates that already exist
-  (`TaskRepository.findByRecurringTaskId`), so editing a schedule never
+  (`TaskRepository.findByRoutineId`), so editing a schedule never
   rewrites already-created instances. Generation stays client-driven on
-  demand (DayList chunk loads; a +90-day horizon for new habits,
+  demand (DayList chunk loads; a +90-day horizon for new routines,
   `GENERATE_HORIZON_DAYS`) -- deliberately NOT a queued job; ADR-002's queue
   runs rollover and trash purge only.
 - **Realtime skips the originator twice, on purpose.** Mutations publish an
@@ -191,7 +191,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   on ingest so an echoed event cannot duplicate rows. Do not remove either
   skip layer "because the other covers it".
 - **Literal routes must register before `:id` routes** (`/tasks/purge`,
-  `/recurring-tasks/generate-all`) or the literal is parsed as the id.
+  `/routines/generate-all`) or the literal is parsed as the id.
 - **Every domain has a service; routes never touch repositories**
   (ADR-029, the DEV-13 uniformity rule). The service is the route
   layer's only partner: parse, call the service, publish the event.
@@ -201,7 +201,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   service, never in the route file. The services with real behavior:
   `TaskService` (app-default rollover on create, parent completion
   roll-up, trash/restore/purge stats orchestration),
-  `RecurringTaskService` (instance generation, streak stats),
+  `RoutineService` (instance generation, streak stats),
   `TagService` (derived tag operations), `HolidayService` (.ics
   import), `ImportService` (restore spans every entity kind,
   ADR-009), and the job classes (`RolloverService`, `JobScheduler`,

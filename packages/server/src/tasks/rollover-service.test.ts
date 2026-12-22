@@ -63,13 +63,13 @@ describe('./', () => {
         expect(result.rolledCount).toBe(0);
     });
 
-    it('skips recurring instances even when overdue', async () => {
+    it('skips routine instances even when overdue', async () => {
         const { repo, service } = makeService();
         await repo.create({
-            text: 'Missed habit',
+            text: 'Missed routine',
             date: '2026-09-03',
             rolloverEnabled: true,
-            recurringTaskId: 'rt_1',
+            routineId: 'rt_1',
             instanceDate: '2026-09-03',
         });
 

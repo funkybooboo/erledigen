@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PERMANENTLY delete the dev or prod database -- every task, habit, and
+# PERMANENTLY delete the dev or prod database -- every task, routine, and
 # preference in that stack. Both DBs are SQLite files inside named docker
 # volumes, so "blowing up the database" means removing the whole volume
 # (DB file + WAL/SHM sidecars + anything else that ever landed in /data):

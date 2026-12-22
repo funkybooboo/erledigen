@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Task } from '../../types/task';
 import type { TagKind } from '../../types/user-preferences';
-import { makeSnapshot, makeTask } from '../export/export-fixtures';
+import { makeRoutine, makeSnapshot, makeTask } from '../export/export-fixtures';
 import { ImportValidationError } from './import-validation-error';
 import { JsonRestoreImporter } from './json-restore-importer';
 
@@ -80,11 +80,11 @@ describe('JsonRestoreImporter', () => {
         expect(() => adapter.import(JSON.stringify(bad))).toThrow(/somedayListId l404/);
     });
 
-    test('rejects recurringTaskId pointing outside the snapshot', () => {
+    test('rejects routineId pointing outside the snapshot', () => {
         const bad = makeSnapshot({
-            tasks: [makeTask({ id: '1', text: 'orphan', recurringTaskId: 'rt404' })],
+            tasks: [makeTask({ id: '1', text: 'orphan', routineId: 'rt404' })],
         });
-        expect(() => adapter.import(JSON.stringify(bad))).toThrow(/recurringTaskId rt404/);
+        expect(() => adapter.import(JSON.stringify(bad))).toThrow(/routineId rt404/);
     });
 
     test('rejects userPreferences missing required keys', () => {
@@ -177,7 +177,10 @@ describe('JsonRestoreImporter', () => {
         expect(() => adapter.import(JSON.stringify(bad))).toThrow(/duplicate dayNote/);
     });
 
-    // -- version 1 -> 2 mapping (ADR-026, v0.16.0) ----------------------
+    // -- version 1 -> 3 and version 2 -> 3 mapping ----------------------
+    //    (ADR-026 someday reshape, then ADR-012 routines rename; the
+    //    fixtures keep the OLD vocabulary verbatim -- that is what
+    //    forward compatibility means.)
 
     const v1Snapshot = {
         format: 'erledigen-export',
@@ -187,6 +190,7 @@ describe('JsonRestoreImporter', () => {
             {
                 ...makeTask({ id: 't1', text: 'parked idea', date: null }),
                 someDayGroupId: 'g1',
+                recurringTaskId: 'r1',
             },
             makeTask({ id: 't2', text: 'unlisted idea', date: null }),
         ],
@@ -201,13 +205,17 @@ describe('JsonRestoreImporter', () => {
             },
         ],
         projects: [],
-        recurringTasks: [],
+        recurringTasks: [makeRoutine({ id: 'r1', text: 'water plants' })],
         userPreferences: roundTrippable.userPreferences,
     };
 
     test('restores a version-1 snapshot by mapping it forward', () => {
         const parsed = adapter.import(JSON.stringify(v1Snapshot));
-        expect(parsed.version).toBe(2);
+        expect(parsed.version).toBe(3);
+        // The routines rename maps with the same pass (ADR-012).
+        expect(parsed.routines).toHaveLength(1);
+        expect(parsed.routines[0]?.id).toBe('r1');
+        expect(parsed.tasks[0]?.routineId).toBe('r1');
         // Groups become lists under one default tab, ids preserved.
         expect(parsed.somedayLists).toEqual([
             {
@@ -263,10 +271,33 @@ describe('JsonRestoreImporter', () => {
         expect(() => adapter.import(JSON.stringify(bad))).toThrow(/someDayGroups must be an array/);
     });
 
-    test('rejects version 3 (unreleased future version)', () => {
-        const future = { ...roundTrippable, version: 3 };
+    // -- version 2 -> 3 mapping (ADR-012, v0.17.0) ----------------------
+
+    const v2Snapshot = {
+        ...roundTrippable,
+        version: 2 as const,
+        tasks: [
+            {
+                ...makeTask({ id: 't1', text: 'routine instance', date: '2026-01-15' }),
+                recurringTaskId: 'r1',
+            },
+        ],
+        recurringTasks: [makeRoutine({ id: 'r1', text: 'water plants' })],
+    } as unknown as Record<string, unknown>;
+    delete v2Snapshot['routines'];
+
+    test('restores a version-2 snapshot by mapping the rename forward', () => {
+        const parsed = adapter.import(JSON.stringify(v2Snapshot));
+        expect(parsed.version).toBe(3);
+        expect(parsed.routines).toHaveLength(1);
+        expect(parsed.routines[0]?.text).toBe('water plants');
+        expect(parsed.tasks[0]?.routineId).toBe('r1');
+    });
+
+    test('rejects version 4 (unreleased future version)', () => {
+        const future = { ...roundTrippable, version: 4 };
         expect(() => adapter.import(JSON.stringify(future))).toThrow(
-            /Unsupported export version: 3/,
+            /Unsupported export version: 4/,
         );
     });
 

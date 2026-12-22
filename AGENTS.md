@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Erledigen -- self-hosted task app (daily list + Someday panel + habits).
+Erledigen -- self-hosted task app (daily list + Someday panel + routines).
 Monorepo: `packages/shared` (types, utils, errors, adapter interfaces used by
 both sides), `packages/server` (Bun HTTP + WS), `packages/client` (SvelteKit +
 Svelte 5 runes).

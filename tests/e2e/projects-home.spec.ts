@@ -4,7 +4,7 @@ import {
     cleanup,
     createList,
     createProject,
-    createRecurring,
+    createRoutine,
     createTask,
     uniq,
 } from '../api/helpers';
@@ -71,7 +71,7 @@ test.describe('project home (USER-17)', () => {
         await page.request.put(`${SERVER_URL}/api/tasks/${done.id}`, {
             data: { completed: true },
         });
-        await createRecurring(
+        await createRoutine(
             page.request,
             {
                 text: uniq(`${PREFIX} water the site`),

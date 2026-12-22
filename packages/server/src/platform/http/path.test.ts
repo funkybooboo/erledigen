@@ -29,8 +29,8 @@ describe('extractPathParam', () => {
     it('extracts param from multi-segment pattern', () => {
         expect(
             extractPathParam(
-                'http://localhost/api/recurring-tasks/rt-1/generate',
-                '/api/recurring-tasks/:id/generate',
+                'http://localhost/api/routines/rt-1/generate',
+                '/api/routines/:id/generate',
             ),
         ).toBe('rt-1');
     });

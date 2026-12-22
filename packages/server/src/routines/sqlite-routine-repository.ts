@@ -1,31 +1,31 @@
 /**
- * SQLite-backed RecurringTask persistence (see ADR-001)
+ * SQLite-backed Routine persistence (see ADR-001)
  *
- * Implements the RecurringTaskRepository contract (templates + streak stats)
+ * Implements the RoutineRepository contract (templates + streak stats)
  * with raw SQL via bun:sqlite. Behavioral parity with
- * InMemoryRecurringTaskRepository is enforced by the shared contract test
- * suite (see contracts/recurringTaskRepositoryContract.ts).
+ * InMemoryRoutineRepository is enforced by the shared contract test
+ * suite (see contracts/routineRepositoryContract.ts).
  */
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 import type {
     Clock,
-    CreateRecurringTaskInput,
-    RecurringTask,
-    RecurringTaskStats,
-    UpdateRecurringTaskInput,
+    CreateRoutineInput,
+    Routine,
+    RoutineStats,
+    UpdateRoutineInput,
 } from '@erledigen/shared';
-import { RECURRING_TASK_DEFAULTS } from '@erledigen/shared';
+import { ROUTINE_DEFAULTS } from '@erledigen/shared';
 import { parseJsonColumn, toBoolean, toInteger } from '../platform/db/sqlite-mapping';
 import { SqlUpdate } from '../platform/db/sqlite-update';
-import type { RecurringTaskRepository } from './recurring-task-repository';
+import type { RoutineRepository } from './routine-repository';
 
-const RECURRING_TASK_COLUMNS = `
+const ROUTINE_COLUMNS = `
     id, text, notes, tags, frequency, interval, days_of_week, day_of_month,
     start_date, end_date, rollover_enabled, start_time, created_at, updated_at
 `;
 
-interface RecurringTaskRow {
+interface RoutineRow {
     id: string;
     text: string;
     notes: string | null;
@@ -43,23 +43,23 @@ interface RecurringTaskRow {
 }
 
 interface StatsRow {
-    recurring_task_id: string;
+    routine_id: string;
     current_streak: number;
     longest_streak: number;
     total_completions: number;
     last_completed_date: string | null;
 }
 
-function mapRecurringTaskRow(row: RecurringTaskRow): RecurringTask {
+function mapRoutineRow(row: RoutineRow): Routine {
     return {
         id: row.id,
         text: row.text,
         notes: row.notes,
         tags: parseJsonColumn<string[]>(row.tags, []),
-        frequency: row.frequency as RecurringTask['frequency'],
+        frequency: row.frequency as Routine['frequency'],
         interval: row.interval,
         // Corrupt JSON degrades to [] which the scheduler treats as "any
-        // day" (same as null): the habit keeps generating rather than
+        // day" (same as null): the routine keeps generating rather than
         // crashing reads, and the anomaly is visible in the data.
         daysOfWeek:
             row.days_of_week === null ? null : parseJsonColumn<number[]>(row.days_of_week, []),
@@ -73,9 +73,9 @@ function mapRecurringTaskRow(row: RecurringTaskRow): RecurringTask {
     };
 }
 
-function mapStatsRow(row: StatsRow): RecurringTaskStats {
+function mapStatsRow(row: StatsRow): RoutineStats {
     return {
-        recurringTaskId: row.recurring_task_id,
+        routineId: row.routine_id,
         currentStreak: row.current_streak,
         longestStreak: row.longest_streak,
         totalCompletions: row.total_completions,
@@ -83,29 +83,29 @@ function mapStatsRow(row: StatsRow): RecurringTaskStats {
     };
 }
 
-export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
+export class SqliteRoutineRepository implements RoutineRepository {
     constructor(
         private readonly db: Database,
         private readonly clock: Clock,
     ) {}
 
-    async findAll(): Promise<RecurringTask[]> {
+    async findAll(): Promise<Routine[]> {
         return this.select('ORDER BY created_at ASC');
     }
 
-    async findById(id: string): Promise<RecurringTask | null> {
+    async findById(id: string): Promise<Routine | null> {
         const rows = this.select('WHERE id = ?', [id]);
         return rows[0] ?? null;
     }
 
-    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
+    async create(input: CreateRoutineInput): Promise<Routine> {
         const now = this.clock.timestamp();
         const id = this.nextId();
 
         this.db
             .prepare(
                 `
-                INSERT INTO recurring_tasks (${RECURRING_TASK_COLUMNS})
+                INSERT INTO routines (${ROUTINE_COLUMNS})
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `,
             )
@@ -113,14 +113,14 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
                 id,
                 input.text,
                 input.notes ?? null,
-                JSON.stringify(input.tags ?? [...RECURRING_TASK_DEFAULTS.tags]),
+                JSON.stringify(input.tags ?? [...ROUTINE_DEFAULTS.tags]),
                 input.frequency,
-                input.interval ?? RECURRING_TASK_DEFAULTS.interval,
+                input.interval ?? ROUTINE_DEFAULTS.interval,
                 input.daysOfWeek ? JSON.stringify(input.daysOfWeek) : null,
                 input.dayOfMonth ?? null,
                 input.startDate,
                 input.endDate ?? null,
-                toInteger(input.rolloverEnabled ?? RECURRING_TASK_DEFAULTS.rolloverEnabled),
+                toInteger(input.rolloverEnabled ?? ROUTINE_DEFAULTS.rolloverEnabled),
                 input.startTime ?? null,
                 now,
                 now,
@@ -128,35 +128,35 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
 
         const created = await this.findById(id);
         if (created === null) {
-            throw new Error(`RecurringTask ${id} missing after insert`);
+            throw new Error(`Routine ${id} missing after insert`);
         }
         return created;
     }
 
-    async replaceAll(recurringTasks: RecurringTask[]): Promise<void> {
-        this.replaceAllSync(recurringTasks);
+    async replaceAll(routines: Routine[]): Promise<void> {
+        this.replaceAllSync(routines);
         return Promise.resolve();
     }
 
     /** Synchronous core, for composing multi-table restore transactions
      *  (ADR-009) -- see SqliteTaskRepository.replaceAllSync. */
-    replaceAllSync(recurringTasks: RecurringTask[]): void {
+    replaceAllSync(routines: Routine[]): void {
         const insert = this.db.prepare(
             `
-            INSERT INTO recurring_tasks (${RECURRING_TASK_COLUMNS})
+            INSERT INTO routines (${ROUTINE_COLUMNS})
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
         );
         this.db.transaction(() => {
-            this.db.prepare('DELETE FROM recurring_tasks').run();
+            this.db.prepare('DELETE FROM routines').run();
             // Stats are DERIVED data (recomputed from instances on read)
             // and are deliberately absent from the snapshot -- a restore
             // wipes them with the templates. Keeping rows for ids the
             // restore just removed lets a REUSED id inherit a deleted
-            // habit's records (nextId frees the max id on delete/
+            // routine's records (nextId frees the max id on delete/
             // restore).
-            this.db.prepare('DELETE FROM recurring_task_stats').run();
-            for (const rt of recurringTasks) {
+            this.db.prepare('DELETE FROM routine_stats').run();
+            for (const rt of routines) {
                 insert.run(
                     rt.id,
                     rt.text,
@@ -177,7 +177,7 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
         })();
     }
 
-    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask | null> {
+    async update(id: string, input: UpdateRoutineInput): Promise<Routine | null> {
         const patch = new SqlUpdate();
 
         if ('text' in input) patch.assign('text', input.text);
@@ -199,11 +199,11 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
 
         if (patch.isEmpty) return this.findById(id);
 
-        // updatedAt always refreshes, matching InMemoryRecurringTaskRepository.
+        // updatedAt always refreshes, matching InMemoryRoutineRepository.
         patch.assign('updated_at', this.clock.timestamp());
 
         const result = this.db
-            .prepare(`UPDATE recurring_tasks SET ${patch.assignments} WHERE id = ?`)
+            .prepare(`UPDATE routines SET ${patch.assignments} WHERE id = ?`)
             .run(...patch.parameters, id);
 
         if (result.changes === 0) return null;
@@ -213,34 +213,34 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
     async delete(id: string): Promise<boolean> {
         // The stats row dies with its template (same id-reuse reasoning
         // as replaceAllSync -- deleting the max id frees it for reuse).
-        this.db.prepare('DELETE FROM recurring_task_stats WHERE recurring_task_id = ?').run(id);
-        const result = this.db.prepare('DELETE FROM recurring_tasks WHERE id = ?').run(id);
+        this.db.prepare('DELETE FROM routine_stats WHERE routine_id = ?').run(id);
+        const result = this.db.prepare('DELETE FROM routines WHERE id = ?').run(id);
         return result.changes > 0;
     }
 
-    async findStats(recurringTaskId: string): Promise<RecurringTaskStats | null> {
+    async findStats(routineId: string): Promise<RoutineStats | null> {
         const row = this.db
             .prepare(
                 `
-                SELECT recurring_task_id, current_streak, longest_streak,
+                SELECT routine_id, current_streak, longest_streak,
                        total_completions, last_completed_date
-                FROM recurring_task_stats
-                WHERE recurring_task_id = ?
+                FROM routine_stats
+                WHERE routine_id = ?
                 `,
             )
-            .get(recurringTaskId) as StatsRow | null;
+            .get(routineId) as StatsRow | null;
         return row ? mapStatsRow(row) : null;
     }
 
-    async upsertStats(stats: RecurringTaskStats): Promise<void> {
+    async upsertStats(stats: RoutineStats): Promise<void> {
         this.db
             .prepare(
                 `
-                INSERT INTO recurring_task_stats
-                    (recurring_task_id, current_streak, longest_streak,
+                INSERT INTO routine_stats
+                    (routine_id, current_streak, longest_streak,
                      total_completions, last_completed_date)
                 VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(recurring_task_id) DO UPDATE SET
+                ON CONFLICT(routine_id) DO UPDATE SET
                     current_streak = excluded.current_streak,
                     longest_streak = excluded.longest_streak,
                     total_completions = excluded.total_completions,
@@ -248,7 +248,7 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
                 `,
             )
             .run(
-                stats.recurringTaskId,
+                stats.routineId,
                 stats.currentStreak,
                 stats.longestStreak,
                 stats.totalCompletions,
@@ -256,18 +256,16 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
             );
     }
 
-    private select(where: string, params: SQLQueryBindings[] = []): RecurringTask[] {
+    private select(where: string, params: SQLQueryBindings[] = []): Routine[] {
         const rows = this.db
-            .prepare(`SELECT ${RECURRING_TASK_COLUMNS} FROM recurring_tasks ${where}`)
-            .all(...params) as RecurringTaskRow[];
-        return rows.map(mapRecurringTaskRow);
+            .prepare(`SELECT ${ROUTINE_COLUMNS} FROM routines ${where}`)
+            .all(...params) as RoutineRow[];
+        return rows.map(mapRoutineRow);
     }
 
     private nextId(): string {
         const row = this.db
-            .prepare(
-                'SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 AS next FROM recurring_tasks',
-            )
+            .prepare('SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 AS next FROM routines')
             .get() as { next: number };
         return String(row.next);
     }

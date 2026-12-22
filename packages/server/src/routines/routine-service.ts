@@ -1,30 +1,30 @@
 import type {
-    AdoptTaskAsRecurringInput,
-    AdoptTaskAsRecurringResult,
+    AdoptTaskAsRoutineInput,
+    AdoptTaskAsRoutineResult,
     Clock,
-    CreateRecurringTaskInput,
+    CreateRoutineInput,
     CreateTaskInput,
-    RecurringTask,
-    RecurringTaskStats,
-    RecurringTaskStatsWithHistory,
+    Routine,
+    RoutineStats,
+    RoutineStatsWithHistory,
     Task,
-    UpdateRecurringTaskInput,
+    UpdateRoutineInput,
 } from '@erledigen/shared';
 import {
     addDays,
     ConflictError,
     GENERATE_HORIZON_DAYS,
     generateOccurrences,
-    HABIT_HEATMAP_WINDOW_DAYS,
     NotFoundError,
     nextOccurrenceIso,
+    ROUTINE_HEATMAP_WINDOW_DAYS,
 } from '@erledigen/shared';
-import type { RecurringTaskRepository } from '../routines/recurring-task-repository';
+import type { RoutineRepository } from '../routines/routine-repository';
 import type { TaskRepository } from '../tasks/task-repository';
 
 /** Instances generated for one template by generateAllInstances. */
 export interface GeneratedForTemplate {
-    recurringTaskId: string;
+    routineId: string;
     tasks: Task[];
 }
 
@@ -35,38 +35,38 @@ interface Occurrence {
     completed: boolean;
 }
 
-export class RecurringTaskService {
+export class RoutineService {
     /** computeStats calls in flight, by template id. Concurrent callers
      *  (a burst of task mutations, parallel GETs) share one computation
      *  instead of racing read-modify-write cycles on the same stats row. */
-    readonly #inFlight = new Map<string, Promise<RecurringTaskStatsWithHistory>>();
+    readonly #inFlight = new Map<string, Promise<RoutineStatsWithHistory>>();
 
     constructor(
-        private recurringTaskRepo: RecurringTaskRepository,
+        private routineRepo: RoutineRepository,
         private taskRepo: TaskRepository,
         private clock: Clock,
     ) {}
 
     // -- plain CRUD (the uniform layering rule, ADR-029) --------
 
-    async listAll(): Promise<RecurringTask[]> {
-        return this.recurringTaskRepo.findAll();
+    async listAll(): Promise<Routine[]> {
+        return this.routineRepo.findAll();
     }
 
-    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
-        return this.recurringTaskRepo.create(input);
+    async create(input: CreateRoutineInput): Promise<Routine> {
+        return this.routineRepo.create(input);
     }
 
-    async getById(id: string): Promise<RecurringTask | null> {
-        return this.recurringTaskRepo.findById(id);
+    async getById(id: string): Promise<Routine | null> {
+        return this.routineRepo.findById(id);
     }
 
-    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask | null> {
-        return this.recurringTaskRepo.update(id, input);
+    async update(id: string, input: UpdateRoutineInput): Promise<Routine | null> {
+        return this.routineRepo.update(id, input);
     }
 
     async delete(id: string): Promise<boolean> {
-        return this.recurringTaskRepo.delete(id);
+        return this.routineRepo.delete(id);
     }
 
     /**
@@ -76,13 +76,13 @@ export class RecurringTaskService {
      * never duplicate instances.
      */
     async generateInstances(id: string, startDate: string, endDate: string): Promise<Task[]> {
-        const rt = await this.recurringTaskRepo.findById(id);
-        if (!rt) throw new NotFoundError(`RecurringTask with ID ${id} not found`);
+        const rt = await this.routineRepo.findById(id);
+        if (!rt) throw new NotFoundError(`Routine with ID ${id} not found`);
 
         const dates = generateOccurrences(rt, startDate, endDate);
         if (dates.length === 0) return [];
 
-        const existing = await this.taskRepo.findByRecurringTaskId(id);
+        const existing = await this.taskRepo.findByRoutineId(id);
         const existingDates = new Set(existing.map(t => t.instanceDate ?? t.date));
         const newDates = dates.filter(date => !existingDates.has(date));
         if (newDates.length === 0) return [];
@@ -97,9 +97,9 @@ export class RecurringTaskService {
                     rolloverEnabled: rt.rolloverEnabled,
                     startTime: rt.startTime,
                     // Link the instance back to its template and record the
-                    // occurrence date so TaskRow can show the recurring icon
+                    // occurrence date so TaskRow can show the routine icon
                     // and completion stats can group by template.
-                    recurringTaskId: rt.id,
+                    routineId: rt.id,
                     instanceDate: date,
                 };
                 return this.taskRepo.create(taskInput);
@@ -110,12 +110,12 @@ export class RecurringTaskService {
     }
 
     /**
-     * Adopt an existing task as the first instance of a new recurring
-     * template (the "Make recurring" toggle in the task detail modal).
+     * Adopt an existing task as the first instance of a new routine
+     * template (the "Make routine" toggle in the task detail modal).
      *
      * The task itself is never deleted or duplicated: a template is
      * created from its text/notes/tags/rollover, the task is stamped
-     * (recurringTaskId + instanceDate) as the template's first instance,
+     * (routineId + instanceDate) as the template's first instance,
      * and the remaining occurrences are generated from the schedule
      * start (the task's date, or today for a Someday task -- which also
      * gets its date set, since an instance must live on a day). A task
@@ -123,16 +123,16 @@ export class RecurringTaskService {
      * task update API can never write these stamp fields, so this is
      * the only promote path.
      */
-    async adoptTaskAsRecurring(
+    async adoptTaskAsRoutine(
         taskId: string,
-        input: AdoptTaskAsRecurringInput,
-    ): Promise<AdoptTaskAsRecurringResult> {
+        input: AdoptTaskAsRoutineInput,
+    ): Promise<AdoptTaskAsRoutineResult> {
         const task = await this.taskRepo.findById(taskId);
         if (!task || task.deletedAt !== null) {
             throw new NotFoundError(`Task with ID ${taskId} not found`);
         }
-        if (task.recurringTaskId !== null) {
-            throw new ConflictError(`Task ${taskId} already belongs to a recurring task`);
+        if (task.routineId !== null) {
+            throw new ConflictError(`Task ${taskId} already belongs to a routine`);
         }
 
         // The schedule starts where the task already lives; a Someday
@@ -142,7 +142,7 @@ export class RecurringTaskService {
         // Conditional spreads, not direct assignment: with
         // exactOptionalPropertyTypes, `interval: input.interval` would
         // write an explicit undefined into an optional field.
-        const rt = await this.recurringTaskRepo.create({
+        const rt = await this.routineRepo.create({
             text: task.text,
             notes: task.notes,
             tags: task.tags,
@@ -161,7 +161,7 @@ export class RecurringTaskService {
         // it. A Someday task gets its date set here as well.
         const stamped = await this.taskRepo.update(taskId, {
             date: startDate,
-            recurringTaskId: rt.id,
+            routineId: rt.id,
             instanceDate: startDate,
         });
         if (stamped === null) {
@@ -177,12 +177,12 @@ export class RecurringTaskService {
             addDays(startDate, GENERATE_HORIZON_DAYS),
         );
 
-        return { recurringTask: rt, task: stamped, tasks };
+        return { routine: rt, task: stamped, tasks };
     }
 
     /**
      * Generate missing instances for every template within a date range.
-     * Used by the client whenever the visible day range extends, so habits
+     * Used by the client whenever the visible day range extends, so routines
      * materialize in the daily list automatically. Returns only templates
      * that actually created new instances.
      */
@@ -190,13 +190,13 @@ export class RecurringTaskService {
         startDate: string,
         endDate: string,
     ): Promise<GeneratedForTemplate[]> {
-        const templates = await this.recurringTaskRepo.findAll();
+        const templates = await this.routineRepo.findAll();
         const results: GeneratedForTemplate[] = [];
 
         for (const template of templates) {
             const tasks = await this.generateInstances(template.id, startDate, endDate);
             if (tasks.length > 0) {
-                results.push({ recurringTaskId: template.id, tasks });
+                results.push({ routineId: template.id, tasks });
             }
         }
 
@@ -205,7 +205,7 @@ export class RecurringTaskService {
 
     /**
      * Compute, persist, and return streak stats for one template,
-     * including the completedDates history the habit heatmap renders.
+     * including the completedDates history the routine heatmap renders.
      *
      * Streaks are measured over the template's materialized instances
      * (what the user has actually seen). Two instances are "adjacent" when
@@ -220,7 +220,7 @@ export class RecurringTaskService {
      * computation, and the result is only persisted when it differs from
      * what is stored -- repeated reads must not rewrite the same row.
      */
-    computeStats(id: string): Promise<RecurringTaskStatsWithHistory> {
+    computeStats(id: string): Promise<RoutineStatsWithHistory> {
         const inFlight = this.#inFlight.get(id);
         if (inFlight) return inFlight;
         const computation = this.#computeStats(id).finally(() => {
@@ -230,11 +230,11 @@ export class RecurringTaskService {
         return computation;
     }
 
-    async #computeStats(id: string): Promise<RecurringTaskStatsWithHistory> {
-        const rt = await this.recurringTaskRepo.findById(id);
-        if (!rt) throw new NotFoundError(`RecurringTask with ID ${id} not found`);
+    async #computeStats(id: string): Promise<RoutineStatsWithHistory> {
+        const rt = await this.routineRepo.findById(id);
+        if (!rt) throw new NotFoundError(`Routine with ID ${id} not found`);
 
-        const instances = await this.taskRepo.findByRecurringTaskId(id);
+        const instances = await this.taskRepo.findByRoutineId(id);
         const occurrences: Occurrence[] = instances
             .map(t => ({ date: t.instanceDate ?? t.date, completed: t.completed }))
             .filter((o): o is Occurrence & { date: string } => o.date !== null)
@@ -278,23 +278,23 @@ export class RecurringTaskService {
         // "Longest streak" is the best ever, not just the best run that
         // still exists -- uncompleting or deleting an instance must never
         // erase the record.
-        const existing = await this.recurringTaskRepo.findStats(id);
+        const existing = await this.routineRepo.findStats(id);
         const longestStreak = Math.max(existing?.longestStreak ?? 0, computedLongest);
 
         const completed = occurrences.filter(o => o.completed);
         const lastCompleted = completed[completed.length - 1];
 
         // Heatmap history: completed occurrences inside the trailing
-        // window (HABIT_HEATMAP_WINDOW_DAYS) -- future completions and
+        // window (ROUTINE_HEATMAP_WINDOW_DAYS) -- future completions and
         // anything older than the grid are excluded. Derived on every
         // read, never persisted (upsertStats stores the aggregates only).
-        const windowStart = addDays(today, -HABIT_HEATMAP_WINDOW_DAYS);
+        const windowStart = addDays(today, -ROUTINE_HEATMAP_WINDOW_DAYS);
         const completedDates = completed
             .filter(o => o.date >= windowStart && o.date <= today)
             .map(o => o.date);
 
-        const stats: RecurringTaskStatsWithHistory = {
-            recurringTaskId: id,
+        const stats: RoutineStatsWithHistory = {
+            routineId: id,
             currentStreak,
             longestStreak,
             totalCompletions: completed.length,
@@ -304,8 +304,8 @@ export class RecurringTaskService {
 
         // Persist the aggregates. The stats row carries no history
         // columns, so the derived completedDates are simply not stored.
-        const aggregates: RecurringTaskStats = {
-            recurringTaskId: stats.recurringTaskId,
+        const aggregates: RoutineStats = {
+            routineId: stats.routineId,
             currentStreak: stats.currentStreak,
             longestStreak: stats.longestStreak,
             totalCompletions: stats.totalCompletions,
@@ -321,7 +321,7 @@ export class RecurringTaskService {
             existing.totalCompletions === stats.totalCompletions &&
             existing.lastCompletedDate === stats.lastCompletedDate;
         if (!unchanged) {
-            await this.recurringTaskRepo.upsertStats(aggregates);
+            await this.routineRepo.upsertStats(aggregates);
         }
         return stats;
     }

@@ -49,7 +49,7 @@ export type ShortcutId =
     | 'closeModal'
     | 'openSummary'
     | 'openProjects'
-    | 'openHabits'
+    | 'openRoutines'
     | 'openCalendar'
     | 'openFilter'
     | 'openTrash'
@@ -93,7 +93,7 @@ export const SHORTCUTS: Record<ShortcutId, Shortcut> = {
     closeModal: { bindings: ['Esc'], labelKey: 'shortcut.closeModal' },
     openSummary: { bindings: ['g s'], labelKey: 'shortcut.openSummary' },
     openProjects: { bindings: ['g p'], labelKey: 'shortcut.openProjects' },
-    openHabits: { bindings: ['g h'], labelKey: 'shortcut.openHabits' },
+    openRoutines: { bindings: ['g h'], labelKey: 'shortcut.openRoutines' },
     openCalendar: { bindings: ['g c'], labelKey: 'shortcut.openCalendar' },
     openFilter: { bindings: ['g f'], labelKey: 'shortcut.openFilter' },
     openTrash: { bindings: ['g x'], labelKey: 'shortcut.openTrash' },
@@ -141,7 +141,7 @@ export const SHORTCUT_SECTIONS: { titleKey: TranslationKey; ids: ShortcutId[] }[
             'search',
             'openSummary',
             'openProjects',
-            'openHabits',
+            'openRoutines',
             'openCalendar',
             'openNotes',
             'openFilter',

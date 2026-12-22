@@ -1,5 +1,5 @@
 /**
- * Create a task -- or, when the text ends with a recurrence phrase, a habit --
+ * Create a task -- or, when the text ends with a recurrence phrase, a routine --
  * from free-form text.
  *
  * Shared by the inline add inputs and the search/command palette's "/add"
@@ -9,7 +9,7 @@
  * task. A typed date phrase overrides the surface's default date.
  */
 
-import type { CreateTaskInput, RecurrenceSchedule, RecurringTask, Task } from '@erledigen/shared';
+import type { CreateTaskInput, RecurrenceSchedule, Routine, Task } from '@erledigen/shared';
 import {
     addDays,
     describeRecurrence,
@@ -21,18 +21,18 @@ import {
 import { container } from '#lib/app/container.ts';
 import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
-import { recurringTaskStore, taskStore } from '#lib/stores/index.ts';
+import { routineStore, taskStore } from '#lib/stores/index.ts';
 
 interface CreateFromTextOptions {
     /** Schedule date for a plain task (empty string = Someday) and the
-     *  start date fallback for a habit (defaults to today). */
+     *  start date fallback for a routine (defaults to today). */
     date?: string;
     /** Someday group for a plain task. */
     somedayListId?: string | null;
 }
 
 type CreatedFromText =
-    | { kind: 'habit'; habit: RecurringTask; tasks: Task[]; schedule: RecurrenceSchedule }
+    | { kind: 'routine'; routine: Routine; tasks: Task[]; schedule: RecurrenceSchedule }
     | { kind: 'task'; task: Task };
 
 /** The generation horizon end key: pure dateKeys math (no Date round-trip
@@ -41,10 +41,10 @@ function horizonEnd(from: string): string {
     return addDays(from, GENERATE_HORIZON_DAYS);
 }
 
-/** Toast copy for a created habit, shared by both entry points so the
+/** Toast copy for a created routine, shared by both entry points so the
  *  wording (and its e2e assertions) can never drift apart. */
-export function habitCreatedText(schedule: RecurrenceSchedule): string {
-    return i18nStore.t('inlineAddTask.habitCreated', {
+export function routineCreatedText(schedule: RecurrenceSchedule): string {
+    return i18nStore.t('inlineAddTask.routineCreated', {
         schedule: describeRecurrence(schedule, recurrencePhrases()),
     });
 }
@@ -63,12 +63,12 @@ export async function createFromText(
     const parsed = parseRecurrence(text);
     if (parsed) {
         const startDate = options.date || container.clock.today();
-        // Habits wear #tags too (USER-17: a project's routines carry the
+        // Routines wear #tags too (USER-17: a project's routines carry the
         // project tag) -- the same inline-tag extraction the plain-task
         // path applies.
         const inlineTags = extractInlineTags(parsed.cleanText);
-        if (!inlineTags.text) return null; // only tags left -- no habit name
-        const result = await recurringTaskStore.createAndGenerate(
+        if (!inlineTags.text) return null; // only tags left -- no routine name
+        const result = await routineStore.createAndGenerate(
             {
                 text: inlineTags.text,
                 tags: inlineTags.tags,
@@ -84,8 +84,8 @@ export async function createFromText(
         if (!result) return null;
         taskStore.ingest(result.tasks);
         return {
-            kind: 'habit',
-            habit: result.habit,
+            kind: 'routine',
+            routine: result.routine,
             tasks: result.tasks,
             schedule: parsed.schedule,
         };

@@ -28,7 +28,7 @@ describe('TodoistCsvImporter (real export shape)', () => {
         expect(water?.startTime).toBe('17:00');
     });
 
-    test('imports recurring/relative dates undated with a warning', () => {
+    test('imports routine/relative dates undated with a warning', () => {
         const { tasks, warnings } = new TodoistCsvImporter().import(TODOIST_CSV_TEMPLATE_STYLE);
         const standup = tasks.find(t => t.text === 'Every Monday standup');
         expect(standup?.date).toBeNull();

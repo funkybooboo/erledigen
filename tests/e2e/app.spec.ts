@@ -29,7 +29,7 @@ test.describe('app shell & navigation', () => {
         const labels = [
             'Summary',
             'Projects',
-            'Habits',
+            'Routines',
             'Calendar',
             'Search',
             'Notes',

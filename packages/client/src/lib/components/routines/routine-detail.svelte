@@ -1,57 +1,57 @@
 <script lang="ts">
-    import HabitHeatmap from '#lib/components/HabitHeatmap.svelte';
-    import { recurringTaskStore } from '#lib/stores/index.ts';
+    import RoutineHeatmap from '#lib/components/RoutineHeatmap.svelte';
+    import { routineStore } from '#lib/stores/index.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuArrowLeft, LuFlame } from 'svelte-icons-pack/lu';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
-    import { describeHabitSchedule } from '#lib/i18n/recurrence-phrases.ts';
+    import { describeRoutineSchedule } from '#lib/i18n/recurrence-phrases.ts';
     import { container } from '#lib/app/container.ts';
-    import type { RecurringTask } from '@erledigen/shared';
+    import type { Routine } from '@erledigen/shared';
 
-    // The habit detail view (read-only): the stats bar and the heatmap
-    // history. The parent refreshed this habit's stats when opening.
+    // The routine detail view (read-only): the stats bar and the heatmap
+    // history. The parent refreshed this routine's stats when opening.
 
-    let { habit, onback }: { habit: RecurringTask; onback: () => void } = $props();
+    let { routine, onback }: { routine: Routine; onback: () => void } = $props();
 
-    let stats = $derived(recurringTaskStore.stats.get(habit.id) ?? null);
+    let stats = $derived(routineStore.stats.get(routine.id) ?? null);
 
     function streakLabel(): string {
         return String(stats?.currentStreak ?? 0);
     }
 </script>
 
-<div class="habit-detail" data-testid="habit-detail">
+<div class="routine-detail" data-testid="routine-detail">
     <div class="detail-top">
-        <button class="icon-btn small" onclick={onback} aria-label={i18nStore.t('habits.backToList')}>
+        <button class="icon-btn small" onclick={onback} aria-label={i18nStore.t('routines.backToList')}>
             <Icon src={LuArrowLeft} />
         </button>
-        <span class="detail-title">{habit.text}</span>
-        <span class="habit-freq">{describeHabitSchedule(habit)}</span>
+        <span class="detail-title">{routine.text}</span>
+        <span class="routine-freq">{describeRoutineSchedule(routine)}</span>
     </div>
 
     <div class="detail-stats">
-        <span class="streak-badge" data-testid="habit-streak">
+        <span class="streak-badge" data-testid="routine-streak">
             <Icon src={LuFlame} />
             {streakLabel()}
         </span>
         {#if stats}
-            <span class="meta-stat">{i18nStore.t('habits.best', { count: stats.longestStreak })}</span>
-            <span class="meta-stat">{i18nStore.t('habits.doneCount', { count: stats.totalCompletions })}</span>
+            <span class="meta-stat">{i18nStore.t('routines.best', { count: stats.longestStreak })}</span>
+            <span class="meta-stat">{i18nStore.t('routines.doneCount', { count: stats.totalCompletions })}</span>
             {#if stats.lastCompletedDate}
-                <span class="meta-stat">{i18nStore.t('habits.lastDone', { date: stats.lastCompletedDate })}</span>
+                <span class="meta-stat">{i18nStore.t('routines.lastDone', { date: stats.lastCompletedDate })}</span>
             {/if}
         {/if}
     </div>
 
     {#if stats}
-        <HabitHeatmap completedDates={stats.completedDates} today={container.clock.today()} />
+        <RoutineHeatmap completedDates={stats.completedDates} today={container.clock.today()} />
     {:else}
-        <p class="empty">{i18nStore.t('habits.loadingStats')}</p>
+        <p class="empty">{i18nStore.t('routines.loadingStats')}</p>
     {/if}
 </div>
 
 <style>
-    .habit-detail {
+    .routine-detail {
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -76,7 +76,7 @@
         flex-wrap: wrap;
     }
 
-    .habit-freq {
+    .routine-freq {
         font-size: 11px;
         padding: 1px 8px;
         border-radius: 999px;

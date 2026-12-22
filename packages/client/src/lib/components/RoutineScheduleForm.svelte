@@ -1,16 +1,16 @@
 <script lang="ts">
     /**
-     * The schedule half of a habit form: frequency, interval, weekday
-     * chips, day-of-month, and start time. Extracted from HabitsModal so
-     * the task detail modal's "Make recurring" disclosure renders the
+     * The schedule half of a routine form: frequency, interval, weekday
+     * chips, day-of-month, and start time. Extracted from RoutinesModal so
+     * the task detail modal's "Make routine" disclosure renders the
      * exact same controls -- the two forms cannot drift.
      *
      * Every prop is bindable; the parent owns the state (and the
-     * save/adopt call). Deliberately excludes the habit NAME, start/end
+     * save/adopt call). Deliberately excludes the routine NAME, start/end
      * dates, and rollover: adopt derives the start from the task, and
      * rollover follows the task's existing setting.
      */
-    import { type RecurringFrequency } from '@erledigen/shared';
+    import { type RoutineFrequency } from '@erledigen/shared';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { weekdayShortName } from '#lib/i18n/recurrence-phrases.ts';
 
@@ -21,7 +21,7 @@
         dayOfMonth = $bindable<number | null>(null),
         startTime = $bindable(''),
     }: {
-        frequency?: RecurringFrequency;
+        frequency?: RoutineFrequency;
         interval?: number;
         /** Which weekdays the schedule lands on; empty = any day. */
         daysOfWeek?: number[];
@@ -41,17 +41,17 @@
 
 <div class="schedule-form">
     <div class="form-row">
-        <label for="habit-frequency">{i18nStore.t('schedule.repeats')}</label>
-        <select id="habit-frequency" bind:value={frequency}>
+        <label for="routine-frequency">{i18nStore.t('schedule.repeats')}</label>
+        <select id="routine-frequency" bind:value={frequency}>
             <option value="daily">{i18nStore.t('schedule.daily')}</option>
             <option value="weekly">{i18nStore.t('schedule.weekly')}</option>
             <option value="monthly">{i18nStore.t('schedule.monthly')}</option>
             <option value="yearly">{i18nStore.t('schedule.yearly')}</option>
         </select>
         {#if interval > 1 || frequency !== 'daily'}
-            <label for="habit-interval" class="inline-label">{i18nStore.t('schedule.every')}</label>
+            <label for="routine-interval" class="inline-label">{i18nStore.t('schedule.every')}</label>
             <input
-                id="habit-interval"
+                id="routine-interval"
                 type="number"
                 min="1"
                 max="365"
@@ -83,9 +83,9 @@
     {/if}
     {#if frequency === 'monthly'}
         <div class="form-row">
-            <label for="habit-day-of-month">{i18nStore.t('schedule.onDayOfMonth')}</label>
+            <label for="routine-day-of-month">{i18nStore.t('schedule.onDayOfMonth')}</label>
             <input
-                id="habit-day-of-month"
+                id="routine-day-of-month"
                 type="number"
                 min="1"
                 max="31"
@@ -94,8 +94,8 @@
         </div>
     {/if}
     <div class="form-row">
-        <label for="habit-time">{i18nStore.t('schedule.time')}</label>
-        <input type="time" id="habit-time" bind:value={startTime} />
+        <label for="routine-time">{i18nStore.t('schedule.time')}</label>
+        <input type="time" id="routine-time" bind:value={startTime} />
     </div>
 </div>
 

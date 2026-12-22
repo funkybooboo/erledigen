@@ -20,7 +20,7 @@ import type { DayNoteRepository } from '../day-notes/day-note-repository';
 import type { HolidayRepository } from '../holidays/holiday-repository';
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
 import type { ProjectRepository } from '../projects/project-repository';
-import type { RecurringTaskRepository } from '../routines/recurring-task-repository';
+import type { RoutineRepository } from '../routines/routine-repository';
 import type { SomedayListRepository } from '../someday/someday-list-repository';
 import type { SomedayTabRepository } from '../someday/someday-tab-repository';
 import type { TaskRepository } from '../tasks/task-repository';
@@ -41,7 +41,7 @@ export class ExportService {
         private readonly somedayTabRepo: SomedayTabRepository,
         private readonly somedayListRepo: SomedayListRepository,
         private readonly projectRepo: ProjectRepository,
-        private readonly recurringTaskRepo: RecurringTaskRepository,
+        private readonly routineRepo: RoutineRepository,
         private readonly holidayRepo: HolidayRepository,
         private readonly dayNoteRepo: DayNoteRepository,
         private readonly preferencesRepo: UserPreferencesRepository,
@@ -56,7 +56,7 @@ export class ExportService {
             somedayTabs,
             somedayLists,
             projects,
-            recurringTasks,
+            routines,
             holidays,
             dayNotes,
             userPreferences,
@@ -66,20 +66,20 @@ export class ExportService {
             this.somedayTabRepo.findAll(),
             this.somedayListRepo.findAll(),
             this.projectRepo.findAll(),
-            this.recurringTaskRepo.findAll(),
+            this.routineRepo.findAll(),
             this.holidayRepo.findAll(),
             this.dayNoteRepo.findAll(),
             this.preferencesRepo.get(),
         ]);
         return {
             format: 'erledigen-export',
-            version: 2,
+            version: 3,
             exportedAt: this.clock.timestamp(),
             tasks: [...active, ...deleted],
             somedayTabs,
             somedayLists,
             projects,
-            recurringTasks,
+            routines,
             holidays,
             dayNotes,
             userPreferences,

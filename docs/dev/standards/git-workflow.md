@@ -78,7 +78,7 @@ Types: `feature`, `bugfix`, `hotfix`, `refactor`, `docs`, `test`, `infra`,
   describing the migration
 
 ```
-feat(habits): add daysOfWeek schedule and streak stats
+feat(routines): add daysOfWeek schedule and streak stats
 
 fix(api): prevent duplicate task creation on double-submit
 
@@ -123,7 +123,7 @@ clone wires them (`git config core.hooksPath .githooks`).
 
 ## Pull Requests
 
-- Title follows Conventional Commits (`feat(habits): ...`).
+- Title follows Conventional Commits (`feat(routines): ...`).
 - Keep PRs small (rule of thumb: under 400 changed lines) and link them to
   issues (`Closes #123`).
 - The description covers what and why, the testing done, and any migration

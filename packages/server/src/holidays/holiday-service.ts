@@ -6,7 +6,7 @@
  *
  * The VEVENT parsing itself is reused from the ADR-009 IcalImporter
  * -- a holiday calendar is just a calendar, and the adapter already
- * handles folding, VALUE=DATE, TZID conversion, and recurring-event
+ * handles folding, VALUE=DATE, TZID conversion, and routine-event
  * first-occurrence warnings. Routes speak only to this service
  * (ADR-029).
  */

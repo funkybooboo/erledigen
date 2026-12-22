@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { ConsoleLogger, LogLevel, NativeClock } from '@erledigen/shared';
 import { InMemoryUserPreferencesRepository } from '../preferences/in-memory-user-preferences-repository';
-import { InMemoryRecurringTaskRepository } from '../routines/in-memory-recurring-task-repository';
-import { RecurringTaskService } from '../routines/recurring-task-service';
+import { InMemoryRoutineRepository } from '../routines/in-memory-routine-repository';
+import { RoutineService } from '../routines/routine-service';
 import { InMemoryTaskRepository } from '../tasks/in-memory-task-repository';
 import { TaskService } from './task-service';
 
@@ -10,8 +10,8 @@ function makeService() {
     const clock = new NativeClock();
     const taskRepo = new InMemoryTaskRepository(clock);
     const prefsRepo = new InMemoryUserPreferencesRepository(clock);
-    const recurringTaskService = new RecurringTaskService(
-        new InMemoryRecurringTaskRepository(clock),
+    const routineService = new RoutineService(
+        new InMemoryRoutineRepository(clock),
         taskRepo,
         clock,
     );
@@ -19,7 +19,7 @@ function makeService() {
     return {
         taskRepo,
         prefsRepo,
-        service: new TaskService(taskRepo, prefsRepo, recurringTaskService, logger),
+        service: new TaskService(taskRepo, prefsRepo, routineService, logger),
     };
 }
 

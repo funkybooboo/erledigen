@@ -21,7 +21,7 @@ function makeScheduler() {
 }
 
 /** All queued (not yet due) jobs of a type. getPending() only returns jobs
- *  due NOW; future-scheduled recurring jobs are found here instead. */
+ *  due NOW; future-scheduled routine jobs are found here instead. */
 async function queuedOfType(queue: InMemoryJobQueue, type: string): Promise<Job[]> {
     const recent = await queue.findRecentByType(type, 50);
     return recent.filter(job => job.status === 'pending' || job.status === 'failed');

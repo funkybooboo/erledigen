@@ -141,7 +141,7 @@ const created: Array<{ base: string; kind: string; id: string }> = [];
  *  For day notes the tracked "id" is the DATE (that is the addressable
  *  key). */
 export function track(
-    kind: 'task' | 'project' | 'recurring' | 'tab' | 'list' | 'holiday' | 'dayNote',
+    kind: 'task' | 'project' | 'routine' | 'tab' | 'list' | 'holiday' | 'dayNote',
     id: string,
     base = '',
 ): void {
@@ -170,14 +170,14 @@ export async function createProject(
     return res.body.data;
 }
 
-export async function createRecurring(
+export async function createRoutine(
     ctx: APIRequestContext,
     input: Record<string, unknown>,
     base = '',
 ): Promise<BaseEntity> {
-    const res = await post(ctx, '/api/recurring-tasks', input, base);
-    assertCreated(res, 'recurring task');
-    created.push({ base, kind: 'recurring', id: res.body.data.id });
+    const res = await post(ctx, '/api/routines', input, base);
+    assertCreated(res, 'routine task');
+    created.push({ base, kind: 'routine', id: res.body.data.id });
     return res.body.data;
 }
 
@@ -228,8 +228,8 @@ export async function cleanup(ctx: APIRequestContext, base = ''): Promise<void> 
                 ? '/api/tasks'
                 : item.kind === 'project'
                   ? '/api/projects'
-                  : item.kind === 'recurring'
-                    ? '/api/recurring-tasks'
+                  : item.kind === 'routine'
+                    ? '/api/routines'
                     : item.kind === 'holiday'
                       ? '/api/holidays'
                       : item.kind === 'dayNote'

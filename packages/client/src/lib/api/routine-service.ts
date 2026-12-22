@@ -1,66 +1,61 @@
 import type { HttpClient, Task } from '@erledigen/shared';
 import {
-    type AdoptTaskAsRecurringInput,
-    type AdoptTaskAsRecurringResult,
+    type AdoptTaskAsRoutineInput,
+    type AdoptTaskAsRoutineResult,
     API_ROUTES,
     type ApiResponse,
-    type CreateRecurringTaskInput,
-    type RecurringTask,
-    type RecurringTaskStatsWithHistory,
-    type UpdateRecurringTaskInput,
+    type CreateRoutineInput,
+    type Routine,
+    type RoutineStatsWithHistory,
+    type UpdateRoutineInput,
 } from '@erledigen/shared';
 
 /** Instances generated for one template by the generate-all endpoint. */
 export interface GeneratedForTemplate {
-    recurringTaskId: string;
+    routineId: string;
     tasks: Task[];
 }
 
-export class RecurringTaskService {
+export class RoutineService {
     constructor(private http: HttpClient) {}
 
-    async getAll(): Promise<RecurringTask[]> {
-        const response = await this.http.get<ApiResponse<RecurringTask[]>>(
-            API_ROUTES.RECURRING_TASKS,
-        );
+    async getAll(): Promise<Routine[]> {
+        const response = await this.http.get<ApiResponse<Routine[]>>(API_ROUTES.ROUTINES);
         return response.data;
     }
 
-    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
-        const response = await this.http.post<ApiResponse<RecurringTask>>(
-            API_ROUTES.RECURRING_TASKS,
-            input,
-        );
+    async create(input: CreateRoutineInput): Promise<Routine> {
+        const response = await this.http.post<ApiResponse<Routine>>(API_ROUTES.ROUTINES, input);
         return response.data;
     }
 
-    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask> {
-        const response = await this.http.put<ApiResponse<RecurringTask>>(
-            API_ROUTES.RECURRING_TASK_BY_ID(id),
+    async update(id: string, input: UpdateRoutineInput): Promise<Routine> {
+        const response = await this.http.put<ApiResponse<Routine>>(
+            API_ROUTES.ROUTINE_BY_ID(id),
             input,
         );
         return response.data;
     }
 
     async delete(id: string): Promise<void> {
-        await this.http.delete<ApiResponse<{ id: string }>>(API_ROUTES.RECURRING_TASK_BY_ID(id));
+        await this.http.delete<ApiResponse<{ id: string }>>(API_ROUTES.ROUTINE_BY_ID(id));
     }
 
     /** Generate missing instances for one template in a date range. */
     async generate(id: string, startDate: string, endDate: string): Promise<Task[]> {
         const response = await this.http.post<ApiResponse<Task[]>>(
-            API_ROUTES.RECURRING_TASK_GENERATE(id),
+            API_ROUTES.ROUTINE_GENERATE(id),
             { startDate, endDate },
         );
         return response.data;
     }
 
     /** Adopt an existing task as the first instance of a new template
-     *  (the Make recurring toggle in the task detail modal). Returns the
+     *  (the Make routine toggle in the task detail modal). Returns the
      *  new template, the stamped task, and the generated instances. */
-    async adopt(input: AdoptTaskAsRecurringInput): Promise<AdoptTaskAsRecurringResult> {
-        const response = await this.http.post<ApiResponse<AdoptTaskAsRecurringResult>>(
-            API_ROUTES.RECURRING_TASKS_ADOPT,
+    async adopt(input: AdoptTaskAsRoutineInput): Promise<AdoptTaskAsRoutineResult> {
+        const response = await this.http.post<ApiResponse<AdoptTaskAsRoutineResult>>(
+            API_ROUTES.ROUTINES_ADOPT,
             input,
         );
         return response.data;
@@ -68,9 +63,9 @@ export class RecurringTaskService {
 
     /** Streak stats for one template (recomputed server-side on read),
      *  including the completedDates heatmap history. */
-    async getStats(id: string): Promise<RecurringTaskStatsWithHistory> {
-        const response = await this.http.get<ApiResponse<RecurringTaskStatsWithHistory>>(
-            API_ROUTES.RECURRING_TASK_STATS(id),
+    async getStats(id: string): Promise<RoutineStatsWithHistory> {
+        const response = await this.http.get<ApiResponse<RoutineStatsWithHistory>>(
+            API_ROUTES.ROUTINE_STATS(id),
         );
         return response.data;
     }
@@ -81,7 +76,7 @@ export class RecurringTaskService {
      */
     async generateAll(startDate: string, endDate: string): Promise<GeneratedForTemplate[]> {
         const response = await this.http.post<ApiResponse<GeneratedForTemplate[]>>(
-            API_ROUTES.RECURRING_TASKS_GENERATE_ALL,
+            API_ROUTES.ROUTINES_GENERATE_ALL,
             { startDate, endDate },
         );
         return response.data;

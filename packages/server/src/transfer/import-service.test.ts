@@ -25,8 +25,8 @@ import { SqliteUserPreferencesRepository } from '../preferences/sqlite-user-pref
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
 import { InMemoryProjectRepository } from '../projects/in-memory-project-repository';
 import { SqliteProjectRepository } from '../projects/sqlite-project-repository';
-import { InMemoryRecurringTaskRepository } from '../routines/in-memory-recurring-task-repository';
-import { SqliteRecurringTaskRepository } from '../routines/sqlite-recurring-task-repository';
+import { InMemoryRoutineRepository } from '../routines/in-memory-routine-repository';
+import { SqliteRoutineRepository } from '../routines/sqlite-routine-repository';
 import { InMemorySomedayListRepository } from '../someday/in-memory-someday-list-repository';
 import { InMemorySomedayTabRepository } from '../someday/in-memory-someday-tab-repository';
 import { SqliteSomedayListRepository } from '../someday/sqlite-someday-list-repository';
@@ -68,7 +68,7 @@ function makeInMemoryWiring(): Wiring {
     const tabRepo = new InMemorySomedayTabRepository(clock);
     const listRepo = new InMemorySomedayListRepository(clock);
     const projectRepo = new InMemoryProjectRepository(clock);
-    const recurringRepo = new InMemoryRecurringTaskRepository(clock);
+    const routineRepo = new InMemoryRoutineRepository(clock);
     const holidayRepo = new InMemoryHolidayRepository(clock);
     const dayNoteRepo = new InMemoryDayNoteRepository(clock);
     const preferencesRepo = new InMemoryUserPreferencesRepository(clock);
@@ -77,7 +77,7 @@ function makeInMemoryWiring(): Wiring {
         tabRepo,
         listRepo,
         projectRepo,
-        recurringRepo,
+        routineRepo,
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
@@ -96,7 +96,7 @@ function makeInMemoryWiring(): Wiring {
                 tabRepo,
                 listRepo,
                 projectRepo,
-                recurringRepo,
+                routineRepo,
                 holidayRepo,
                 dayNoteRepo,
                 preferencesRepo,
@@ -115,7 +115,7 @@ function makeSqliteWiring(): Wiring {
     const tabRepo = new SqliteSomedayTabRepository(connection.db, clock);
     const listRepo = new SqliteSomedayListRepository(connection.db, clock);
     const projectRepo = new SqliteProjectRepository(connection.db, clock);
-    const recurringRepo = new SqliteRecurringTaskRepository(connection.db, clock);
+    const routineRepo = new SqliteRoutineRepository(connection.db, clock);
     const holidayRepo = new SqliteHolidayRepository(connection.db, clock);
     const dayNoteRepo = new SqliteDayNoteRepository(connection.db, clock);
     const preferencesRepo = new SqliteUserPreferencesRepository(connection.db, clock);
@@ -124,7 +124,7 @@ function makeSqliteWiring(): Wiring {
         tabRepo,
         listRepo,
         projectRepo,
-        recurringRepo,
+        routineRepo,
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
@@ -144,7 +144,7 @@ function makeSqliteWiring(): Wiring {
                 tabRepo,
                 listRepo,
                 projectRepo,
-                recurringRepo,
+                routineRepo,
                 holidayRepo,
                 dayNoteRepo,
                 preferencesRepo,
@@ -166,13 +166,13 @@ async function buildSnapshot(wiring: Wiring): Promise<ExportSnapshot> {
     const prefs = await wiring.preferencesRepo.get();
     const snapshot: ExportSnapshot = {
         format: 'erledigen-export',
-        version: 2,
+        version: 3,
         exportedAt: clock.timestamp(),
         tasks: [...(await wiring.taskRepo.find()), ...(await wiring.taskRepo.findDeleted())],
         somedayTabs: [],
         somedayLists: [],
         projects: [],
-        recurringTasks: [],
+        routines: [],
         holidays: [],
         dayNotes: [],
         userPreferences: { ...prefs, theme: 'dark' },
@@ -211,13 +211,13 @@ for (const [name, makeWiring] of [
             await wiring.service.restore(
                 JSON.stringify({
                     format: 'erledigen-export',
-                    version: 2,
+                    version: 3,
                     exportedAt: clock.timestamp(),
                     tasks: [],
                     somedayTabs: [],
                     somedayLists: [],
                     projects: [],
-                    recurringTasks: [],
+                    routines: [],
                     holidays: [],
                     userPreferences: await wiring.preferencesRepo.get(),
                 }),
@@ -250,7 +250,7 @@ for (const [name, makeWiring] of [
                     new InMemorySomedayTabRepository(clock),
                     new InMemorySomedayListRepository(clock),
                     new InMemoryProjectRepository(clock),
-                    new InMemoryRecurringTaskRepository(clock),
+                    new InMemoryRoutineRepository(clock),
                     new InMemoryHolidayRepository(clock),
                     new InMemoryDayNoteRepository(clock),
                     wiring.preferencesRepo,
@@ -261,7 +261,7 @@ for (const [name, makeWiring] of [
                     new InMemorySomedayTabRepository(clock),
                     new InMemorySomedayListRepository(clock),
                     new InMemoryProjectRepository(clock),
-                    new InMemoryRecurringTaskRepository(clock),
+                    new InMemoryRoutineRepository(clock),
                     new InMemoryHolidayRepository(clock),
                     new InMemoryDayNoteRepository(clock),
                     wiring.preferencesRepo,
@@ -380,7 +380,7 @@ describe('ImportService (sqlite transaction atomicity)', () => {
         const tabRepo = new SqliteSomedayTabRepository(connection.db, clock);
         const listRepo = new SqliteSomedayListRepository(connection.db, clock);
         const projectRepo = new SqliteProjectRepository(connection.db, clock);
-        const recurringRepo = new SqliteRecurringTaskRepository(connection.db, clock);
+        const routineRepo = new SqliteRoutineRepository(connection.db, clock);
         const holidayRepo = new SqliteHolidayRepository(connection.db, clock);
         const dayNoteRepo = new SqliteDayNoteRepository(connection.db, clock);
         const prefsRepo = new SqliteUserPreferencesRepository(connection.db, clock);
@@ -388,13 +388,13 @@ describe('ImportService (sqlite transaction atomicity)', () => {
         const keeper = await taskRepo.create({ text: 'Survivor', date: null });
         const snapshot: ExportSnapshot = {
             format: 'erledigen-export',
-            version: 2,
+            version: 3,
             exportedAt: clock.timestamp(),
             tasks: [...(await taskRepo.find()), ...(await taskRepo.findDeleted())],
             somedayTabs: [],
             somedayLists: [],
             projects: [],
-            recurringTasks: [],
+            routines: [],
             holidays: [],
             dayNotes: [],
             userPreferences: await prefsRepo.get(),
@@ -411,7 +411,7 @@ describe('ImportService (sqlite transaction atomicity)', () => {
             tabRepo,
             listRepo,
             projectRepo,
-            recurringRepo,
+            routineRepo,
             holidayRepo,
             dayNoteRepo,
             {

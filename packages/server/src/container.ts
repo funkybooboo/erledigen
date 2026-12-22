@@ -61,10 +61,10 @@ import { InMemoryProjectRepository } from './projects/in-memory-project-reposito
 import type { ProjectRepository } from './projects/project-repository';
 import { ProjectService } from './projects/project-service';
 import { SqliteProjectRepository } from './projects/sqlite-project-repository';
-import { InMemoryRecurringTaskRepository } from './routines/in-memory-recurring-task-repository';
-import type { RecurringTaskRepository } from './routines/recurring-task-repository';
-import { RecurringTaskService } from './routines/recurring-task-service';
-import { SqliteRecurringTaskRepository } from './routines/sqlite-recurring-task-repository';
+import { InMemoryRoutineRepository } from './routines/in-memory-routine-repository';
+import type { RoutineRepository } from './routines/routine-repository';
+import { RoutineService } from './routines/routine-service';
+import { SqliteRoutineRepository } from './routines/sqlite-routine-repository';
 import { InMemorySomedayListRepository } from './someday/in-memory-someday-list-repository';
 import { InMemorySomedayTabRepository } from './someday/in-memory-someday-tab-repository';
 import type { SomedayListRepository } from './someday/someday-list-repository';
@@ -271,14 +271,14 @@ export class Container {
                 : new InMemoryProjectRepository(this.clock));
     }
 
-    #recurringTaskRepository: RecurringTaskRepository | null = null;
+    #routineRepository: RoutineRepository | null = null;
 
-    get recurringTaskRepository(): RecurringTaskRepository {
-        if (this.#recurringTaskRepository) return this.#recurringTaskRepository;
-        return (this.#recurringTaskRepository =
+    get routineRepository(): RoutineRepository {
+        if (this.#routineRepository) return this.#routineRepository;
+        return (this.#routineRepository =
             this.storageBackend === 'sqlite'
-                ? new SqliteRecurringTaskRepository(this.db, this.clock)
-                : new InMemoryRecurringTaskRepository(this.clock));
+                ? new SqliteRoutineRepository(this.db, this.clock)
+                : new InMemoryRoutineRepository(this.clock));
     }
 
     #userPreferencesRepository: UserPreferencesRepository | null = null;
@@ -299,7 +299,7 @@ export class Container {
         return (this.#taskService ??= new TaskService(
             this.taskRepository,
             this.userPreferencesRepository,
-            this.recurringTaskService,
+            this.routineService,
             this.logger,
         ));
     }
@@ -310,11 +310,11 @@ export class Container {
         return (this.#tagService ??= new TagService(this.taskRepository));
     }
 
-    #recurringTaskService: RecurringTaskService | null = null;
+    #routineService: RoutineService | null = null;
 
-    get recurringTaskService(): RecurringTaskService {
-        return (this.#recurringTaskService ??= new RecurringTaskService(
-            this.recurringTaskRepository,
+    get routineService(): RoutineService {
+        return (this.#routineService ??= new RoutineService(
+            this.routineRepository,
             this.taskRepository,
             this.clock,
         ));
@@ -377,7 +377,7 @@ export class Container {
             this.somedayTabRepository,
             this.somedayListRepository,
             this.projectRepository,
-            this.recurringTaskRepository,
+            this.routineRepository,
             this.holidayRepository,
             this.dayNoteRepository,
             this.userPreferencesRepository,
@@ -402,7 +402,7 @@ export class Container {
                       new SqliteSomedayTabRepository(this.db, this.clock),
                       new SqliteSomedayListRepository(this.db, this.clock),
                       new SqliteProjectRepository(this.db, this.clock),
-                      new SqliteRecurringTaskRepository(this.db, this.clock),
+                      new SqliteRoutineRepository(this.db, this.clock),
                       new SqliteHolidayRepository(this.db, this.clock),
                       new SqliteDayNoteRepository(this.db, this.clock),
                       new SqliteUserPreferencesRepository(this.db, this.clock),
@@ -412,7 +412,7 @@ export class Container {
                       this.somedayTabRepository,
                       this.somedayListRepository,
                       this.projectRepository,
-                      this.recurringTaskRepository,
+                      this.routineRepository,
                       this.holidayRepository,
                       this.dayNoteRepository,
                       this.userPreferencesRepository,
@@ -491,7 +491,7 @@ export class Container {
         }));
     }
 
-    /** The recurring-job scheduler: chain-schedules rollover and purge
+    /** The routine-job scheduler: chain-schedules rollover and purge
      *  from the user's preferences (ADR-002). */
     #jobScheduler: JobScheduler | null = null;
 

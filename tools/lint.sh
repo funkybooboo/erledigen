@@ -99,21 +99,29 @@ while IFS= read -r line; do
 done < <(grep -rn 'grep -c' tools/ .githooks/ 2>/dev/null | grep -E '\$\(|=[^=]' | grep -v '|| true')
 [ $_bad -eq 0 ] && ok "no unguarded grep -c in error-exit contexts"
 
-# 5. Dead words: retired tool names must not return in living docs
-#    and scripts. Record layers (plans/, CHANGELOG.md, RULEBOOK.md)
-#    are exempt -- they name retired things verbatim, by design.
-#    Word boundaries keep "mise" out of "Promise"; this file is
+# 5. Dead words: retired tool names -- and, since the routines
+#    rename (USER-20, ADR-012), the retired vocabulary itself --
+#    must not return in living code or docs. Record layers
+#    (plans/, CHANGELOG.md, RULEBOOK.md) are exempt -- they name
+#    retired things verbatim, by design. Word boundaries keep
+#    "mise" out of "Promise" and "recurring" out of "recurrence"
+#    (the grammar's own noun) and of camelCase old-shape fixture keys
+#    (recurringTasks in version-1 snapshots -- forward-compatibility
+#    fixtures keep the retired vocabulary by design, ADR-008)
+#    (the grammar's own noun survives, ADR-012); the migrations/
+#    directory is history -- old table names live there, and 016
+#    names both sides of the rename by necessity. This file is
 #    excluded because the pattern itself carries the words.
-step "dead words (retired tools in living docs)"
+step "dead words (retired tools and vocabulary in living code)"
 _bad=0
 while IFS= read -r line; do
     fail "dead word: $line"
     _bad=1
-done < <(grep -rniE '\b(mise|storybook|husky)\b' \
-    docs README.md AGENTS.md tests/README.md devenv.nix tools .githooks \
-    package.json packages/*/package.json \
-    2>/dev/null | grep -v 'tools/lint.sh')
-[ $_bad -eq 0 ] && ok "living docs name no retired tool"
+done < <(grep -rniE '\b(mise|storybook|husky|habits?|recurring)\b' \
+    docs README.md AGENTS.md tests devenv.nix tools .githooks bruno \
+    package.json packages \
+    2>/dev/null | grep -v 'tools/lint.sh' | grep -v 'migrations/')
+[ $_bad -eq 0 ] && ok "living code and docs name no retired word"
 
 # 6. Naming (DEV-12): module files are kebab-case -- PascalCase
 #    survives only for .svelte components -- and the retired

@@ -74,7 +74,7 @@
     }
 
     // The adopt flow swaps the task's identity (first instance of a
-    // habit); re-read the live row so the modal reflects it.
+    // routine); re-read the live row so the modal reflects it.
     function refreshTask() {
         const id = task?.id;
         if (id) task = taskStore.tasks.find(t => t.id === id) ?? task;
@@ -166,8 +166,8 @@
                 <div class="info-text">{i18nStore.t('taskDetail.subTaskOf', { name: taskStore.tasks.find(t => t.id === task?.parentId)?.text ?? i18nStore.t('taskDetail.unknownTask') })}</div>
             {/if}
 
-            {#if task.recurringTaskId}
-                <div class="info-text">{i18nStore.t('taskDetail.recurringInstance')}</div>
+            {#if task.routineId}
+                <div class="info-text">{i18nStore.t('taskDetail.routineInstance')}</div>
             {:else}
                 <AdoptForm {task} onadopted={refreshTask} />
             {/if}

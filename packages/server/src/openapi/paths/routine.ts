@@ -1,5 +1,5 @@
 /**
- * OpenAPI path registrations: recurring tasks (templates, generation, stats).
+ * OpenAPI path registrations: routine tasks (templates, generation, stats).
  *
  * Importing this module registers these paths with the registry
  * (side-effect module; openapi/spec.ts imports it for that).
@@ -8,13 +8,13 @@
 import { z } from 'zod';
 import { registry } from '../registry';
 import {
-    AdoptTaskAsRecurringSchema,
-    CreateRecurringTaskSchema,
+    AdoptTaskAsRoutineSchema,
+    CreateRoutineSchema,
     GenerateInstancesSchema,
-    RecurringTaskSchema,
-    RecurringTaskStatsWithHistorySchema,
-    UpdateRecurringTaskSchema,
-} from '../schemas/recurring-task';
+    RoutineSchema,
+    RoutineStatsWithHistorySchema,
+    UpdateRoutineSchema,
+} from '../schemas/routine';
 import { TaskSchema } from '../schemas/task';
 import {
     deleteSuccessResponse,
@@ -23,26 +23,26 @@ import {
     validationErrorResponse,
 } from './common';
 
-// -- Recurring Tasks ------------------------------------------------------------
+// -- Routine Tasks ------------------------------------------------------------
 
-const recurringTaskDataResponse = {
-    description: 'Recurring task',
+const routineDataResponse = {
+    description: 'Routine task',
     content: {
-        'application/json': { schema: z.object({ data: RecurringTaskSchema }) },
+        'application/json': { schema: z.object({ data: RoutineSchema }) },
     },
 } as const;
 
 registry.registerPath({
     method: 'get',
-    path: '/api/recurring-tasks',
-    summary: 'List recurring task templates',
-    operationId: 'listRecurringTasks',
+    path: '/api/routines',
+    summary: 'List routine task templates',
+    operationId: 'listRoutines',
     responses: {
         200: {
-            description: 'List of recurring tasks',
+            description: 'List of routine tasks',
             content: {
                 'application/json': {
-                    schema: z.object({ data: z.array(RecurringTaskSchema) }),
+                    schema: z.object({ data: z.array(RoutineSchema) }),
                 },
                 'text/plain': { schema: z.string() },
             },
@@ -52,33 +52,33 @@ registry.registerPath({
 
 registry.registerPath({
     method: 'post',
-    path: '/api/recurring-tasks',
-    summary: 'Create a recurring task template',
-    operationId: 'createRecurringTask',
+    path: '/api/routines',
+    summary: 'Create a routine task template',
+    operationId: 'createRoutine',
     request: {
         body: {
             required: true,
-            content: { 'application/json': { schema: CreateRecurringTaskSchema } },
+            content: { 'application/json': { schema: CreateRoutineSchema } },
         },
     },
     responses: {
-        201: recurringTaskDataResponse,
+        201: routineDataResponse,
         400: validationErrorResponse,
     },
 });
 
 registry.registerPath({
     method: 'post',
-    path: '/api/recurring-tasks/adopt',
+    path: '/api/routines/adopt',
     summary:
-        'Adopt an existing task as the first instance of a new template (the Make recurring toggle)',
-    operationId: 'adoptTaskAsRecurring',
+        'Adopt an existing task as the first instance of a new template (the Make routine toggle)',
+    operationId: 'adoptTaskAsRoutine',
     description:
         'Creates a template from the task (text/notes/tags/rollover), stamps the task itself as the template first instance (never deleted or duplicated), and generates the remaining occurrences from the schedule start (the task date, or today for a Someday task). Rejects 409 when the task already belongs to a template.',
     request: {
         body: {
             required: true,
-            content: { 'application/json': { schema: AdoptTaskAsRecurringSchema } },
+            content: { 'application/json': { schema: AdoptTaskAsRoutineSchema } },
         },
     },
     responses: {
@@ -88,7 +88,7 @@ registry.registerPath({
                 'application/json': {
                     schema: z.object({
                         data: z.object({
-                            recurringTask: RecurringTaskSchema,
+                            routine: RoutineSchema,
                             task: TaskSchema,
                             tasks: z.array(TaskSchema),
                         }),
@@ -103,51 +103,51 @@ registry.registerPath({
 
 registry.registerPath({
     method: 'get',
-    path: '/api/recurring-tasks/{id}',
-    summary: 'Get a recurring task by ID',
-    operationId: 'getRecurringTask',
+    path: '/api/routines/{id}',
+    summary: 'Get a routine task by ID',
+    operationId: 'getRoutine',
     request: { params: idParams },
     responses: {
-        200: recurringTaskDataResponse,
+        200: routineDataResponse,
         404: notFoundResponse,
     },
 });
 
 registry.registerPath({
     method: 'put',
-    path: '/api/recurring-tasks/{id}',
-    summary: 'Update a recurring task template',
-    operationId: 'updateRecurringTask',
+    path: '/api/routines/{id}',
+    summary: 'Update a routine task template',
+    operationId: 'updateRoutine',
     request: {
         params: idParams,
         body: {
             required: true,
-            content: { 'application/json': { schema: UpdateRecurringTaskSchema } },
+            content: { 'application/json': { schema: UpdateRoutineSchema } },
         },
     },
     responses: {
-        200: recurringTaskDataResponse,
+        200: routineDataResponse,
         404: notFoundResponse,
     },
 });
 
 registry.registerPath({
     method: 'delete',
-    path: '/api/recurring-tasks/{id}',
-    summary: 'Delete a recurring task template',
-    operationId: 'deleteRecurringTask',
+    path: '/api/routines/{id}',
+    summary: 'Delete a routine task template',
+    operationId: 'deleteRoutine',
     request: { params: idParams },
     responses: {
-        200: deleteSuccessResponse('Recurring task deleted'),
+        200: deleteSuccessResponse('Routine task deleted'),
         404: notFoundResponse,
     },
 });
 
 registry.registerPath({
     method: 'post',
-    path: '/api/recurring-tasks/{id}/generate',
+    path: '/api/routines/{id}/generate',
     summary: 'Generate task instances for a date range',
-    operationId: 'generateRecurringTaskInstances',
+    operationId: 'generateRoutineInstances',
     request: {
         params: idParams,
         body: {
@@ -169,9 +169,9 @@ registry.registerPath({
 
 registry.registerPath({
     method: 'post',
-    path: '/api/recurring-tasks/generate-all',
+    path: '/api/routines/generate-all',
     summary: 'Generate missing instances for every template in a date range',
-    operationId: 'generateAllRecurringTaskInstances',
+    operationId: 'generateAllRoutineInstances',
     request: {
         body: {
             required: true,
@@ -187,7 +187,7 @@ registry.registerPath({
                     schema: z.object({
                         data: z.array(
                             z.object({
-                                recurringTaskId: z.string(),
+                                routineId: z.string(),
                                 tasks: z.array(TaskSchema),
                             }),
                         ),
@@ -201,17 +201,17 @@ registry.registerPath({
 
 registry.registerPath({
     method: 'get',
-    path: '/api/recurring-tasks/{id}/stats',
+    path: '/api/routines/{id}/stats',
     summary:
         'Streak stats for one template (recomputed from its instances on read), plus the completedDates heatmap history',
-    operationId: 'getRecurringTaskStats',
+    operationId: 'getRoutineStats',
     request: { params: idParams },
     responses: {
         200: {
             description: 'Streak stats',
             content: {
                 'application/json': {
-                    schema: z.object({ data: RecurringTaskStatsWithHistorySchema }),
+                    schema: z.object({ data: RoutineStatsWithHistorySchema }),
                 },
             },
         },

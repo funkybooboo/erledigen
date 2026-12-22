@@ -44,13 +44,13 @@ export const API_ROUTES = {
     PROJECTS: '/api/projects',
     PROJECT_BY_ID: (id: string) => `/api/projects/${id}`,
 
-    // Recurring tasks
-    RECURRING_TASKS: '/api/recurring-tasks',
-    RECURRING_TASKS_ADOPT: '/api/recurring-tasks/adopt',
-    RECURRING_TASK_BY_ID: (id: string) => `/api/recurring-tasks/${id}`,
-    RECURRING_TASK_GENERATE: (id: string) => `/api/recurring-tasks/${id}/generate`,
-    RECURRING_TASKS_GENERATE_ALL: '/api/recurring-tasks/generate-all',
-    RECURRING_TASK_STATS: (id: string) => `/api/recurring-tasks/${id}/stats`,
+    // Routine tasks
+    ROUTINES: '/api/routines',
+    ROUTINES_ADOPT: '/api/routines/adopt',
+    ROUTINE_BY_ID: (id: string) => `/api/routines/${id}`,
+    ROUTINE_GENERATE: (id: string) => `/api/routines/${id}/generate`,
+    ROUTINES_GENERATE_ALL: '/api/routines/generate-all',
+    ROUTINE_STATS: (id: string) => `/api/routines/${id}/stats`,
 
     // Tags
     TAGS: '/api/tags',
@@ -74,11 +74,11 @@ export const API_ROUTES = {
     TASK_ROUTE_PATTERN: '/api/tasks/:id',
     TASK_RESTORE_PATTERN: '/api/tasks/:id/restore',
     PROJECT_ROUTE_PATTERN: '/api/projects/:id',
-    RECURRING_TASK_ROUTE_PATTERN: '/api/recurring-tasks/:id',
-    RECURRING_TASKS_ADOPT_PATTERN: '/api/recurring-tasks/adopt',
-    RECURRING_TASK_GENERATE_PATTERN: '/api/recurring-tasks/:id/generate',
-    RECURRING_TASK_GENERATE_ALL_PATTERN: '/api/recurring-tasks/generate-all',
-    RECURRING_TASK_STATS_PATTERN: '/api/recurring-tasks/:id/stats',
+    ROUTINE_ROUTE_PATTERN: '/api/routines/:id',
+    ROUTINES_ADOPT_PATTERN: '/api/routines/adopt',
+    ROUTINE_GENERATE_PATTERN: '/api/routines/:id/generate',
+    ROUTINE_GENERATE_ALL_PATTERN: '/api/routines/generate-all',
+    ROUTINE_STATS_PATTERN: '/api/routines/:id/stats',
     SOMEDAY_TAB_ROUTE_PATTERN: '/api/someday-tabs/:id',
     SOMEDAY_LIST_ROUTE_PATTERN: '/api/someday-lists/:id',
     HOLIDAY_ROUTE_PATTERN: '/api/holidays/:id',

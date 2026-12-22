@@ -1,0 +1,368 @@
+import { expect, test } from '@playwright/test';
+import { uniq } from '../api/helpers';
+import { hydrated, SERVER_URL, todayInput, todayISO } from './util';
+
+/**
+ * Routines created through the UI are not tracked by the API-test helpers,
+ * so this spec cleans up after itself: routines by text prefix, plus the
+ * instances they generated (deleting a routine keeps existing instances).
+ */
+test.afterEach(async ({ request }) => {
+    const routinesRes = await request.get(`${SERVER_URL}/api/routines`);
+    const routines = ((await routinesRes.json()).data ?? []) as Array<{
+        id: string;
+        text: string;
+    }>;
+    for (const routine of routines) {
+        if (routine.text.includes('RoutineE2E')) {
+            await request.delete(`${SERVER_URL}/api/routines/${routine.id}`);
+        }
+    }
+
+    const tasksRes = await request.get(`${SERVER_URL}/api/tasks`);
+    const tasks = ((await tasksRes.json()).data ?? []) as Array<{
+        id: string;
+        text: string;
+    }>;
+    for (const task of tasks) {
+        if (task.text.includes('RoutineE2E')) {
+            await request.delete(`${SERVER_URL}/api/tasks/${task.id}`);
+        }
+    }
+});
+
+test.describe('natural-language routines from the inline input', () => {
+    test('"every other day" creates a routine and materializes today\'s instance', async ({
+        page,
+    }) => {
+        const text = uniq('RoutineE2E Water fern');
+        const input = await todayInput(page);
+
+        // The live hint appears while typing the recurrence phrase.
+        await input.fill(`${text} every other day`);
+        await expect(page.locator('.recur-hint')).toHaveText(/Every other day/);
+
+        await input.press('Enter');
+
+        // A notification confirms the routine was created (4s auto-dismiss,
+        // so assert it first -- before waiting on the instance render).
+        await expect(page.getByText('Routine created -- Every other day')).toBeVisible({
+            timeout: 3000,
+        });
+
+        // Today's instance renders immediately (generated via HTTP and ingested).
+        await expect(page.locator('.day-section.today').getByText(text)).toBeVisible();
+
+        // The hint is gone and the input is cleared.
+        await expect(page.locator('.recur-hint')).toHaveCount(0);
+        await expect(input).toHaveValue('');
+
+        // The routine exists on the server with the parsed schedule.
+        const res = await page.request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{
+            text: string;
+            frequency: string;
+            interval: number;
+        }>;
+        const routine = routines.find(h => h.text === text);
+        expect(routine).toBeDefined();
+        expect(routine?.frequency).toBe('daily');
+        expect(routine?.interval).toBe(2);
+    });
+
+    test('"every friday at 4:00pm" parses weekday and time', async ({ page, request }) => {
+        const text = uniq('RoutineE2E Deploy');
+        const input = await todayInput(page);
+
+        await input.fill(`${text} every friday at 4:00pm`);
+        await expect(page.locator('.recur-hint')).toHaveText(/Every Friday at 4:00pm/);
+        await input.press('Enter');
+
+        // Wait for the app-visible creation signal before reading server
+        // state -- press() returns before the async submit handler's POST
+        // completes, so fetching immediately races the create.
+        await expect(page.getByText('Routine created --')).toBeVisible({ timeout: 3000 });
+
+        // Even when today is not a Friday, the routine exists with the right
+        // schedule (no instance today is expected).
+        const res = await request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{
+            text: string;
+            daysOfWeek: number[] | null;
+            startTime: string | null;
+        }>;
+        const routine = routines.find(h => h.text === text);
+        expect(routine?.daysOfWeek).toEqual([5]);
+        expect(routine?.startTime).toBe('16:00');
+    });
+
+    test('generate-all is idempotent -- no duplicate instances', async ({ request }) => {
+        const text = uniq('RoutineE2E Idempotent');
+        const createRes = await request.post(`${SERVER_URL}/api/routines`, {
+            data: {
+                text,
+                frequency: 'daily',
+                startDate: todayISO(),
+            },
+        });
+        expect(createRes.status()).toBe(201);
+        const routine = (await createRes.json()).data as { id: string };
+
+        const first = await request.post(`${SERVER_URL}/api/routines/generate-all`, {
+            data: { startDate: todayISO(), endDate: todayISO() },
+        });
+        const firstBody = (await first.json()).data as Array<{ routineId: string }>;
+        expect(firstBody.some(g => g.routineId === routine.id)).toBe(true);
+
+        const second = await request.post(`${SERVER_URL}/api/routines/generate-all`, {
+            data: { startDate: todayISO(), endDate: todayISO() },
+        });
+        const secondBody = (await second.json()).data as Array<{ routineId: string }>;
+        expect(secondBody.some(g => g.routineId === routine.id)).toBe(false);
+    });
+});
+
+test.describe('routines modal management', () => {
+    test('create, edit, and delete a routine from the modal', async ({ page }) => {
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        await expect(dialog).toBeVisible();
+
+        // Create via the form -- typing a recurrence phrase prefills the schedule.
+        const text = uniq('RoutineE2E Stretch');
+        await dialog.getByLabel('New routine').click();
+        await dialog.getByLabel('Routine name').fill(`${text} every day at 7am`);
+        await expect(dialog.locator('.recur-hint')).toHaveText(/Every day at 7:00am/);
+        // The phrase preselected "Daily" via the live parse.
+        await expect(dialog.getByLabel('Repeats')).toHaveValue('daily');
+        await dialog.getByRole('button', { name: 'Create' }).click();
+
+        // The routine card lists the human-readable schedule.
+        const card = dialog.locator('.routine-card', { hasText: text });
+        await expect(card).toBeVisible();
+        await expect(card.locator('.routine-freq')).toHaveText('Every day at 7:00am');
+
+        // Edit: change the schedule via the form.
+        await card.getByLabel('Edit routine').click();
+        await dialog.getByLabel('Routine name').fill(`${text} every week`);
+        await dialog.getByRole('button', { name: 'Save' }).click();
+        await expect(card.locator('.routine-freq')).toHaveText('Every week');
+
+        // Delete (default deleteConfirmation setting deletes immediately).
+        await card.getByLabel('Delete routine').click();
+        await expect(card).toHaveCount(0);
+    });
+});
+
+test.describe('weekday and weekend routines', () => {
+    test('"every weekday" creates a Mon-Fri routine', async ({ page, request }) => {
+        const text = uniq('RoutineE2E WeekdayGym');
+        const input = await todayInput(page);
+
+        await input.fill(`${text} every weekday`);
+        await expect(page.locator('.recur-hint')).toHaveText(/Weekdays/);
+        await input.press('Enter');
+
+        await expect(page.getByText('Routine created -- Weekdays')).toBeVisible({ timeout: 3000 });
+
+        const res = await request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{
+            text: string;
+            frequency: string;
+            daysOfWeek: number[] | null;
+        }>;
+        const routine = routines.find(h => h.text === text);
+        expect(routine?.frequency).toBe('daily');
+        expect(routine?.daysOfWeek).toEqual([1, 2, 3, 4, 5]);
+    });
+
+    test('"every weekend" creates a Sat-Sun routine', async ({ page, request }) => {
+        const text = uniq('RoutineE2E WeekendBrunch');
+        const input = await todayInput(page);
+
+        await input.fill(`${text} every weekend`);
+        await expect(page.locator('.recur-hint')).toHaveText(/Weekends/);
+        await input.press('Enter');
+
+        await expect(page.getByText('Routine created -- Weekends')).toBeVisible({ timeout: 3000 });
+
+        const res = await request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{
+            text: string;
+            daysOfWeek: number[] | null;
+        }>;
+        const routine = routines.find(h => h.text === text);
+        expect(routine?.daysOfWeek).toEqual([0, 6]);
+    });
+});
+
+test.describe('streak stats', () => {
+    test('completing an instance shows a streak in the Routines modal', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E Streaky');
+        const today = todayISO();
+
+        // Create the routine + today's instance and complete it, straight
+        // through the API (the UI paths are covered above).
+        const createRes = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: today },
+        });
+        expect(createRes.status()).toBe(201);
+        const routine = (await createRes.json()).data as { id: string };
+
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: today, endDate: today },
+        });
+        const instances = (await gen.json()).data as Array<{ id: string }>;
+        expect(instances).toHaveLength(1);
+
+        const complete = await request.put(`${SERVER_URL}/api/tasks/${instances[0]?.id}`, {
+            data: { completed: true },
+        });
+        expect(complete.status()).toBe(200);
+
+        // The stats endpoint reflects the completed instance.
+        const statsRes = await request.get(`${SERVER_URL}/api/routines/${routine.id}/stats`);
+        expect((await statsRes.json()).data.currentStreak).toBe(1);
+
+        // The Routines modal renders the streak badge.
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+        await expect(card).toBeVisible();
+        await expect(card.locator('[data-testid="routine-streak"]')).toHaveText('1');
+        await expect(card.locator('.meta-stat', { hasText: '1 done' })).toBeVisible();
+        await expect(card.locator('.meta-stat', { hasText: `last ${today}` })).toBeVisible();
+    });
+
+    test('routine detail shows the stats bar and the completion heatmap', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E Heatmap');
+        const today = todayISO();
+
+        // Routine + one completed instance, straight through the API.
+        const createRes = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: today },
+        });
+        const routine = (await createRes.json()).data as { id: string };
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: today, endDate: today },
+        });
+        const instance = (await gen.json()).data[0] as { id: string };
+        await request.put(`${SERVER_URL}/api/tasks/${instance.id}`, {
+            data: { completed: true },
+        });
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+
+        // The routine's name is a button that opens the read-only detail.
+        await card
+            .getByRole('button', { name: `View routine detail and heatmap for ${text}` })
+            .click();
+
+        const detail = dialog.locator('[data-testid="routine-detail"]');
+        await expect(detail).toBeVisible();
+        await expect(detail.locator('[data-testid="routine-streak"]')).toHaveText('1');
+
+        // The year grid renders with exactly one lit cell (today) --
+        // scoped to the grid body so the 5 legend swatches are excluded.
+        await expect(detail.locator('.grid-body .cell')).toHaveCount(53 * 7);
+        await expect(detail.locator('.grid-body .cell.level-1')).toHaveCount(1);
+
+        // Back returns to the list; edit/delete stay on the rows.
+        await detail.getByLabel('Back to routines list').click();
+        await expect(detail).toHaveCount(0);
+        await expect(card).toBeVisible();
+    });
+});
+
+test.describe('command palette /add', () => {
+    test('"/add <text> every day" creates a routine from the palette', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E PalRead');
+        await hydrated(page);
+
+        await page.keyboard.press('/');
+        const search = page.getByRole('dialog', { name: 'Search', exact: true });
+        await expect(search).toBeVisible();
+
+        // Typing the command shows the /add row with a live routine hint.
+        await search.getByLabel('Search tasks').fill(`/add ${text} every day`);
+        await expect(search.locator('.result-text')).toHaveText(`/add ${text} every day`);
+        await expect(search.locator('.command-hint')).toHaveText(/Every day/);
+
+        await search.getByLabel('Search tasks').press('Enter');
+
+        // The modal closes and the routine is confirmed + materialized.
+        await expect(search).toBeHidden();
+        await expect(page.getByText('Routine created -- Every day')).toBeVisible({ timeout: 3000 });
+        await expect(page.locator('.day-section.today').getByText(text)).toBeVisible();
+
+        const res = await request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{ text: string }>;
+        expect(routines.some(h => h.text === text)).toBe(true);
+    });
+});
+
+test.describe('make routine (adopt from task detail)', () => {
+    test('promoting a task shows the schedule form, stamps the task, and creates the routine', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E Promote');
+        const createRes = await request.post(`${SERVER_URL}/api/tasks`, {
+            data: { text, date: todayISO() },
+        });
+        const task = ((await createRes.json()) as { data: { id: string } }).data;
+
+        await hydrated(page);
+        const row = page.locator('.task-row', { hasText: text }).first();
+        await row.getByRole('button', { name: 'Task details' }).click();
+        const detail = page.getByRole('dialog', { name: 'Task Details', exact: true });
+        await expect(detail).toBeVisible();
+
+        // The disclosure opens the shared schedule form.
+        await detail.getByRole('button', { name: 'Make routine' }).click();
+        const form = detail.locator('[data-testid="make-routine-form"]');
+        await expect(form).toBeVisible();
+        await form.getByLabel('Repeats').selectOption('weekly');
+
+        // Confirming adopts: notification, the badge flips to instance
+        // state, and the disclosure disappears.
+        await detail.getByRole('button', { name: 'Make routine' }).click();
+        await expect(page.getByText('is now a routine')).toBeVisible({ timeout: 3000 });
+        await expect(detail.getByText('This task belongs to a routine')).toBeVisible();
+        await expect(detail.getByRole('button', { name: 'Make routine' })).toHaveCount(0);
+
+        // The server holds the template (weekly, started today) and the
+        // task is stamped as its first instance.
+        const routines = (await (await request.get(`${SERVER_URL}/api/routines`)).json())
+            .data as Array<{ text: string; frequency: string; startDate: string }>;
+        const routine = routines.find(h => h.text === text);
+        expect(routine?.frequency).toBe('weekly');
+        expect(routine?.startDate).toBe(todayISO());
+
+        const updated = (await (await request.get(`${SERVER_URL}/api/tasks/${task.id}`)).json())
+            .data as { routineId: string | null; instanceDate: string | null };
+        expect(updated.routineId).not.toBeNull();
+        expect(updated.instanceDate).toBe(todayISO());
+
+        // The routine lists in the Routines modal.
+        await page.keyboard.press('Escape');
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        await expect(dialog.locator('.routine-card', { hasText: text })).toBeVisible();
+    });
+});

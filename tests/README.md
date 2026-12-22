@@ -37,8 +37,8 @@ Covers, per resource:
   negotiation.
 - **projects** -- CRUD, auto-generated tag, `hillPosition` validation
   (integer 0-100), the dormant `dependsOn` field stripped from the
-  public task update API, validation.- **recurring-tasks** -- CRUD, generate-instances (daily/interval), the
-  idempotent `generate-all` bulk endpoint, per-habit stats, weekday/weekend
+  public task update API, validation.- **routines** -- CRUD, generate-instances (daily/interval), the
+  idempotent `generate-all` bulk endpoint, per-routine stats, weekday/weekend
   schedules (`daysOfWeek`), validation (frequency enum, ISO date,
   interval/day bounds), 404 paths.
 - **someday-tabs + someday-lists** (v0.16.0, USER-16) -- CRUD, validation
@@ -61,7 +61,7 @@ Covers, per resource:
   replace incl. preferences, ids kept; invalid snapshot/dangling reference
   400s with nothing written; version-1 documents map forward onto the
   v2 model -- ADR-026), additive Todoist CSV (labels/priorities/
-  subtasks, recurring-date warnings), Things 3 JSON (completed/canceled,
+  subtasks, routine-date warnings), Things 3 JSON (completed/canceled,
   canceled lands in trash), iCal (timed + all-day), generic CSV (index-based
   `mapping` param + auto-detect round-trip of our own export), unknown
   format 400.
@@ -100,9 +100,9 @@ Covers:
   delete + Undo notification + restore, `Ctrl+Z` undo, detail-modal tag editing,
   tag-chip colors (auto-assigned pastel, override, priority pills), and the
   completion flash (arms on the flip, clears after the pulse).
-- **habits** -- natural-language habit creation from the inline input
+- **routines** -- natural-language routine creation from the inline input
   ("every other day", "every friday at 4:00pm", "every weekday", "every
-  weekend"), idempotent `generate-all`, Habits modal create/edit/delete,
+  weekend"), idempotent `generate-all`, Routines modal create/edit/delete,
   streak stats, `/add <text> every day` from the command palette.
 - **modals** -- Theme modal (theme change, `g a` chord, accent scheme
   applied + persisted, size/motion sections driving the root tokens),
@@ -142,7 +142,7 @@ Covers:
 - **summary** -- the v0.9.0 sections: empty-state hiding, overdue rows
   with days-late badges (completed past tasks excluded), the combined
   "Next 14 Days" deadline + holiday list with window bounds, and
-  active habit streaks.
+  active routine streaks.
 - **notes** (v0.10.0) -- live markdown everywhere: rendered task titles
   (raw text opens for editing, accessible name stays the source),
   heading titles, the has-notes indicator, the detail modal's
@@ -156,7 +156,7 @@ Covers:
   the first Tab stop, focus trap, Esc focus restore, completion state
   announcements, delete announcement through role=status), and
   `a11y.spec.ts` runs axe-core (WCAG 2.1 A/AA tags) over the page in
-  both themes and every modal (plus the Habits form, the project
+  both themes and every modal (plus the Routines form, the project
   detail board, the Someday add-group form, and stacked dialogs),
   asserting zero violations per run; the contrast token pairs are
   unit-tested in `packages/client/src/lib/contrast.test.ts`.
@@ -181,7 +181,7 @@ bun run test:e2e:no-server  # skip spawning servers; attach to an already-runnin
 
 The Playwright config spawns the server with `STORAGE_ADAPTER=memory` (never
 reusing a server on port 4000, so no state leaks from the persistent SQLite
-file) and `RATE_LIMIT_RPM=10000` (the habits cleanup deletes ~90 generated
+file) and `RATE_LIMIT_RPM=10000` (the routines cleanup deletes ~90 generated
 instances per test in a burst -- the default 600 rpm limiter would 429 those
 requests and fail later tests with phantom "missing" entities). It reuses an
 already-running client locally. In CI it starts fresh instances. The docker

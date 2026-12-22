@@ -1,7 +1,7 @@
 /**
- * Recurring task utilities
+ * Routine task utilities
  *
- * Pure functions for generating task occurrence dates from a RecurringTask
+ * Pure functions for generating task occurrence dates from a Routine
  * template. No I/O -- fully unit testable.
  *
  * All date math operates on `YYYY-MM-DD` keys via `dates/date-keys` (pure
@@ -12,10 +12,10 @@
  */
 
 import { addDays, daysBetween, splitKey, weekdayOf } from '../dates/date-keys';
-import type { RecurringTask } from '../types/recurring-task';
+import type { Routine } from '../types/routine';
 
 /**
- * Generate occurrence dates for a recurring task within a date range (inclusive).
+ * Generate occurrence dates for a routine task within a date range (inclusive).
  *
  * A date is an occurrence when it is on the template's interval grid measured
  * from `startDate` AND matches the schedule's day constraints:
@@ -24,16 +24,12 @@ import type { RecurringTask } from '../types/recurring-task';
  *   - `dayOfMonth` pins monthly schedules to that calendar day -- null keeps
  *     the start date's day-of-month.
  *
- * @param rt - The recurring task template
+ * @param rt - The routine task template
  * @param startDate - Range start, ISO 8601 YYYY-MM-DD
  * @param endDate - Range end, ISO 8601 YYYY-MM-DD
  * @returns Array of ISO 8601 date strings for each occurrence
  */
-export function generateOccurrences(
-    rt: RecurringTask,
-    startDate: string,
-    endDate: string,
-): string[] {
+export function generateOccurrences(rt: Routine, startDate: string, endDate: string): string[] {
     // Clamp effective range to the template's own start/end dates
     // (zero-padded ISO keys compare lexicographically = calendar order).
     const effectiveStart = startDate > rt.startDate ? startDate : rt.startDate;
@@ -60,7 +56,7 @@ export function generateOccurrences(
  * Returns null when no occurrence exists within a generous horizon (malformed
  * schedules only; a sane template always finds its next occurrence).
  */
-export function nextOccurrenceIso(rt: RecurringTask, afterIso: string): string | null {
+export function nextOccurrenceIso(rt: Routine, afterIso: string): string | null {
     // Guard the walk so a malformed template can never spin forever.
     const limit = addDays(afterIso, 365 * 50);
     let cursor = addDays(afterIso, 1);
@@ -82,7 +78,7 @@ export function nextOccurrenceIso(rt: RecurringTask, afterIso: string): string |
  * -- JS modulo on a negative day count (-3 % 3 === 0) would otherwise count
  * pre-start dates as on-grid and corrupt streak adjacency.
  */
-function isOccurrence(rt: RecurringTask, dateKey: string): boolean {
+function isOccurrence(rt: Routine, dateKey: string): boolean {
     if (dateKey < rt.startDate) return false;
     const interval = rt.interval > 0 ? rt.interval : 1;
     const start = rt.startDate;
@@ -123,7 +119,7 @@ function isOccurrence(rt: RecurringTask, dateKey: string): boolean {
 }
 
 /** True when the date's weekday is allowed by `daysOfWeek` (null = any day). */
-function matchesDaysOfWeek(rt: RecurringTask, dateKey: string): boolean {
+function matchesDaysOfWeek(rt: Routine, dateKey: string): boolean {
     const days = rt.daysOfWeek;
     if (!days || days.length === 0) return true;
     return days.includes(weekdayOf(dateKey));

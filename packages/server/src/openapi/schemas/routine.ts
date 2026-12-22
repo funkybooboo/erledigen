@@ -1,8 +1,8 @@
 /**
- * RecurringTask entity schemas.
+ * Routine entity schemas.
  */
 
-import type { RecurringTask } from '@erledigen/shared';
+import type { Routine } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
 import { IsoDate } from './common';
@@ -14,8 +14,8 @@ const TimeHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** Weekday numbers, 0 = Sunday (0-6). */
 const DaysOfWeek = z.array(z.number().int().min(0).max(6));
 
-export const RecurringTaskSchema = registry.register(
-    'RecurringTask',
+export const RoutineSchema = registry.register(
+    'Routine',
     z
         .object({
             id: z.string(),
@@ -40,14 +40,14 @@ export const RecurringTaskSchema = registry.register(
             createdAt: z.string(),
             updatedAt: z.string(),
         })
-        .openapi('RecurringTask'),
+        .openapi('Routine'),
 );
 
-// Parity proof: the schema's output IS the shared RecurringTask type.
-export const _parity: SchemaEquals<typeof RecurringTaskSchema, RecurringTask> = true;
+// Parity proof: the schema's output IS the shared Routine type.
+export const _parity: SchemaEquals<typeof RoutineSchema, Routine> = true;
 
-export const CreateRecurringTaskSchema = registry.register(
-    'CreateRecurringTaskInput',
+export const CreateRoutineSchema = registry.register(
+    'CreateRoutineInput',
     z
         .object({
             text: z.string().min(1).max(500),
@@ -62,19 +62,19 @@ export const CreateRecurringTaskSchema = registry.register(
             rolloverEnabled: z.boolean().optional(),
             startTime: TimeHHMM.nullable().optional(),
         })
-        .openapi('CreateRecurringTaskInput'),
+        .openapi('CreateRoutineInput'),
 );
 
-export const UpdateRecurringTaskSchema = registry.register(
-    'UpdateRecurringTaskInput',
-    CreateRecurringTaskSchema.partial().openapi('UpdateRecurringTaskInput'),
+export const UpdateRoutineSchema = registry.register(
+    'UpdateRoutineInput',
+    CreateRoutineSchema.partial().openapi('UpdateRoutineInput'),
 );
 
-/** POST /api/recurring-tasks/adopt: promote an existing task to the
+/** POST /api/routines/adopt: promote an existing task to the
  *  first instance of a new template. text/notes/tags/rollover and the
  *  schedule start all come from the task server-side. */
-export const AdoptTaskAsRecurringSchema = registry.register(
-    'AdoptTaskAsRecurringInput',
+export const AdoptTaskAsRoutineSchema = registry.register(
+    'AdoptTaskAsRoutineInput',
     z
         .object({
             taskId: z.string().min(1),
@@ -85,7 +85,7 @@ export const AdoptTaskAsRecurringSchema = registry.register(
             endDate: IsoDate.nullable().optional(),
             startTime: TimeHHMM.nullable().optional(),
         })
-        .openapi('AdoptTaskAsRecurringInput'),
+        .openapi('AdoptTaskAsRoutineInput'),
 );
 
 export const GenerateInstancesSchema = registry.register(
@@ -98,26 +98,26 @@ export const GenerateInstancesSchema = registry.register(
         .openapi('GenerateInstancesInput'),
 );
 
-const RecurringTaskStatsSchema = registry.register(
-    'RecurringTaskStats',
+const RoutineStatsSchema = registry.register(
+    'RoutineStats',
     z
         .object({
-            recurringTaskId: z.string(),
+            routineId: z.string(),
             currentStreak: z.number().int().min(0),
             longestStreak: z.number().int().min(0),
             totalCompletions: z.number().int().min(0),
             lastCompletedDate: IsoDate.nullable(),
         })
-        .openapi('RecurringTaskStats'),
+        .openapi('RoutineStats'),
 );
 
 /** The stats endpoint response: aggregates plus the derived heatmap
  *  history (completedDates is recomputed on read, never persisted).
  *  .extend() on the registered schema returns a plain ZodObject, so
  *  the extension re-registers cleanly as its own component. */
-export const RecurringTaskStatsWithHistorySchema = registry.register(
-    'RecurringTaskStatsWithHistory',
-    RecurringTaskStatsSchema.extend({
+export const RoutineStatsWithHistorySchema = registry.register(
+    'RoutineStatsWithHistory',
+    RoutineStatsSchema.extend({
         completedDates: z.array(IsoDate),
-    }).openapi('RecurringTaskStatsWithHistory'),
+    }).openapi('RoutineStatsWithHistory'),
 );

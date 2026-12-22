@@ -7,7 +7,7 @@ Two layers, use both (the full runbook is
 
 Export from Settings -> Export (JSON). It is the complete, restorable
 record of everything -- tasks including the trash, someday groups,
-projects, habits, holidays, day notes, and your settings (ADR-008).
+projects, routines, holidays, day notes, and your settings (ADR-008).
 Restoring is **replace, not merge**: the snapshot becomes the
 instance's entire data set, and the server writes a safety backup
 next to the database before wiping anything (ADR-009) -- so even a

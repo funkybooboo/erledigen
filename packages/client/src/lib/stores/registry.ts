@@ -19,7 +19,7 @@
 import { dayNoteStore } from './day-note-store.svelte';
 import { holidayStore } from './holiday-store.svelte';
 import { projectStore } from './project-store.svelte';
-import { recurringTaskStore } from './recurring-task-store.svelte';
+import { routineStore } from './routine-store.svelte';
 import { somedayListStore } from './someday-list-store.svelte';
 import { somedayTabStore } from './someday-tab-store.svelte';
 import { tagStore } from './tag-store.svelte';
@@ -36,7 +36,7 @@ const wsStores = [
     somedayListStore,
     holidayStore,
     dayNoteStore,
-    recurringTaskStore,
+    routineStore,
 ];
 
 /** Subscribe every store to the server's broadcasts. */
@@ -51,12 +51,12 @@ export function destroyAllWebSockets(): void {
 
 /** Fetch every server-backed store except preferences and tags (the
  *  layout staggers those: preferences first, then tags -- see the
- *  module comment). Recurring templates stay unloaded at boot --
- *  the Habits modal fetches them on open -- so the boot fetch set
+ *  module comment). Routine templates stay unloaded at boot --
+ *  the Routines modal fetches them on open -- so the boot fetch set
  *  matches the pre-registry behavior exactly. */
 export function fetchDataStores(): void {
     for (const store of wsStores) {
-        if (store === tagStore || store === recurringTaskStore) continue;
+        if (store === tagStore || store === routineStore) continue;
         void store.fetchAll();
     }
 }

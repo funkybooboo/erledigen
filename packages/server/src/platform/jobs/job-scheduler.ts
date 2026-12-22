@@ -1,7 +1,7 @@
 /**
- * Recurring job scheduling (v0.8.0, see ADR-002)
+ * Routine job scheduling (v0.8.0, see ADR-002)
  *
- * Keeps exactly one queued job per recurring type at any time:
+ * Keeps exactly one queued job per routine type at any time:
  *  - at startup, a missed daily run is caught up immediately (the server
  *    may have been down at the scheduled time -- a laptop that boots at
  *    9am must not wait until midnight to roll tasks over);

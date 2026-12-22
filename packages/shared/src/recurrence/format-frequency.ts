@@ -98,7 +98,7 @@ function singleDay(days: number[] | null | undefined): number | null {
 
 /**
  * Describe a bare schedule (the same shape parseRecurrence returns),
- * without needing a full RecurringTask. The sentences come from
+ * without needing a full Routine. The sentences come from
  * `phrases` (English by default; the client passes its locale's).
  */
 export function describeRecurrence(

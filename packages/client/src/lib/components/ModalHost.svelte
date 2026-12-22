@@ -2,7 +2,7 @@
     import { uiStore } from '#lib/stores/index.ts';
     import SummaryModal from './modals/SummaryModal.svelte';
     import ProjectsModal from './modals/ProjectsModal.svelte';
-    import HabitsModal from './modals/HabitsModal.svelte';
+    import RoutinesModal from './modals/RoutinesModal.svelte';
     import CalendarModal from './modals/CalendarModal.svelte';
     import SearchModal from './modals/SearchModal.svelte';
     import NotesModal from './modals/NotesModal.svelte';
@@ -25,8 +25,8 @@
     <SummaryModal onclose={close} />
 {:else if activeModal === 'projects'}
     <ProjectsModal onclose={close} />
-{:else if activeModal === 'habits'}
-    <HabitsModal onclose={close} />
+{:else if activeModal === 'routines'}
+    <RoutinesModal onclose={close} />
 {:else if activeModal === 'calendar'}
     <CalendarModal onclose={close} />
 {:else if activeModal === 'search'}

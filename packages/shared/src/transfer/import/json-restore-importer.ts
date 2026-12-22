@@ -19,7 +19,7 @@ import type { DayNote } from '../../types/day-note';
 import type { ExportSnapshot } from '../../types/export';
 import type { Holiday } from '../../types/holiday';
 import type { Project } from '../../types/project';
-import type { RecurringTask } from '../../types/recurring-task';
+import type { Routine } from '../../types/routine';
 import type { SomedayList } from '../../types/someday-list';
 import type { SomedayTab } from '../../types/someday-tab';
 import { DEFAULT_SOMEDAY_TAB_ID } from '../../types/someday-tab';
@@ -62,8 +62,8 @@ function optionalString(value: unknown): value is string | null {
     return value === null || typeof value === 'string';
 }
 
-/** A recurring template's frequency field. */
-function isRecurringFrequency(value: unknown): value is RecurringTask['frequency'] {
+/** A routine template's frequency field. */
+function isRoutineFrequency(value: unknown): value is Routine['frequency'] {
     return value === 'daily' || value === 'weekly' || value === 'monthly' || value === 'yearly';
 }
 
@@ -100,7 +100,7 @@ interface TaskRow {
     somedayListId?: unknown;
     position?: unknown;
     state?: unknown;
-    recurringTaskId?: unknown;
+    routineId?: unknown;
     instanceDate?: unknown;
     originalScheduledDate?: unknown;
     daysLate?: unknown;
@@ -153,7 +153,7 @@ interface ProjectRow {
     completedAt?: unknown;
 }
 
-interface RecurringTaskRow {
+interface RoutineRow {
     id?: unknown;
     text?: unknown;
     notes?: unknown;
@@ -270,7 +270,7 @@ function validateTask(task: unknown, index: number): Task {
     if (!optionalString(t.notes)) fail('notes must be null or a string');
     if (!optionalString(t.parentId)) fail('parentId must be null or a string');
     if (!optionalString(t.somedayListId)) fail('somedayListId must be null or a string');
-    if (!optionalString(t.recurringTaskId)) fail('recurringTaskId must be null or a string');
+    if (!optionalString(t.routineId)) fail('routineId must be null or a string');
     if (!optionalString(t.instanceDate)) fail('instanceDate must be null or a string');
     if (!optionalString(t.originalScheduledDate))
         fail('originalScheduledDate must be null or a string');
@@ -313,7 +313,7 @@ function validateTask(task: unknown, index: number): Task {
         somedayListId: t.somedayListId ?? null,
         position: t.position ?? null,
         state: isTaskState(state) ? state : null,
-        recurringTaskId: t.recurringTaskId ?? null,
+        routineId: t.routineId ?? null,
         instanceDate: t.instanceDate ?? null,
         originalScheduledDate: t.originalScheduledDate ?? null,
         daysLate: t.daysLate,
@@ -424,14 +424,14 @@ function validateProject(project: unknown, index: number): Project {
     };
 }
 
-function validateRecurringTask(rt: unknown, index: number): RecurringTask {
-    const where = `recurringTasks[${index}]`;
+function validateRoutine(rt: unknown, index: number): Routine {
+    const where = `routines[${index}]`;
     if (!isRecord(rt)) {
         throw new ImportValidationError(
-            `Invalid snapshot: ${where}: expected a recurring task object`,
+            `Invalid snapshot: ${where}: expected a routine task object`,
         );
     }
-    const r = rt as RecurringTaskRow;
+    const r = rt as RoutineRow;
     if (typeof r.id !== 'string' || r.id === '')
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: id must be a non-empty string`,
@@ -444,9 +444,9 @@ function validateRecurringTask(rt: unknown, index: number): RecurringTask {
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: tags must be an array of strings`,
         );
-    if (!isRecurringFrequency(r.frequency))
+    if (!isRoutineFrequency(r.frequency))
         throw new ImportValidationError(
-            `Invalid snapshot: ${where}: frequency must be one of the recurring frequencies`,
+            `Invalid snapshot: ${where}: frequency must be one of the routine frequencies`,
         );
     if (typeof r.interval !== 'number' || !Number.isInteger(r.interval) || r.interval < 1)
         throw new ImportValidationError(
@@ -631,7 +631,7 @@ function validateReferences(snapshot: ExportSnapshot): void {
     const taskIds = new Set(snapshot.tasks.map(t => t.id));
     const tabIds = new Set(snapshot.somedayTabs.map(t => t.id));
     const listIds = new Set(snapshot.somedayLists.map(l => l.id));
-    const recurringIds = new Set(snapshot.recurringTasks.map(r => r.id));
+    const routineIds = new Set(snapshot.routines.map(r => r.id));
 
     for (const [index, list] of snapshot.somedayLists.entries()) {
         if (!tabIds.has(list.tabId)) {
@@ -653,9 +653,9 @@ function validateReferences(snapshot: ExportSnapshot): void {
                 `Invalid snapshot: ${where}: somedayListId ${task.somedayListId} does not exist in the snapshot`,
             );
         }
-        if (task.recurringTaskId !== null && !recurringIds.has(task.recurringTaskId)) {
+        if (task.routineId !== null && !routineIds.has(task.routineId)) {
             throw new ImportValidationError(
-                `Invalid snapshot: ${where}: recurringTaskId ${task.recurringTaskId} does not exist in the snapshot`,
+                `Invalid snapshot: ${where}: routineId ${task.routineId} does not exist in the snapshot`,
             );
         }
         if (task.dependsOn !== null && !taskIds.has(task.dependsOn)) {
@@ -664,6 +664,25 @@ function validateReferences(snapshot: ExportSnapshot): void {
             );
         }
     }
+}
+
+/** Map a pre-rename routine document forward onto the version-3
+ *  model (ADR-012): `recurringTasks` becomes `routines` and task
+ *  `recurringTaskId` reads as `routineId`. The rows themselves did not
+ *  change shape -- only the collection key and the task field moved. */
+function mapV2Forward(doc: Parsed & { recurringTasks?: unknown }): Parsed {
+    if (!Array.isArray(doc.recurringTasks)) {
+        throw new ImportValidationError('Invalid snapshot: recurringTasks must be an array');
+    }
+    return {
+        ...doc,
+        routines: doc.recurringTasks,
+        tasks: (Array.isArray(doc.tasks) ? doc.tasks : []).map(task => {
+            const t = task as Record<string, unknown> & { recurringTaskId?: unknown };
+            const { recurringTaskId, ...rest } = t;
+            return { ...rest, routineId: recurringTaskId ?? null };
+        }),
+    };
 }
 
 /** Map a version-1 document forward onto the version-2 model
@@ -706,8 +725,9 @@ function mapV1Forward(doc: Parsed & { someDayGroups?: unknown }, exportedAt: str
 export class JsonRestoreImporter implements Importer<ExportSnapshot> {
     readonly format = 'json';
 
-    /** Parse and validate an Erledigen export snapshot -- version 1 or
-     *  version 2 (v1 documents map forward first, ADR-026). */
+    /** Parse and validate an Erledigen export snapshot -- every
+     *  released version: 1, 2, or 3 (older documents map forward
+     *  first, ADR-026 then ADR-012). */
     import(source: string): ExportSnapshot {
         let parsed: unknown;
         try {
@@ -725,9 +745,9 @@ export class JsonRestoreImporter implements Importer<ExportSnapshot> {
                 "Not an Erledigen export: missing format: 'erledigen-export'",
             );
         }
-        if (doc.version !== 1 && doc.version !== 2) {
+        if (doc.version !== 1 && doc.version !== 2 && doc.version !== 3) {
             throw new ImportValidationError(
-                `Unsupported export version: ${String(doc.version)} (this server restores versions 1 and 2)`,
+                `Unsupported export version: ${String(doc.version)} (this server restores versions 1, 2 and 3)`,
             );
         }
         if (typeof doc.exportedAt !== 'string' || !ISO_TIMESTAMP.test(doc.exportedAt)) {
@@ -739,6 +759,9 @@ export class JsonRestoreImporter implements Importer<ExportSnapshot> {
 
         if (doc.version === 1) {
             doc = mapV1Forward(doc, exportedAt);
+        }
+        if (doc.version === 1 || doc.version === 2) {
+            doc = mapV2Forward(doc);
         }
 
         if (!Array.isArray(doc.tasks)) {
@@ -753,8 +776,8 @@ export class JsonRestoreImporter implements Importer<ExportSnapshot> {
         if (!Array.isArray(doc.projects)) {
             throw new ImportValidationError('Invalid snapshot: projects must be an array');
         }
-        if (!Array.isArray(doc.recurringTasks)) {
-            throw new ImportValidationError('Invalid snapshot: recurringTasks must be an array');
+        if (!Array.isArray(doc.routines)) {
+            throw new ImportValidationError('Invalid snapshot: routines must be an array');
         }
         // Holidays joined the snapshot in v0.9.0 (ADR-008: new optional
         // fields). Older snapshots lack the key entirely; they restore
@@ -771,13 +794,13 @@ export class JsonRestoreImporter implements Importer<ExportSnapshot> {
 
         const snapshot: ExportSnapshot = {
             format: 'erledigen-export',
-            version: 2,
+            version: 3,
             exportedAt,
             tasks: doc.tasks.map(validateTask),
             somedayTabs: doc.somedayTabs.map(validateSomedayTab),
             somedayLists: doc.somedayLists.map(validateSomedayList),
             projects: doc.projects.map(validateProject),
-            recurringTasks: doc.recurringTasks.map(validateRecurringTask),
+            routines: doc.routines.map(validateRoutine),
             holidays: (doc.holidays ?? []).map(validateHoliday),
             dayNotes: (doc.dayNotes ?? []).map(validateDayNote),
             userPreferences: validateUserPreferences(doc.userPreferences),
@@ -788,7 +811,7 @@ export class JsonRestoreImporter implements Importer<ExportSnapshot> {
             ['somedayTab', snapshot.somedayTabs.map(t => t.id)],
             ['somedayList', snapshot.somedayLists.map(l => l.id)],
             ['project', snapshot.projects.map(p => p.id)],
-            ['recurringTask', snapshot.recurringTasks.map(r => r.id)],
+            ['routine', snapshot.routines.map(r => r.id)],
             ['holiday', snapshot.holidays.map(h => h.id)],
             ['dayNote', snapshot.dayNotes.map(n => n.date)],
         ] as const) {

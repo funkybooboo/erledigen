@@ -42,7 +42,7 @@ Inside it, the same `j`/`k` focus and `r`/`m` editors work, and the
 - `Ctrl+K` or `/` -- search and the command palette
   (`/add <text> tomorrow`, `/go next friday`, `/complete <text>`)
 - `g s`, `g p`, `g h`, `g c`, `g n`, `g f`, `g x`, `g o`, `g a` --
-  Summary, Projects, Habits, Calendar, Notes, Filter, Trash,
+  Summary, Projects, Routines, Calendar, Notes, Filter, Trash,
   Settings, Theme
 - `Esc` -- close the open dialog and return focus to where you were
 - `Tab` cycles inside a dialog (focus never escapes it), and the

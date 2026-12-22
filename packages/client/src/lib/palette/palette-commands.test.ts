@@ -23,7 +23,7 @@ function task(overrides: Partial<Task>): Task {
         somedayListId: null,
         position: null,
         state: null,
-        recurringTaskId: null,
+        routineId: null,
         instanceDate: null,
         originalScheduledDate: null,
         daysLate: 0,

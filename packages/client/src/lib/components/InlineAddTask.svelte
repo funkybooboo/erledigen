@@ -37,7 +37,7 @@
     }
 
     // Live TeuxDeux-style detection: a trailing recurrence phrase turns the
-    // input into a habit. Parsed reactively so the hint updates as you type.
+    // input into a routine. Parsed reactively so the hint updates as you type.
     let parsed = $derived(text.trim() ? parseRecurrence(text.trim()) : null);
 
     async function handleSubmit() {
@@ -59,9 +59,9 @@
         }
         text = '';
 
-        if (result.kind === 'habit') {
+        if (result.kind === 'routine') {
             notificationStore.push(
-                i18nStore.t('inlineAddTask.habitCreated', {
+                i18nStore.t('inlineAddTask.routineCreated', {
                     schedule: describeRecurrence(result.schedule, recurrencePhrases()),
                 }),
                 {

@@ -32,7 +32,7 @@ export interface TaskRepository {
     replaceAll(tasks: Task[]): Promise<void>;
     update(id: string, input: UpdateTaskInput): Promise<Task | null>;
     delete(id: string): Promise<boolean>;
-    findByRecurringTaskId(recurringTaskId: string): Promise<Task[]>;
+    findByRoutineId(routineId: string): Promise<Task[]>;
     findChildren(parentId: string): Promise<Task[]>;
     forceDelete(id: string): Promise<boolean>;
     restore(id: string): Promise<Task | null>;
@@ -47,7 +47,7 @@ export interface TaskRepository {
      *  gauge and the health endpoint (see ADR-005). */
     count(): Promise<number>;
     /** Incomplete tasks eligible for rollover to `today`: scheduled before
-     *  `today`, rollover enabled, not deleted, and NOT recurring instances
+     *  `today`, rollover enabled, not deleted, and NOT routine instances
      *  (their occurrence date is fixed by instanceDate; migrating them
      *  would duplicate today's generated instance). */
     findRolloverCandidates(today: string): Promise<Task[]>;

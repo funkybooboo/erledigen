@@ -44,7 +44,7 @@ export const TaskSchema = registry.register(
             somedayListId: z.string().nullable(),
             position: z.number().int().nullable(),
             state: z.enum(['ready', 'scheduled', 'done']).nullable(),
-            recurringTaskId: z.string().nullable(),
+            routineId: z.string().nullable(),
             instanceDate: z.string().nullable(),
             originalScheduledDate: z.string().nullable(),
             daysLate: z.number().int(),

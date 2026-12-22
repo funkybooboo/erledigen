@@ -84,9 +84,9 @@ export const PALETTE_COMMANDS: PaletteCommand[] = [
         noArgs: true,
     },
     {
-        id: 'habit',
-        label: '/habit',
-        descriptionKey: 'search.commands.habit',
+        id: 'routine',
+        label: '/routine',
+        descriptionKey: 'search.commands.routine',
         noArgs: true,
     },
     {

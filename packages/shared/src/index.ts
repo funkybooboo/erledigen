@@ -108,11 +108,11 @@ export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parse-re
 export { parseRecurrence } from './recurrence/parse-recurrence';
 export {
     GENERATE_HORIZON_DAYS,
-    HABIT_HEATMAP_WEEKS,
-    HABIT_HEATMAP_WINDOW_DAYS,
-    RECURRING_TASK_DEFAULTS,
-} from './recurrence/recurring-task-defaults';
-export { generateOccurrences, nextOccurrenceIso } from './recurrence/recurring-task-utils';
+    ROUTINE_DEFAULTS,
+    ROUTINE_HEATMAP_WEEKS,
+    ROUTINE_HEATMAP_WINDOW_DAYS,
+} from './recurrence/routine-defaults';
+export { generateOccurrences, nextOccurrenceIso } from './recurrence/routine-utils';
 // Domain -- tags
 export { formatTags } from './tags/format-tags';
 export { hasDeadlineTag } from './tags/has-deadline-tag';
@@ -169,15 +169,15 @@ export type {
 export { CSV_IMPORT_FIELDS, IMPORT_FORMAT_META, IMPORT_FORMATS } from './types/import';
 export type { CreateProjectInput, Project, UpdateProjectInput } from './types/project';
 export type {
-    AdoptTaskAsRecurringInput,
-    AdoptTaskAsRecurringResult,
-    CreateRecurringTaskInput,
-    RecurringFrequency,
-    RecurringTask,
-    RecurringTaskStats,
-    RecurringTaskStatsWithHistory,
-    UpdateRecurringTaskInput,
-} from './types/recurring-task';
+    AdoptTaskAsRoutineInput,
+    AdoptTaskAsRoutineResult,
+    CreateRoutineInput,
+    Routine,
+    RoutineFrequency,
+    RoutineStats,
+    RoutineStatsWithHistory,
+    UpdateRoutineInput,
+} from './types/routine';
 export type {
     CreateSomedayListInput,
     SomedayList,
@@ -234,7 +234,7 @@ export {
 export type {
     ConnectionAckPayload,
     ConnectionStatus,
-    RecurringTaskGeneratedPayload,
+    RoutineGeneratedPayload,
     ServerShutdownPayload,
     TagDeletedPayload,
     TagMergedPayload,

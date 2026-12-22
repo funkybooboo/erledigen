@@ -89,7 +89,7 @@ export default defineConfig({
                       // Ephemeral storage keeps test runs deterministic -- no state
                       // leaks between runs from the persistent SQLite file.
                       // The whole suite is one trusted client; the default
-                      // 600 rpm limiter would 429 the habits cleanup bursts
+                      // 600 rpm limiter would 429 the routines cleanup bursts
                       // (each test deletes ~90 generated instances) and
                       // fail later tests with phantom "missing" entities.
                       // The job runner polls every JOB_POLL_INTERVAL_MS; the

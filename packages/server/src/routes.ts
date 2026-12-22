@@ -17,7 +17,7 @@ import { registerMetricsRoutes } from './platform/http/metrics-routes';
 import type { HttpResponse } from './platform/http/types';
 import { registerUserPreferencesRoutes } from './preferences/user-preferences-routes';
 import { registerProjectRoutes } from './projects/project-routes';
-import { registerRecurringTaskRoutes } from './routines/recurring-task-routes';
+import { registerRoutineRoutes } from './routines/routine-routes';
 import { registerSomedayListRoutes } from './someday/someday-list-routes';
 import { registerSomedayTabRoutes } from './someday/someday-tab-routes';
 import { registerTagRoutes } from './tags/tag-routes';
@@ -85,8 +85,8 @@ export function registerAllRoutes(server: HttpServer, container: Container): voi
         eventBus: container.eventBus,
         logger,
     });
-    registerRecurringTaskRoutes(server, {
-        recurringTaskService: container.recurringTaskService,
+    registerRoutineRoutes(server, {
+        routineService: container.routineService,
         eventBus: container.eventBus,
         logger,
     });

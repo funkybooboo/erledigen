@@ -1,11 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type {
-    Project,
-    RecurringTask,
-    RecurringTaskStats,
-    SomedayList,
-    Task,
-} from '@erledigen/shared';
+import type { Project, Routine, RoutineStats, SomedayList, Task } from '@erledigen/shared';
 import { DONE_RECENT_LIMIT, gatherProjectHome } from './project-home';
 
 const project: Project = {
@@ -34,7 +28,7 @@ const task = (overrides: Partial<Task> & Pick<Task, 'id' | 'text'>): Task => ({
     somedayListId: null,
     position: null,
     state: null,
-    recurringTaskId: null,
+    routineId: null,
     instanceDate: null,
     originalScheduledDate: null,
     daysLate: 0,
@@ -54,7 +48,7 @@ const list = (id: string, name: string, position: number): SomedayList => ({
     createdAt: '2026-01-01T00:00:00Z',
 });
 
-const stats = new Map<string, RecurringTaskStats>();
+const stats = new Map<string, RoutineStats>();
 
 const home = gatherProjectHome.bind(null, project);
 
@@ -133,8 +127,8 @@ describe('gatherProjectHome', () => {
         expect(result.doneRecent[0]?.id).toBe(`d${DONE_RECENT_LIMIT + 3}`);
     });
 
-    test('routines: habits wearing the tag, with streaks', () => {
-        const habit: RecurringTask = {
+    test('routines: routines wearing the tag, with streaks', () => {
+        const routine: Routine = {
             id: 'r1',
             text: 'Water the site every day',
             notes: null,
@@ -150,15 +144,15 @@ describe('gatherProjectHome', () => {
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
         };
-        const foreign: RecurringTask = { ...habit, id: 'r2', tags: [] };
+        const foreign: Routine = { ...routine, id: 'r2', tags: [] };
         stats.set('r1', {
-            recurringTaskId: 'r1',
+            routineId: 'r1',
             currentStreak: 5,
             longestStreak: 9,
             totalCompletions: 20,
             lastCompletedDate: '2026-03-01',
         });
-        const result = home([], [], [habit, foreign], stats);
+        const result = home([], [], [routine, foreign], stats);
         expect(result.routines.length).toBe(1);
         expect(result.routines[0]?.streak).toBe(5);
     });
