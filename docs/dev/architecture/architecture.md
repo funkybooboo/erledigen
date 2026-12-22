@@ -192,13 +192,20 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   skip layer "because the other covers it".
 - **Literal routes must register before `:id` routes** (`/tasks/purge`,
   `/recurring-tasks/generate-all`) or the literal is parsed as the id.
-- **Routes talk to repositories directly for plain CRUD.** A service exists
-  only where a mutation spans entities or adds behavior beyond persistence:
-  `TaskService` (app-default rollover on create, parent completion roll-up),
-  `RecurringTaskService` (instance generation, streak stats), `TagService`
-  (derived tag operations), `ImportService` (restore spans every entity
-  kind, ADR-009), and the job classes (`RolloverService`,
-  `JobScheduler`, `JobRunner`). Do not add pass-through services.
+- **Every domain has a service; routes never touch repositories**
+  (ADR-022, the DEV-13 uniformity rule). The service is the route
+  layer's only partner: parse, call the service, publish the event.
+  Some services are thin by design today (day notes, projects,
+  Someday tabs/lists, preferences) -- that thinness is the price of one
+  rule, and one rule is worth it: new domain logic lands in the
+  service, never in the route file. The services with real behavior:
+  `TaskService` (app-default rollover on create, parent completion
+  roll-up, trash/restore/purge stats orchestration),
+  `RecurringTaskService` (instance generation, streak stats),
+  `TagService` (derived tag operations), `HolidayService` (.ics
+  import), `ImportService` (restore spans every entity kind,
+  ADR-009), and the job classes (`RolloverService`, `JobScheduler`,
+  `JobRunner`).
 - **Zod schemas self-register into the OpenAPI document on import**
   (zod-to-openapi): a schema referenced only by tests still shows up in
   `/openapi.json`.

@@ -45,12 +45,15 @@ function parseMappingParam(raw: string, header: readonly string[]): CsvColumnMap
     return mapping;
 }
 
-export function registerImportRoutes(
-    server: HttpServer,
-    importService: ImportService,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the import routes need, as one object (ADR-022). */
+export interface ImportRouteDeps {
+    importService: ImportService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerImportRoutes(server: HttpServer, deps: ImportRouteDeps): void {
+    const { importService, eventBus, logger } = deps;
     // POST /api/import?format=...&mapping=field:idx,...
     server.route(
         'POST',

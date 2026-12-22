@@ -3,9 +3,7 @@ import { container } from './container';
 import { createRateLimiterGuard } from './platform/http/rate-limiter';
 import { createSecurityHeadersMiddleware } from './platform/http/security-headers';
 import { registerJobHandlers } from './platform/jobs/job-handlers';
-import { JobScheduler } from './platform/jobs/job-scheduler';
 import { registerAllRoutes } from './routes';
-import { RolloverService } from './tasks/rollover-service';
 
 const PORT = container.config.getNumber('PORT', 4000);
 const NODE_ENV = container.config.get('NODE_ENV', 'production');
@@ -37,22 +35,19 @@ registerAllRoutes(server, container);
 // Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
 // work (catching up runs missed while the server was down), then start the
 // poll loop.
-const rolloverService = new RolloverService(container.taskRepository, container.clock);
-const jobScheduler = new JobScheduler(
-    container.jobQueue,
-    container.userPreferencesRepository,
-    container.clock,
-    container.logger,
-);
+// Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
+// work (catching up runs missed while the server was down), then start
+// the poll loop. The scheduler and rollover service are container-born
+// (ADR-022); the bootstrap only orchestrates.
 registerJobHandlers(container.jobRunner, {
-    rolloverService,
+    rolloverService: container.rolloverService,
     taskRepository: container.taskRepository,
-    scheduler: jobScheduler,
+    scheduler: container.jobScheduler,
     clock: container.clock,
     logger: container.logger,
 });
-await jobScheduler.ensureRolloverScheduled();
-await jobScheduler.ensurePurgeScheduled();
+await container.jobScheduler.ensureRolloverScheduled();
+await container.jobScheduler.ensurePurgeScheduled();
 await container.jobRunner.start();
 
 await server.start(PORT);

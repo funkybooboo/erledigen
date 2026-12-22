@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import { NativeClock } from '@erledigen/shared';
+import { ConsoleLogger, LogLevel, NativeClock } from '@erledigen/shared';
 import { InMemoryUserPreferencesRepository } from '../preferences/in-memory-user-preferences-repository';
+import { InMemoryRecurringTaskRepository } from '../routines/in-memory-recurring-task-repository';
+import { RecurringTaskService } from '../routines/recurring-task-service';
 import { InMemoryTaskRepository } from '../tasks/in-memory-task-repository';
 import { TaskService } from './task-service';
 
@@ -8,7 +10,17 @@ function makeService() {
     const clock = new NativeClock();
     const taskRepo = new InMemoryTaskRepository(clock);
     const prefsRepo = new InMemoryUserPreferencesRepository(clock);
-    return { taskRepo, prefsRepo, service: new TaskService(taskRepo, prefsRepo) };
+    const recurringTaskService = new RecurringTaskService(
+        new InMemoryRecurringTaskRepository(clock),
+        taskRepo,
+        clock,
+    );
+    const logger = new ConsoleLogger(LogLevel.ERROR); // stats refresh failures warn -- never expected here
+    return {
+        taskRepo,
+        prefsRepo,
+        service: new TaskService(taskRepo, prefsRepo, recurringTaskService, logger),
+    };
 }
 
 describe('TaskService.createTask', () => {

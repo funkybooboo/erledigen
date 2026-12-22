@@ -2,10 +2,13 @@ import type {
     AdoptTaskAsRecurringInput,
     AdoptTaskAsRecurringResult,
     Clock,
+    CreateRecurringTaskInput,
     CreateTaskInput,
+    RecurringTask,
     RecurringTaskStats,
     RecurringTaskStatsWithHistory,
     Task,
+    UpdateRecurringTaskInput,
 } from '@erledigen/shared';
 import {
     addDays,
@@ -43,6 +46,28 @@ export class RecurringTaskService {
         private taskRepo: TaskRepository,
         private clock: Clock,
     ) {}
+
+    // -- plain CRUD (the uniform layering rule, ADR-022) --------
+
+    async listAll(): Promise<RecurringTask[]> {
+        return this.recurringTaskRepo.findAll();
+    }
+
+    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
+        return this.recurringTaskRepo.create(input);
+    }
+
+    async getById(id: string): Promise<RecurringTask | null> {
+        return this.recurringTaskRepo.findById(id);
+    }
+
+    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask | null> {
+        return this.recurringTaskRepo.update(id, input);
+    }
+
+    async delete(id: string): Promise<boolean> {
+        return this.recurringTaskRepo.delete(id);
+    }
 
     /**
      * Generate task instances for one template within a date range

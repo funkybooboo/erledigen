@@ -13,11 +13,14 @@ import { withErrorHandling } from '../platform/http/route-helpers';
 import { parseQuery } from '../platform/http/validate';
 import type { ExportService } from '../transfer/export-service';
 
-export function registerExportRoutes(
-    server: HttpServer,
-    exportService: ExportService,
-    logger: Logger,
-): void {
+/** Everything the export route needs, as one object (ADR-022). */
+export interface ExportRouteDeps {
+    exportService: ExportService;
+    logger: Logger;
+}
+
+export function registerExportRoutes(server: HttpServer, deps: ExportRouteDeps): void {
+    const { exportService, logger } = deps;
     // GET /api/export?format=json|csv|md|ics&columns=text,date
     server.route(
         'GET',
