@@ -8,7 +8,7 @@ Fast, isolated tests of pure logic and adapters -- no network, no browser.
 Run with Bun's built-in test runner. 950+ tests across the three packages:
 
 - `packages/shared` -- date provider, HTTP client, errors, task types, tag utils, recurrence parsing (`parseRecurrence`), frequency formatting, the project auto-distribution planner (`planProjectDistribution`), and the safe-by-construction markdown renderer with its adversarial XSS battery (`renderMarkdown`, ADR-015)
-- `packages/server` -- repositories (in-memory **and** SQLite, via shared contract suites), services, middleware, presentation (error and response shaping), migration runner
+- `packages/server` -- repositories (in-memory **and** SQLite, via shared contract suites), per-domain services and routes, the platform/ machinery (http, db, jobs), the migration runner
 - `packages/client` -- DI container, filters, shortcut-registry invariants
   (`keybindings`: every shortcut documented in help, no duplicate keystrokes),
   the live-editor line ops (`liveLines`: split/merge/list continuation), and

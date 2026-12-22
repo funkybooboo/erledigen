@@ -32,9 +32,9 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 
 ### Core Adapters
 
-*   **`ConfigProvider`**: Abstracts access to configuration.
-    *   **`ViteConfigProvider`** (client): Reads configuration from `import.meta.env`.
-    *   **`EnvConfigProvider`** (server): Reads configuration from `process.env`.
+*   **`ConfigSource`**: Abstracts access to configuration.
+    *   **`ViteConfigSource`** (client): Reads configuration from `import.meta.env`.
+    *   **`EnvConfigSource`** (server): Reads configuration from `process.env`.
 *   **`HttpClient`**: Abstracts HTTP communication.
     *   **`FetchHttpClient`** (shared): A universal implementation using the `fetch` API.
 *   **`Logger`**: Abstracts logging.
@@ -53,7 +53,7 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`SomeDayGroupRepository`**: Abstracts data persistence for Someday panel groups.
     *   **`InMemorySomeDayGroupRepository`** (server): An in-memory implementation.
     *   **`SqliteSomeDayGroupRepository`** (server): SQLite-backed persistence.
-*   **`HolidayRepository`**: Abstracts persistence for named calendar dates (v0.9.0) -- day-list banners, Settings management, and .ics import (the `HolidayService` adds parse + duplicate suppression on top; see [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)'s IcalImportAdapter reuse).
+*   **`HolidayRepository`**: Abstracts persistence for named calendar dates (v0.9.0) -- day-list banners, Settings management, and .ics import (the `HolidayService` adds parse + duplicate suppression on top; see [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)'s IcalImporter reuse).
     *   **`InMemoryHolidayRepository`** (server): An in-memory implementation.
     *   **`SqliteHolidayRepository`** (server): SQLite-backed persistence.
 *   **`UserPreferencesRepository`**: Abstracts data persistence for user settings.
@@ -62,20 +62,20 @@ A cornerstone of our architecture is the **adapter pattern**. This pattern allow
 *   **`DayNoteRepository`**: Abstracts persistence for day notes (v0.10.0) -- one note row per calendar date, upserted by date.
     *   **`InMemoryDayNoteRepository`** (server): An in-memory implementation.
     *   **`SqliteDayNoteRepository`** (server): SQLite-backed persistence.
-*   **`MetricsAdapter`**: Abstracts metrics collection (see [ADR-005](../../../plans/adrs/ADR-005-prometheus-metrics.md)).
-    *   `PrometheusMetricsAdapter` (shared): Prometheus text-exposition metrics for HTTP, jobs, and application gauges; served at `/api/metrics` (the endpoint is removed when `METRICS_ENABLED=false`).
-    *   `NullMetricsAdapter` (shared): no-op for metrics-disabled deployments.
-*   **`I18nAdapter`**: Abstracts user-facing strings and number formatting for the active locale (v0.13.0, see [ADR-023](../../../plans/adrs/ADR-023-first-party-i18n.md)).
-    *   `JsonI18nAdapter` (shared): message lookup over nested JSON locale files, `{param}` interpolation, plural categories via `Intl.PluralRules`, counts via `Intl.NumberFormat`.
-    *   The client's `locales.ts` is the static import map of shipped files (only `en`; other languages arrive as contributions, completeness-gated in CI); the runes `i18nStore` mirrors the locale for template re-rendering. Date/time display stays with the `DateProvider`. See [the i18n standard](../standards/i18n.md).
+*   **`Metrics`**: Abstracts metrics collection (see [ADR-005](../../../plans/adrs/ADR-005-prometheus-metrics.md)).
+    *   `PrometheusMetrics` (shared): Prometheus text-exposition metrics for HTTP, jobs, and application gauges; served at `/api/metrics` (the endpoint is removed when `METRICS_ENABLED=false`).
+    *   `NullMetrics` (shared): no-op for metrics-disabled deployments.
+*   **`Translator`**: Abstracts user-facing strings and number formatting for the active locale (v0.13.0, see [ADR-023](../../../plans/adrs/ADR-023-first-party-i18n.md)).
+    *   `JsonTranslator` (shared): message lookup over nested JSON locale files, `{param}` interpolation, plural categories via `Intl.PluralRules`, counts via `Intl.NumberFormat`.
+    *   The client's `locales.ts` is the static import map of shipped files (only `en`; other languages arrive as contributions, completeness-gated in CI); the runes `i18nStore` mirrors the locale for template re-rendering. Date/time display stays with the `Clock`. See [the i18n standard](../standards/i18n.md).
 *   **`JobQueue`**: Abstracts background job scheduling and processing (see [ADR-002](../../../plans/adrs/ADR-002-sqlite-backed-job-queue.md)).
     *   `SqliteJobQueue` (server): jobs persist in the application database and survive restarts.
     *   `InMemoryJobQueue` (server): ephemeral queue for `STORAGE_ADAPTER=memory` runs.
     *   The `JobRunner` polls the queue and executes handlers with retry/backoff/dead-letter; the `JobScheduler` chain-schedules the recurring rollover and trash-purge jobs. Recurring-task generation stays client-driven on demand by design -- there is no generate-recurring job.
-*   **`ExportAdapter` / `ImportAdapter`**: Serialize the export snapshot into portable formats and parse external documents back (see [ADR-008](../../../plans/adrs/ADR-008-export-format-stability.md) and [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)).
-    *   Export adapters (shared): `JsonExportAdapter` (the canonical, lossless backup -- includes the trash), `CsvExportAdapter`, `MarkdownExportAdapter`, `IcalExportAdapter` (views of the active task list).
+*   **`Exporter` / `Importer`**: Serialize the export snapshot into portable formats and parse external documents back (see [ADR-008](../../../plans/adrs/ADR-008-export-format-stability.md) and [ADR-009](../../../plans/adrs/ADR-009-import-semantics.md)).
+    *   Export adapters (shared): `JsonExporter` (the canonical, lossless backup -- includes the trash), `CsvExporter`, `MarkdownExporter`, `IcalExporter` (views of the active task list).
     *   The server's `ExportService` assembles the snapshot from the repositories and serves it at `GET /api/export` as a raw, attachment-disposition document -- NOT wrapped in the usual `{ data }` envelope.
-    *   Import adapters (shared): `JsonRestoreImportAdapter` (strict version-1 snapshot validation, cross-reference checks), `CsvImportAdapter` (generic CSV, column-mapping + header auto-detect), `IcalImportAdapter`, `TodoistCsvImportAdapter`, `ThingsJsonImportAdapter`. All parse-only; semantics live in the server's `ImportService`.
+    *   Import adapters (shared): `JsonRestoreImporter` (strict version-1 snapshot validation, cross-reference checks), `CsvImporter` (generic CSV, column-mapping + header auto-detect), `IcalImporter`, `TodoistCsvImporter`, `ThingsJsonImporter`. All parse-only; semantics live in the server's `ImportService`.
     *   The server's `ImportService` runs `POST /api/import`: format `json` is a DESTRUCTIVE restore (one transaction via the `SnapshotRestoreWriter` port -- the repos' async facade cannot compose a cross-table SQLite transaction, so the SQLite repos expose synchronous `replaceAllSync`/`restoreSync` cores); every other format is an additive import (new rows only). A pre-restore backup file is written before any wipe; connected clients learn about a restore through the `data:restored` broadcast (ADR-009).
 
 Future adapters (email, payments, notifications) are sketched in the
@@ -150,7 +150,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   and persists it; `#p1`/`#p2`/`#p3` resolve to the logo pill tokens unless
   explicitly recolored.
 - **Shortcut ids and binding grammar live in the client**
-  (`packages/client/src/lib/keybindings.ts`); `UserPreferences.shortcutOverrides`
+  (`packages/client/src/lib/keyboard/keybindings.ts`); `UserPreferences.shortcutOverrides`
   is shape-validated server-side and replayed verbatim. One resolution --
   `preferencesStore.shortcutRegistry` -- feeds the matcher, the help modal,
   and every tooltip; a stale or hand-edited entry is dropped on sanitize,
@@ -160,7 +160,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
   through the shared `dateProvider` key helpers -- never `Date` object
   arithmetic (timezone bugs have shipped from that).
 - **Only date DISPLAY localizes; date KEYS never do** (v0.13.0, ADR-023). The
-  `DateProvider` carries a display locale next to its timezone
+  `Clock` carries a display locale next to its timezone
   (`setLocale`); `keyFromInstant` parses with fixed `en-US` numeric parts so
   non-Gregorian calendars or non-ASCII digits can never reach a stored key.
   UI strings live in the client's locale files (`i18n/locales/en.json` is
@@ -208,7 +208,7 @@ Facts that are easy to get wrong when working on the domain, API, or stores.
 The application is designed to follow the principles of a [12-Factor App](https://12factor.net/). This means that it is:
 
 *   **Stateless Processes**: The server processes are stateless. Persistent state lives in SQLite (see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)). In-memory repositories are for tests and ephemeral runs (the docker test stack serves the API with `STORAGE_ADAPTER=memory`).
-*   **Configurable**: All configuration is stored in the environment (see `EnvConfigProvider`).
+*   **Configurable**: All configuration is stored in the environment (see `EnvConfigSource`).
 *   **Portable**: It can be easily run in different environments -- local dev, Docker, or bare metal.
 *   **Scalable**: The adapter pattern means horizontal scaling is a matter of swapping the SQLite adapter for PostgreSQL (v2.3.0, see [ADR-001](../../../plans/adrs/ADR-001-sqlite-raw-sql-persistence.md)).
 

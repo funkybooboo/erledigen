@@ -9,6 +9,14 @@ trail lives in plans/history/.
 ## [Unreleased]
 
 ### Changed
+- Developer tooling: the codebase reads one way (DEV-12) -- no
+  `adapters/` or `utils/` drawers in any package; ports are plain
+  role nouns (Clock, ConfigSource, Exporter, Importer, Translator,
+  Metrics) with Technology + Role adapters; kebab-case everywhere,
+  PascalCase only for .svelte components; the server is
+  feature-sliced with `platform/` and `transfer/`; the client
+  gains `app/`, `api/`, and domain modules. No behavior change;
+  all 1066 unit tests green.
 - Developer tooling: the packages lose their utils drawers (DEV-11)
   -- the server's five helpers join the HTTP adapter, presentation,
   and middleware; shared's domain logic gets the homes it always

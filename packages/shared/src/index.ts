@@ -1,76 +1,9 @@
 /**
  * @erledigen/shared
  *
- * Shared types, utilities, and constants for the Erledigen task app
+ * Shared types, domain logic, and platform interfaces for the app
  */
 
-export { BaseConfigProvider } from './adapters/config/BaseConfigProvider';
-// Adapters - Config
-export type { ConfigProvider } from './adapters/config/ConfigProvider';
-export { ConfigError } from './adapters/config/ConfigProvider';
-// Adapters - Date
-export type { DateProvider } from './adapters/date/DateProvider';
-export { NativeDateProvider } from './adapters/date/NativeDateProvider';
-export {
-    type CsvColumn,
-    CsvExportAdapter,
-    DEFAULT_CSV_COLUMNS,
-} from './adapters/export/CsvExportAdapter';
-// Adapters - Export / Import
-export type { ExportAdapter } from './adapters/export/ExportAdapter';
-export { IcalExportAdapter } from './adapters/export/IcalExportAdapter';
-export { JsonExportAdapter } from './adapters/export/JsonExportAdapter';
-export { MarkdownExportAdapter } from './adapters/export/MarkdownExportAdapter';
-export { FetchHttpClient } from './adapters/http/FetchHttpClient';
-// Adapters - HTTP Client
-export type { HttpClient, RequestOptions } from './adapters/http/HttpClient';
-export { HttpClientError } from './adapters/http/HttpClient';
-// Adapters - I18n
-export type {
-    I18nAdapter,
-    I18nParams,
-    LocaleMessages,
-    PluralCategory,
-} from './adapters/i18n/I18nAdapter';
-export { JsonI18nAdapter } from './adapters/i18n/JsonI18nAdapter';
-// i18n
-export { textDirection } from './adapters/i18n/localeDirection';
-export { autoDetectCsvMapping, CsvImportAdapter } from './adapters/import/CsvImportAdapter';
-export { IcalImportAdapter } from './adapters/import/IcalImportAdapter';
-export type { ImportAdapter } from './adapters/import/ImportAdapter';
-// Thrown across the package boundary by every import adapter on an
-// unusable source document (HolidayService's .ics import included).
-export { ImportValidationError } from './adapters/import/ImportValidationError';
-export { JsonRestoreImportAdapter } from './adapters/import/JsonRestoreImportAdapter';
-export { ThingsJsonImportAdapter } from './adapters/import/ThingsJsonImportAdapter';
-export { TodoistCsvImportAdapter } from './adapters/import/TodoistCsvImportAdapter';
-// Adapters - IO
-export {
-    ConsoleLogger,
-    type LogFormat,
-    type LoggerDestination,
-} from './adapters/logging/ConsoleLogger';
-// Adapters - Logging
-export type { LogContext, Logger } from './adapters/logging/Logger';
-export { LogLevel } from './adapters/logging/Logger';
-export { RequestLogger } from './adapters/logging/RequestLogger';
-// Adapters - Metrics
-export type { MetricsAdapter } from './adapters/metrics/MetricsAdapter';
-export {
-    DB_SIZE_BYTES,
-    HTTP_REQUEST_DURATION_SECONDS,
-    HTTP_REQUESTS_ACTIVE,
-    HTTP_REQUESTS_TOTAL,
-    JOB_DURATION_SECONDS,
-    JOBS_PENDING,
-    JOBS_RUNNING,
-    JOBS_TOTAL,
-    TASKS_TOTAL,
-    UPTIME_SECONDS,
-    WS_CONNECTIONS_ACTIVE,
-} from './adapters/metrics/metricNames';
-export { NullMetricsAdapter } from './adapters/metrics/NullMetricsAdapter';
-export { PrometheusMetricsAdapter } from './adapters/metrics/PrometheusMetricsAdapter';
 // Constants
 export {
     ACCENT_SCHEMES,
@@ -103,11 +36,11 @@ export {
     monthRangeKeys,
     splitKey,
     weekdayOf,
-} from './dates/dateKeys';
-export type { ParsedDatePhrase } from './dates/parseDatePhrase';
-export { extractDatePhrase, resolveDatePhrase } from './dates/parseDatePhrase';
+} from './dates/date-keys';
+export type { ParsedDatePhrase } from './dates/parse-date-phrase';
+export { extractDatePhrase, resolveDatePhrase } from './dates/parse-date-phrase';
 // Errors
-export type { AppErrorJson } from './errors/AppError';
+export type { AppErrorJson } from './errors/app-error';
 export {
     AppError,
     BadRequestError,
@@ -117,39 +50,106 @@ export {
     NotFoundError,
     UnauthorizedError,
     ValidationError,
-} from './errors/AppError';
+} from './errors/app-error';
 // Domain -- markdown (ADR-015)
 export { renderInlineMarkdown, renderMarkdown } from './markdown/markdown';
+// Platform -- clock
+export type { Clock } from './platform/clock/clock';
+export { NativeClock } from './platform/clock/native-clock';
+export { BaseConfigSource } from './platform/config/base-config-source';
+// Platform -- config
+export type { ConfigSource } from './platform/config/config-source';
+export { ConfigError } from './platform/config/config-source';
+export { FetchHttpClient } from './platform/http/fetch-http-client';
+// Platform -- http
+export type { HttpClient, RequestOptions } from './platform/http/http-client';
+export { HttpClientError } from './platform/http/http-client';
+// Platform -- io
+export {
+    ConsoleLogger,
+    type LogFormat,
+    type LoggerDestination,
+} from './platform/logging/console-logger';
+// Platform -- logging
+export type { LogContext, Logger } from './platform/logging/logger';
+export { LogLevel } from './platform/logging/logger';
+export { RequestLogger } from './platform/logging/request-logger';
+export {
+    DB_SIZE_BYTES,
+    HTTP_REQUEST_DURATION_SECONDS,
+    HTTP_REQUESTS_ACTIVE,
+    HTTP_REQUESTS_TOTAL,
+    JOB_DURATION_SECONDS,
+    JOBS_PENDING,
+    JOBS_RUNNING,
+    JOBS_TOTAL,
+    TASKS_TOTAL,
+    UPTIME_SECONDS,
+    WS_CONNECTIONS_ACTIVE,
+} from './platform/metrics/metric-names';
+// Platform -- metrics
+export type { Metrics } from './platform/metrics/metrics';
+export { NullMetrics } from './platform/metrics/null-metrics';
+export { PrometheusMetrics } from './platform/metrics/prometheus-metrics';
+export { JsonTranslator } from './platform/translator/json-translator';
+// i18n
+export { textDirection } from './platform/translator/locale-direction';
+// Platform -- translator
+export type {
+    I18nParams,
+    LocaleMessages,
+    PluralCategory,
+    Translator,
+} from './platform/translator/translator';
 // Domain -- projections
-export { groupTasksByDate } from './projections/groupTasksByDate';
+export { groupTasksByDate } from './projections/group-tasks-by-date';
 export type {
     DistributionAssignment,
     DistributionOptions,
-} from './projections/projectDistribution';
+} from './projections/project-distribution';
 export {
     distributionWindowStart,
     planProjectDistribution,
-} from './projections/projectDistribution';
+} from './projections/project-distribution';
 // Domain -- recurrence
-export type { RecurrencePhrases } from './recurrence/formatFrequency';
-export { describeRecurrence, ENGLISH_RECURRENCE_PHRASES } from './recurrence/formatFrequency';
-export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parseRecurrence';
-export { parseRecurrence } from './recurrence/parseRecurrence';
-export { generateOccurrences, nextOccurrenceIso } from './recurrence/recurringTaskUtils';
+export type { RecurrencePhrases } from './recurrence/format-frequency';
+export { describeRecurrence, ENGLISH_RECURRENCE_PHRASES } from './recurrence/format-frequency';
+export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parse-recurrence';
+export { parseRecurrence } from './recurrence/parse-recurrence';
+export { generateOccurrences, nextOccurrenceIso } from './recurrence/recurring-task-utils';
 // Domain -- tags
-export { formatTags } from './tags/formatTags';
-export { hasDeadlineTag } from './tags/hasDeadlineTag';
-export type { ExtractedInlineTags } from './tags/parseTags';
-export { extractInlineTags, parseTags } from './tags/parseTags';
+export { formatTags } from './tags/format-tags';
+export { hasDeadlineTag } from './tags/has-deadline-tag';
+export type { ExtractedInlineTags } from './tags/parse-tags';
+export { extractInlineTags, parseTags } from './tags/parse-tags';
 export { slugify } from './tags/slugify';
-export { getTagsByKind, leastUsedTagColor } from './tags/tagKinds';
+export { getTagsByKind, leastUsedTagColor } from './tags/tag-kinds';
+export {
+    type CsvColumn,
+    CsvExporter,
+    DEFAULT_CSV_COLUMNS,
+} from './transfer/export/csv-exporter';
+// Transfer -- export / import
+export type { Exporter } from './transfer/export/exporter';
+export { IcalExporter } from './transfer/export/ical-exporter';
+export { JsonExporter } from './transfer/export/json-exporter';
+export { MarkdownExporter } from './transfer/export/markdown-exporter';
+export { autoDetectCsvMapping, CsvImporter } from './transfer/import/csv-importer';
+export { IcalImporter } from './transfer/import/ical-importer';
+// Thrown across the package boundary by every import adapter on an
+// unusable source document (HolidayService's .ics import included).
+export { ImportValidationError } from './transfer/import/import-validation-error';
+export type { Importer } from './transfer/import/importer';
+export { JsonRestoreImporter } from './transfer/import/json-restore-importer';
+export { ThingsJsonImporter } from './transfer/import/things-json-importer';
+export { TodoistCsvImporter } from './transfer/import/todoist-csv-importer';
 export type { ApiResponse, ErrorResponseBody } from './types/api';
 // Types
 export type {
     DayNote,
     DayNoteUpsertResult,
     UpsertDayNoteInput,
-} from './types/dayNote';
+} from './types/day-note';
 // Types - export/import contract (ADR-008, ADR-009)
 export type { ExportFormat, ExportSnapshot } from './types/export';
 export { EXPORT_FORMAT_META, EXPORT_FORMATS } from './types/export';
@@ -174,17 +174,17 @@ export type {
     RecurringTaskStats,
     RecurringTaskStatsWithHistory,
     UpdateRecurringTaskInput,
-} from './types/recurringTask';
+} from './types/recurring-task';
 export type {
     CreateSomedayListInput,
     SomedayList,
     UpdateSomedayListInput,
-} from './types/somedayList';
+} from './types/someday-list';
 export type {
     CreateSomedayTabInput,
     SomedayTab,
     UpdateSomedayTabInput,
-} from './types/somedayTab';
+} from './types/someday-tab';
 export type { CreateTaskInput, Task, UpdateTaskInput } from './types/task';
 export {
     isValidTimeRange,
@@ -205,8 +205,8 @@ export type {
     TimeFormatType,
     UpdateUserPreferencesInput,
     UserPreferences,
-} from './types/userPreferences';
-export { isValidTimeZone, normalizeActiveFilters } from './types/userPreferences';
+} from './types/user-preferences';
+export { isValidTimeZone, normalizeActiveFilters } from './types/user-preferences';
 export type {
     ConnectionAckPayload,
     ConnectionStatus,

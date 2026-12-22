@@ -1,8 +1,8 @@
 <script lang="ts">
     import Modal from '#lib/components/Modal.svelte';
-    import { SHORTCUT_SECTIONS, formatBinding } from '#lib/keybindings.ts';
+    import { SHORTCUT_SECTIONS, formatBinding } from '#lib/keyboard/keybindings.ts';
     import { preferencesStore } from '#lib/stores/index.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     let { onclose = () => {} }: { onclose?: () => void } = $props();
 
     // The LIVE registry, derived from the preferences store: remapped

@@ -43,13 +43,13 @@ in-memory and SQLite implementations, so the two adapters can never drift
 // and both adapters run the exact same suite:
 import { SqliteTaskRepository } from './SqliteTaskRepository';
 import { SqliteConnection } from './sqliteConnection';
-import { NativeDateProvider } from '@erledigen/shared';
+import { NativeClock } from '@erledigen/shared';
 import { runTaskRepositoryContractTests } from './contracts/taskRepositoryContract';
 
 // Fresh :memory: database per test - full isolation, no file cleanup needed.
 function makeRepo() {
     const connection = new SqliteConnection(':memory:');
-    return new SqliteTaskRepository(connection.db, new NativeDateProvider());
+    return new SqliteTaskRepository(connection.db, new NativeClock());
 }
 
 describe('SqliteTaskRepository', () => {
@@ -104,7 +104,7 @@ confidence, and break during refactoring. Use instead:
   repositories on a fresh `:memory:` database
 - **The real server** -- the Playwright `api` project hits the
   actual Bun server end to end
-- **A test `DateProvider`** for deterministic dates
+- **A test `Clock`** for deterministic dates
 
 The only acceptable test doubles are hand-written test adapter
 implementations for external APIs you don't control -- never `jest.fn`-style

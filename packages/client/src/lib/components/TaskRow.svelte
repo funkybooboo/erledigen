@@ -1,8 +1,8 @@
 <script lang="ts">
     import { notificationStore, preferencesStore, dragStore, taskStore, uiStore } from '#lib/stores/index.ts';
-    import { openProjectHomeByTag, projectByTag } from '#lib/projectLink.ts';
-    import { deleteTaskWithUndo } from '#lib/taskActions.ts';
-    import { container } from '#lib/container.ts';
+    import { openProjectHomeByTag, projectByTag } from '#lib/projects/project-link.ts';
+    import { deleteTaskWithUndo } from '#lib/tasks/task-actions.ts';
+    import { container } from '#lib/app/container.ts';
     import {
         TASK_CONSTRAINTS,
         formatTags,
@@ -22,9 +22,9 @@
         LuX,
     } from 'svelte-icons-pack/lu';
     import { onDestroy, untrack } from 'svelte';
-    import { tooltip } from '#lib/tooltip.ts';
-    import { tagChipStyle } from '#lib/tagColors.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
+    import { tagChipStyle } from '#lib/tags/tag-colors.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     let {
         task,

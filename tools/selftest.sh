@@ -17,7 +17,8 @@
 # shell syntax error, a real non-ASCII file, a real yaml
 # in-plain-scalar trap, a real unguarded grep -c, and a real
 # retired-tool name in a living doc; the hook's secret step tells
-# a finding from a tool failure. Then the
+# a finding from a tool failure; the naming check rejects a staged
+# PascalCase module and a retired Adapter suffix (DEV-12). Then the
 # unmodified gate passes green.
 #
 # Not probed, and why: lychee (network-bound, CI runs it), and the
@@ -102,6 +103,9 @@ DEAD_TMP="docs/selftest-tmp-dead.$MDEXT"
 # the yaml probe file must match the gate's ^compose filter
 STAGED_YML="compose.selftest-tmp.$YMLEXT"
 STORE_TMP="packages/client/src/lib/stores/selftestTmpStore.svelte.ts"
+# the naming probes (DEV-12): PascalCase + a retired suffix, both staged
+NAME_BAD="packages/server/src/BadName.ts"
+NAME_ADAPTER="packages/server/src/Legacy-Adapter.ts"
 BIOME_TMP="packages/server/src/selftestTmpProbe.ts"
 
 cleanup() {
@@ -110,7 +114,7 @@ cleanup() {
     # different subset before calling this)
     local _f
     for _f in selftest-tmp-key.txt "$BIOME_TMP" "$STAGED_MD" \
-        "$STAGED_YML" "$STORE_TMP"; do
+        "$STAGED_YML" "$STORE_TMP" "$NAME_BAD" "$NAME_ADAPTER"; do
         git -C "$REPO_ROOT" restore --staged "$_f" \
             >/dev/null 2>&1 || true
     done
@@ -118,6 +122,8 @@ cleanup() {
         "$REPO_ROOT/$BIOME_TMP" \
         "$REPO_ROOT/$STAGED_MD" \
         "$REPO_ROOT/$STAGED_YML" \
+        "$REPO_ROOT/$NAME_BAD" \
+        "$REPO_ROOT/$NAME_ADAPTER" \
         "$REPO_ROOT/$DEAD_TMP" \
         "$REPO_ROOT/tools/selftest-tmp-bad.sh" \
         "$REPO_ROOT/tools/selftest-tmp-trap.sh" \
@@ -242,6 +248,14 @@ expect_output "ascii" "$STAGED_MD" tools/lint.sh
 expect_output "yaml" "$STAGED_YML" tools/lint.sh
 printf 'run the old registry tool: mi%se\n' "$(printf s)" >"$DEAD_TMP"
 expect_output "dead words" "$DEAD_TMP" tools/lint.sh
+# naming (DEV-12): a PascalCase module and a legacy adapter-suffixed
+# file are both staged and rejected by name
+cleanup
+printf 'export const probe = 1;\n' >"$NAME_BAD"
+printf 'export const probe = 1;\n' >"$NAME_ADAPTER"
+git add "$NAME_BAD" "$NAME_ADAPTER"
+expect_output "file naming (kebab)" "not-kebab: " tools/lint.sh
+expect_output "file naming (adapter suffix)" "adapter-suffix: " tools/lint.sh
 cleanup
 
 # 7. The unmodified gate passes clean and leaves no trace.

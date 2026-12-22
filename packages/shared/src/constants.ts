@@ -113,7 +113,7 @@ export const DEFAULT_RATE_LIMIT_RPM = 600;
  *  values and the CSS [data-accent] keys; `label` is what the Theme
  *  modal shows. */
 export const ACCENT_SCHEMES: ReadonlyArray<{
-    id: import('./types/userPreferences').AccentSchemeId;
+    id: import('./types/user-preferences').AccentSchemeId;
     label: string;
 }> = [
     { id: 'blue', label: 'Blue' },
@@ -134,7 +134,7 @@ export const TAG_COLORS = [
     'violet',
     'rose',
     'slate',
-] as const satisfies readonly import('./types/userPreferences').TagColorId[];
+] as const satisfies readonly import('./types/user-preferences').TagColorId[];
 
 /** Habit heatmap (GitHub-style year grid) geometry. The window is
  *  53 weeks: the widest grid a calendar year can render (a year
@@ -143,7 +143,7 @@ export const TAG_COLORS = [
 export const HABIT_HEATMAP_WEEKS = 53;
 export const HABIT_HEATMAP_WINDOW_DAYS = HABIT_HEATMAP_WEEKS * 7;
 
-export const DEFAULT_TAG_KINDS: import('./types/userPreferences').TagKind[] = [
+export const DEFAULT_TAG_KINDS: import('./types/user-preferences').TagKind[] = [
     {
         id: 'priority',
         name: 'Priority',
@@ -194,7 +194,7 @@ export const USER_PREFERENCES_DEFAULTS = {
     },
     tagKinds: DEFAULT_TAG_KINDS,
     tagKindMap: { ...DEFAULT_TAG_KIND_MAP },
-    tagColors: {} as Record<string, import('./types/userPreferences').TagColorId>,
+    tagColors: {} as Record<string, import('./types/user-preferences').TagColorId>,
     timeFormat: '12h' as const,
     timezone: null as string | null,
     fontSize: 'medium' as const,

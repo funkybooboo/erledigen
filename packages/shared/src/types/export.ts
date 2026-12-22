@@ -9,14 +9,14 @@
  * by other tools, but not backups.
  */
 
-import type { DayNote } from './dayNote';
+import type { DayNote } from './day-note';
 import type { Holiday } from './holiday';
 import type { Project } from './project';
-import type { RecurringTask } from './recurringTask';
-import type { SomedayList } from './somedayList';
-import type { SomedayTab } from './somedayTab';
+import type { RecurringTask } from './recurring-task';
+import type { SomedayList } from './someday-list';
+import type { SomedayTab } from './someday-tab';
 import type { Task } from './task';
-import type { UserPreferences } from './userPreferences';
+import type { UserPreferences } from './user-preferences';
 
 /** Export formats supported by GET /api/export. */
 export const EXPORT_FORMATS = ['json', 'csv', 'md', 'ics'] as const;

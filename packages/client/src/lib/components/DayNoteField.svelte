@@ -17,7 +17,7 @@
     import type { DayNote } from '@erledigen/shared';
     import { Icon } from 'svelte-icons-pack';
     import { LuStickyNote } from 'svelte-icons-pack/lu';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     let { dateStr, label }: { dateStr: string; label: string } = $props();
 
@@ -42,7 +42,7 @@
 
     $effect(() => {
         if (!dirty) {
-            text = note?.notes ?? '';
+            text = note?.notes ?? ';
         }
     });
 

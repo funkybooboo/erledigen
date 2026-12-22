@@ -3,11 +3,11 @@
     import InlineAddTask from './InlineAddTask.svelte';
     import SectionHeader from './SectionHeader.svelte';
     import DayNoteField from './DayNoteField.svelte';
-    import { createNewlyCreatedTracker } from '#lib/newlyCreated.svelte.ts';
-    import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/nndZone.ts';
-    import { snapInsertBeforeId } from '#lib/dragReorder.ts';
+    import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
+    import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
+    import { snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
     import type { Task, UpdateTaskInput } from '@erledigen/shared';
-    import { container } from '#lib/container.ts';
+    import { container } from '#lib/app/container.ts';
     import {
         dragStore,
         holidayStore,
@@ -16,8 +16,8 @@
         taskStore,
         uiStore,
     } from '#lib/stores/index.ts';
-    import { dueNagOn, milestonesOn } from '#lib/projectMilestones.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { dueNagOn, milestonesOn } from '#lib/projects/project-milestones.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     let { id, dateStr, label, tasks }: { id: string; dateStr: string; label: string; tasks: Task[] } = $props();
 

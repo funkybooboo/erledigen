@@ -16,7 +16,7 @@
      */
 
     import { renderMarkdown } from '@erledigen/shared';
-    import { mergeLineUp, pasteLines, splitLineAt, toLines } from '#lib/liveLines.ts';
+    import { mergeLineUp, pasteLines, splitLineAt, toLines } from '#lib/markdown/live-lines.ts';
 
     interface Props {
         value: string;
@@ -84,13 +84,13 @@
 
     function startEdit(line: number, col = 0): void {
         caretLine = line;
-        caretText = lines[line] ?? '';
+        caretText = lines[line] ?? ';
         pendingCol = col;
     }
 
     function setCaret(line: number, col: number): void {
         caretLine = line;
-        caretText = lines[line] ?? '';
+        caretText = lines[line] ?? ';
         pendingCol = col;
     }
 
@@ -189,7 +189,7 @@
         const idx = caretLine;
         if (!el || idx === null) return;
         e.preventDefault();
-        const text = e.clipboardData?.getData('text') ?? '';
+        const text = e.clipboardData?.getData('text') ?? ';
         if (text === '') return;
 
         const start = el.selectionStart;

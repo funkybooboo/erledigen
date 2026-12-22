@@ -13,70 +13,70 @@
 
 import { dirname } from 'node:path';
 import {
-    type ConfigProvider,
+    type Clock,
+    type ConfigSource,
     ConsoleLogger,
-    type DateProvider,
     FetchHttpClient,
     type HttpClient,
     type LogFormat,
     type Logger,
     LogLevel,
-    type MetricsAdapter,
-    NativeDateProvider,
-    NullMetricsAdapter,
-    PrometheusMetricsAdapter,
+    type Metrics,
+    NativeClock,
+    NullMetrics,
+    PrometheusMetrics,
     type WsServerEventMap,
 } from '@erledigen/shared';
-import { FilePreRestoreBackupWriter } from './adapters/backup/FilePreRestoreBackupWriter';
-import { NullPreRestoreBackupWriter } from './adapters/backup/PreRestoreBackupWriter';
-import { EnvConfigProvider } from './adapters/config/EnvConfigProvider';
-import type { DayNoteRepository } from './adapters/data/DayNoteRepository';
-import type { HolidayRepository } from './adapters/data/HolidayRepository';
-import { InMemoryDayNoteRepository } from './adapters/data/InMemoryDayNoteRepository';
-import { InMemoryHolidayRepository } from './adapters/data/InMemoryHolidayRepository';
-import { InMemoryProjectRepository } from './adapters/data/InMemoryProjectRepository';
-import { InMemoryRecurringTaskRepository } from './adapters/data/InMemoryRecurringTaskRepository';
-import { InMemorySomedayListRepository } from './adapters/data/InMemorySomedayListRepository';
-import { InMemorySomedayTabRepository } from './adapters/data/InMemorySomedayTabRepository';
-import { InMemoryTaskRepository } from './adapters/data/InMemoryTaskRepository';
-import { InMemoryUserPreferencesRepository } from './adapters/data/InMemoryUserPreferencesRepository';
-import type { ProjectRepository } from './adapters/data/ProjectRepository';
-import type { RecurringTaskRepository } from './adapters/data/RecurringTaskRepository';
+import type { DayNoteRepository } from './day-notes/day-note-repository';
+import { InMemoryDayNoteRepository } from './day-notes/in-memory-day-note-repository';
+import { SqliteDayNoteRepository } from './day-notes/sqlite-day-note-repository';
+import type { HolidayRepository } from './holidays/holiday-repository';
+import { HolidayService } from './holidays/holiday-service';
+import { InMemoryHolidayRepository } from './holidays/in-memory-holiday-repository';
+import { SqliteHolidayRepository } from './holidays/sqlite-holiday-repository';
+import { FilePreRestoreBackupWriter } from './platform/backup/file-pre-restore-backup-writer';
+import { NullPreRestoreBackupWriter } from './platform/backup/pre-restore-backup-writer';
 import {
     InMemorySnapshotRestoreWriter,
     type SnapshotRestoreWriter,
     SqliteSnapshotRestoreWriter,
-} from './adapters/data/SnapshotRestoreWriter';
-import type { SomedayListRepository } from './adapters/data/SomedayListRepository';
-import type { SomedayTabRepository } from './adapters/data/SomedayTabRepository';
-import { SqliteDayNoteRepository } from './adapters/data/SqliteDayNoteRepository';
-import { SqliteHolidayRepository } from './adapters/data/SqliteHolidayRepository';
-import { SqliteProjectRepository } from './adapters/data/SqliteProjectRepository';
-import { SqliteRecurringTaskRepository } from './adapters/data/SqliteRecurringTaskRepository';
-import { SqliteSomedayListRepository } from './adapters/data/SqliteSomedayListRepository';
-import { SqliteSomedayTabRepository } from './adapters/data/SqliteSomedayTabRepository';
-import { SqliteTaskRepository } from './adapters/data/SqliteTaskRepository';
-import { SqliteUserPreferencesRepository } from './adapters/data/SqliteUserPreferencesRepository';
-import { SqliteConnection } from './adapters/data/sqliteConnection';
-import type { TaskRepository } from './adapters/data/TaskRepository';
-import type { UserPreferencesRepository } from './adapters/data/UserPreferencesRepository';
-import { BunHttpServer } from './adapters/http/BunHttpServer';
-import type { HttpServer } from './adapters/http/HttpServer';
-import { InMemoryJobQueue } from './adapters/jobs/InMemoryJobQueue';
-import type { JobQueue } from './adapters/jobs/JobQueue';
-import { SqliteJobQueue } from './adapters/jobs/SqliteJobQueue';
-import { BunWebSocketServer } from './adapters/ws/BunWebSocketServer';
-import { ConnectionManager } from './adapters/ws/ConnectionManager';
-import type { WebSocketServer } from './adapters/ws/WebSocketServer';
-import { EventBus } from './services/EventBus';
-import { ExportService } from './services/ExportService';
-import { HolidayService } from './services/HolidayService';
-import { ImportService } from './services/ImportService';
-import { DEFAULT_JOB_RUNNER_CONFIG, JobRunner } from './services/JobRunner';
-import { RecurringTaskService } from './services/RecurringTaskService';
-import { TagService } from './services/TagService';
-import { TaskService } from './services/TaskService';
-import { WebSocketManager } from './services/WebSocketManager';
+} from './platform/backup/snapshot-restore-writer';
+import { EnvConfigSource } from './platform/config/env-config-source';
+import { SqliteConnection } from './platform/db/sqlite-connection';
+import { EventBus } from './platform/events/event-bus';
+import { BunHttpServer } from './platform/http/bun-http-server';
+import type { HttpServer } from './platform/http/http-server';
+import { InMemoryJobQueue } from './platform/jobs/in-memory-job-queue';
+import type { JobQueue } from './platform/jobs/job-queue';
+import { DEFAULT_JOB_RUNNER_CONFIG, JobRunner } from './platform/jobs/job-runner';
+import { SqliteJobQueue } from './platform/jobs/sqlite-job-queue';
+import { BunWebSocketServer } from './platform/ws/bun-websocket-server';
+import { ConnectionManager } from './platform/ws/connection-manager';
+import { WebSocketManager } from './platform/ws/websocket-manager';
+import type { WebSocketServer } from './platform/ws/websocket-server';
+import { InMemoryUserPreferencesRepository } from './preferences/in-memory-user-preferences-repository';
+import { SqliteUserPreferencesRepository } from './preferences/sqlite-user-preferences-repository';
+import type { UserPreferencesRepository } from './preferences/user-preferences-repository';
+import { InMemoryProjectRepository } from './projects/in-memory-project-repository';
+import type { ProjectRepository } from './projects/project-repository';
+import { SqliteProjectRepository } from './projects/sqlite-project-repository';
+import { InMemoryRecurringTaskRepository } from './routines/in-memory-recurring-task-repository';
+import type { RecurringTaskRepository } from './routines/recurring-task-repository';
+import { RecurringTaskService } from './routines/recurring-task-service';
+import { SqliteRecurringTaskRepository } from './routines/sqlite-recurring-task-repository';
+import { InMemorySomedayListRepository } from './someday/in-memory-someday-list-repository';
+import { InMemorySomedayTabRepository } from './someday/in-memory-someday-tab-repository';
+import type { SomedayListRepository } from './someday/someday-list-repository';
+import type { SomedayTabRepository } from './someday/someday-tab-repository';
+import { SqliteSomedayListRepository } from './someday/sqlite-someday-list-repository';
+import { SqliteSomedayTabRepository } from './someday/sqlite-someday-tab-repository';
+import { TagService } from './tags/tag-service';
+import { InMemoryTaskRepository } from './tasks/in-memory-task-repository';
+import { SqliteTaskRepository } from './tasks/sqlite-task-repository';
+import type { TaskRepository } from './tasks/task-repository';
+import { TaskService } from './tasks/task-service';
+import { ExportService } from './transfer/export-service';
+import { ImportService } from './transfer/import-service';
 import { APP_VERSION } from './version';
 
 /**
@@ -87,7 +87,7 @@ export class Container {
      *  the health endpoint and uptime_seconds gauge (see ADR-005). */
     public readonly startedAt: number = Date.now();
 
-    private _config: ConfigProvider | null = null;
+    private _config: ConfigSource | null = null;
     private _httpServer: HttpServer | null = null;
     private _httpClient: HttpClient | null = null;
     private _taskRepository: TaskRepository | null = null;
@@ -100,8 +100,8 @@ export class Container {
     private _userPreferencesRepository: UserPreferencesRepository | null = null;
     private _sqliteConnection: SqliteConnection | null = null;
     private _logger: Logger | null = null;
-    private _metricsAdapter: MetricsAdapter | null = null;
-    private _dateProvider: DateProvider | null = null;
+    private _metricsAdapter: Metrics | null = null;
+    private _dateProvider: Clock | null = null;
     private _taskService: TaskService | null = null;
     private _tagService: TagService | null = null;
     private _recurringTaskService: RecurringTaskService | null = null;
@@ -113,9 +113,9 @@ export class Container {
      * Get the configuration provider
      * Lazy-initializes on first access
      */
-    get config(): ConfigProvider {
+    get config(): ConfigSource {
         if (!this._config) {
-            this._config = new EnvConfigProvider();
+            this._config = new EnvConfigSource();
         }
         return this._config;
     }
@@ -149,13 +149,13 @@ export class Container {
      * are enabled (carrying APP_VERSION for build_info), null adapter
      * otherwise (see ADR-005).
      */
-    get metricsAdapter(): MetricsAdapter {
+    get metricsAdapter(): Metrics {
         if (!this._metricsAdapter) {
             // APP_VERSION env var wins; the stamped fallback keeps the
             // build_info label honest without any deployment config.
             this._metricsAdapter = this.metricsEnabled
-                ? new PrometheusMetricsAdapter(this.config.get('APP_VERSION', APP_VERSION))
-                : new NullMetricsAdapter();
+                ? new PrometheusMetrics(this.config.get('APP_VERSION', APP_VERSION))
+                : new NullMetrics();
         }
         return this._metricsAdapter;
     }
@@ -537,9 +537,9 @@ export class Container {
      * Get the date provider (for date/time operations)
      * Lazy-initializes on first access
      */
-    get dateProvider(): DateProvider {
+    get dateProvider(): Clock {
         if (!this._dateProvider) {
-            this._dateProvider = new NativeDateProvider();
+            this._dateProvider = new NativeClock();
         }
         return this._dateProvider;
     }

@@ -14,10 +14,10 @@
         LuCircleHelp,
         LuList,
     } from 'svelte-icons-pack/lu';
-    import { tooltip } from '#lib/tooltip.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import type { TranslationKey } from '#lib/i18n/locales.ts';
-    import type { ShortcutId } from '#lib/keybindings.ts';
+    import type { ShortcutId } from '#lib/keyboard/keybindings.ts';
 
     const icons: { id: ModalType; icon: typeof LuCalendar; key: TranslationKey; shortcut: ShortcutId }[] = [
         { id: 'summary', icon: LuList, key: 'rail.summary', shortcut: 'openSummary' },

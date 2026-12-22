@@ -7,7 +7,7 @@
         type FontSize,
         type RowDensity,
     } from '@erledigen/shared';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import type { TranslationKey } from '#lib/i18n/locales.ts';
 
     /** Locale key per accent id (compile-checked against en.json). */

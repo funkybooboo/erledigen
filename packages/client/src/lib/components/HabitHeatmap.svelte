@@ -16,9 +16,9 @@
         splitKey,
         weekdayOf,
     } from '@erledigen/shared';
-    import { container } from '#lib/container.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
-    import { weekdayShortName } from '#lib/i18n/recurrencePhrases.ts';
+    import { container } from '#lib/app/container.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
+    import { weekdayShortName } from '#lib/i18n/recurrence-phrases.ts';
 
     let {
         completedDates,
@@ -85,7 +85,7 @@
 
     const columns = $derived.by(() => {
         const out: WeekColumn[] = [];
-        let previousMonth = '';
+        let previousMonth = ';
         for (let w = 0; w < weeks; w++) {
             const sunday = addDays(firstCell, w * 7);
             const month = monthKeyOf(sunday);

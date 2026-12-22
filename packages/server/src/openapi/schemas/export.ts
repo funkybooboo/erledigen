@@ -11,11 +11,11 @@ import { z } from 'zod';
 import { registry } from '../registry';
 import { HolidaySchema } from './holiday';
 import { ProjectSchema } from './project';
-import { RecurringTaskSchema } from './recurringTask';
-import { SomedayListSchema } from './somedayList';
-import { SomedayTabSchema } from './somedayTab';
+import { RecurringTaskSchema } from './recurring-task';
+import { SomedayListSchema } from './someday-list';
+import { SomedayTabSchema } from './someday-tab';
 import { TaskSchema } from './task';
-import { UserPreferencesSchema } from './userPreferences';
+import { UserPreferencesSchema } from './user-preferences';
 
 /** Canonical export snapshot (ADR-008) -- the stable JSON backup format. */
 export const ExportSnapshotSchema = registry.register(

@@ -1,13 +1,13 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { taskStore, preferencesStore, dateViewStore } from '#lib/stores/index.ts';
-    import { container } from '#lib/container.ts';
+    import { container } from '#lib/app/container.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuX } from 'svelte-icons-pack/lu';
     import Logo from '#lib/components/Logo.svelte';
-    import { tooltip } from '#lib/tooltip.ts';
-    import { tagChipStyle } from '#lib/tagColors.ts';
-    import { i18nStore } from '#lib/i18n/i18nStore.svelte.ts';
+    import { tooltip } from '#lib/ui/tooltip.ts';
+    import { tagChipStyle } from '#lib/tags/tag-colors.ts';
+    import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
     let totalTasks = $derived(taskStore.tasks.length);
     let completedCount = $derived(taskStore.tasks.filter(t => t.completed).length);

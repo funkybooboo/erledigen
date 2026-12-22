@@ -1,0 +1,316 @@
+import { describe, expect, it } from 'bun:test';
+import { describeRecurrence } from './format-frequency';
+import type { ParsedRecurrence } from './parse-recurrence';
+import { parseRecurrence } from './parse-recurrence';
+
+/** Parse or fail the test with a readable message. */
+function mustParse(input: string): ParsedRecurrence {
+    const parsed = parseRecurrence(input);
+    if (parsed === null) throw new Error(`expected "${input}" to parse as a recurrence`);
+    return parsed;
+}
+
+describe('parseRecurrence', () => {
+    describe('daily', () => {
+        it.each([
+            ['Meditate every day', 'Meditate', 1],
+            ['Meditate everyday', 'Meditate', 1],
+            ['Take vitamins daily', 'Take vitamins', 1],
+            ['Water plants every other day', 'Water plants', 2],
+            ['Deep clean every 3 days', 'Deep clean', 3],
+            ['Water the fern every 14 days.', 'Water the fern', 14],
+        ])('%s -> daily/%d', (input, cleanText, interval) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('daily');
+            expect(parsed.schedule.interval).toBe(interval);
+            expect(parsed.schedule.daysOfWeek).toBeNull();
+            expect(parsed.schedule.dayOfMonth).toBeNull();
+        });
+    });
+
+    describe('weekly', () => {
+        it.each([
+            ['Take out trash every week', 'Take out trash', 1, null],
+            ['Review budget weekly', 'Review budget', 1, null],
+            ['Call mom every sunday', 'Call mom', 1, [0]],
+            ['Call mom every Sunday', 'Call mom', 1, [0]],
+            ['Call mom every sundays', 'Call mom', 1, [0]],
+            ['Standup every mon', 'Standup', 1, [1]],
+            ['Dinner with parents every friday', 'Dinner with parents', 1, [5]],
+            ['Sprint planning weekly on tuesday', 'Sprint planning', 1, [2]],
+            ['Sprint planning every week on tuesday', 'Sprint planning', 1, [2]],
+            ['Pay cleaner every 2 weeks on friday', 'Pay cleaner', 2, [5]],
+            ['Water garden every 2 weeks', 'Water garden', 2, null],
+        ])('%s -> weekly', (input, cleanText, interval, daysOfWeek) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('weekly');
+            expect(parsed.schedule.interval).toBe(interval);
+            expect(parsed.schedule.daysOfWeek).toEqual(daysOfWeek);
+        });
+    });
+
+    describe('monthly', () => {
+        it.each([
+            ['Pay rent every month', 'Pay rent', 1, null],
+            ['Pay rent monthly', 'Pay rent', 1, null],
+            ['Pay credit card monthly on the 15th', 'Pay credit card', 1, 15],
+            ['Pay credit card every month on the 15th', 'Pay credit card', 1, 15],
+            ['Pay credit card monthly on day 15', 'Pay credit card', 1, 15],
+            ['Trim hair every 2 months', 'Trim hair', 2, null],
+            ['Back up laptop every 6 months on the 1st', 'Back up laptop', 6, 1],
+        ])('%s -> monthly', (input, cleanText, interval, dayOfMonth) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('monthly');
+            expect(parsed.schedule.interval).toBe(interval);
+            expect(parsed.schedule.dayOfMonth).toBe(dayOfMonth);
+        });
+    });
+
+    describe('yearly', () => {
+        it.each([
+            ['Renal insurance renewal every year', 'Renal insurance renewal', 1],
+            ['File taxes yearly', 'File taxes', 1],
+            ['Renew passport annually', 'Renew passport', 1],
+            ['Eye exam every 2 years', 'Eye exam', 2],
+        ])('%s -> yearly', (input, cleanText, interval) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('yearly');
+            expect(parsed.schedule.interval).toBe(interval);
+        });
+    });
+
+    describe('weekday and weekend schedules', () => {
+        it.each([
+            ['Standup every weekday', 'Standup', [1, 2, 3, 4, 5]],
+            ['Standup every weekdays', 'Standup', [1, 2, 3, 4, 5]],
+            ['Gym weekdays', 'Gym', [1, 2, 3, 4, 5]],
+            ['Brunch every weekend', 'Brunch', [0, 6]],
+            ['Brunch weekends', 'Brunch', [0, 6]],
+        ])('%s -> daily on %s', (input, cleanText, daysOfWeek) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('daily');
+            expect(parsed.schedule.interval).toBe(1);
+            expect(parsed.schedule.daysOfWeek).toEqual(daysOfWeek);
+        });
+    });
+
+    describe('day lists', () => {
+        it.each([
+            ['Gym every monday, wednesday, friday', 'Gym', [1, 3, 5]],
+            ['Gym every mon, wed, fri', 'Gym', [1, 3, 5]],
+            ['Gym every monday and wednesday', 'Gym', [1, 3]],
+            ['Gym every monday/wednesday', 'Gym', [1, 3]],
+            ['Physio every mondays, wednesdays and fridays', 'Physio', [1, 3, 5]],
+            ['Gym every sunday, monday', 'Gym', [0, 1]],
+        ])('%s -> daily on the listed days', (input, cleanText, daysOfWeek) => {
+            const parsed = mustParse(input);
+            expect(parsed.cleanText).toBe(cleanText);
+            expect(parsed.schedule.frequency).toBe('daily');
+            expect(parsed.schedule.daysOfWeek).toEqual(daysOfWeek);
+        });
+
+        it('deduplicates repeated days in a list', () => {
+            const parsed = mustParse('Gym every monday, monday, wednesday');
+            expect(parsed?.schedule.daysOfWeek).toEqual([1, 3]);
+        });
+
+        it('rejects a list with an unknown day word', () => {
+            expect(parseRecurrence('Gym every monday, someday')).toBeNull();
+        });
+    });
+
+    describe('time suffix', () => {
+        it.each([
+            ['Meditate every day at 4:00pm', '16:00'],
+            ['Meditate every day at 4pm', '16:00'],
+            ['Meditate every day at 4:30 pm', '16:30'],
+            ['Meditate every day at 9am', '09:00'],
+            ['Stretch every day at noon', '12:00'],
+            ['Sleep meds every day at midnight', '00:00'],
+            ['Deploy every friday at 16:00', '16:00'],
+            ['Standup every weekday at 9:30am', '09:30'],
+            ['Gym every mon, wed, fri at 6am', '06:00'],
+        ])('%s -> startTime %s', (input, expected) => {
+            if (expected === null) {
+                expect(parseRecurrence(input)).toBeNull();
+            } else {
+                expect(mustParse(input).schedule.startTime).toBe(expected);
+            }
+        });
+
+        it('captures the full phrase including time', () => {
+            expect(mustParse('Meditate every day at 4:00pm').phrase).toBe('every day at 4:00pm');
+        });
+
+        it.each([
+            ['Meditate every day at 13pm'],
+            ['Meditate every day at 25:00'],
+            ['Meditate every day at 4:99'],
+        ])('rejects invalid time: %s', input => {
+            expect(parseRecurrence(input)).toBeNull();
+        });
+    });
+
+    describe('non-matching text stays a normal task', () => {
+        it.each([
+            [''], // empty
+            ['   '],
+            ['Buy milk'],
+            ['Daily standup notes'], // "daily" not trailing
+            ['Every day gratitude journal'], // phrase not at end
+            ['Review the weekly report'], // "weekly" not trailing
+            ['Friday meeting with team'], // no every/on prefix
+            ['every day'], // nothing left for clean text
+            ['every day at noon'], // still nothing left
+            ['Check furnace filter every 0 days'], // interval must be >= 1
+            ['Pay rent every month on the 32nd'], // invalid day of month
+            ['Do the thing every 999 days'], // interval cap
+        ])('%s -> null', input => {
+            expect(parseRecurrence(input)).toBeNull();
+        });
+    });
+
+    describe('punctuation and separators', () => {
+        it('strips trailing sentence punctuation', () => {
+            const parsed = mustParse('Walk the dog every day!');
+            expect(parsed.cleanText).toBe('Walk the dog');
+            expect(parsed.schedule.frequency).toBe('daily');
+        });
+
+        it('strips a separating comma before the phrase', () => {
+            const parsed = mustParse('Water plants, every other day');
+            expect(parsed.cleanText).toBe('Water plants');
+            expect(parsed.schedule.interval).toBe(2);
+        });
+    });
+});
+
+describe('describeRecurrence', () => {
+    it('describes schedules the parser produces', () => {
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: null,
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every day');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 2,
+                daysOfWeek: null,
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every other day');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 3,
+                daysOfWeek: null,
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every 3 days');
+        expect(
+            describeRecurrence({
+                frequency: 'weekly',
+                interval: 1,
+                daysOfWeek: [5],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every Friday');
+        expect(
+            describeRecurrence({
+                frequency: 'weekly',
+                interval: 2,
+                daysOfWeek: [5],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every 2 weeks on Friday');
+        expect(
+            describeRecurrence({
+                frequency: 'monthly',
+                interval: 1,
+                daysOfWeek: null,
+                dayOfMonth: 15,
+                startTime: null,
+            }),
+        ).toBe('Monthly on day 15');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: null,
+                dayOfMonth: null,
+                startTime: '16:00',
+            }),
+        ).toBe('Every day at 4:00pm');
+        expect(
+            describeRecurrence({
+                frequency: 'yearly',
+                interval: 1,
+                daysOfWeek: null,
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every year');
+    });
+
+    it('describes weekday, weekend, and multi-day schedules', () => {
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: [1, 2, 3, 4, 5],
+                dayOfMonth: null,
+                startTime: '09:30',
+            }),
+        ).toBe('Weekdays at 9:30am');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: [0, 6],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Weekends');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: [1, 3, 5],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Mon, Wed, Fri');
+        expect(
+            describeRecurrence({
+                frequency: 'weekly',
+                interval: 2,
+                daysOfWeek: [1, 3, 5],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every 2 weeks on Mon, Wed, Fri');
+        expect(
+            describeRecurrence({
+                frequency: 'daily',
+                interval: 1,
+                daysOfWeek: [5],
+                dayOfMonth: null,
+                startTime: null,
+            }),
+        ).toBe('Every Friday');
+    });
+});
