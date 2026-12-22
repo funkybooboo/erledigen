@@ -1,20 +1,8 @@
 import type { CreateTaskInput, Task, UpdateTaskInput } from '@erledigen/shared';
-import { type TaskQueryParams, TaskService } from '#lib/api/task-service.ts';
+import type { TaskQueryParams } from '#lib/api/task-service.ts';
 import { container } from '#lib/app/container.ts';
+import { upsertById } from './entity-store.svelte';
 import { subscribeServerMessages } from './ws-sync';
-
-/**
- * Replace `item` in place if its id is already present, otherwise append.
- * Used for `task:created`/`task:restored` so an echoed event from this
- * client's own mutation can't duplicate the id and break the keyed each block.
- */
-function upsertTask(tasks: Task[], item: Task): Task[] {
-    return tasks.some(t => t.id === item.id)
-        ? tasks.map(t => (t.id === item.id ? item : t))
-        : [...tasks, item];
-}
-
-const taskService = new TaskService(container.httpClient);
 
 class TaskStore {
     tasks = $state<Task[]>([]);
@@ -52,7 +40,7 @@ class TaskStore {
                             // the self-filter ever misses (race on reconnect, missing
                             // X-Client-ID, etc.) a blind append would duplicate the id
                             // and trip Svelte's each_key_duplicate, aborting the render.
-                            this.tasks = upsertTask(this.tasks, message.payload.task);
+                            this.tasks = upsertById(this.tasks, message.payload.task);
                         }
                         break;
                     case 'task:updated':
@@ -67,7 +55,7 @@ class TaskStore {
                         break;
                     case 'task:restored':
                         if (message.payload.task) {
-                            this.tasks = upsertTask(this.tasks, message.payload.task);
+                            this.tasks = upsertById(this.tasks, message.payload.task);
                         }
                         break;
                     case 'recurringTask:generated':
@@ -96,7 +84,7 @@ class TaskStore {
      */
     ingest(tasks: Task[]): void {
         for (const task of tasks) {
-            this.tasks = upsertTask(this.tasks, task);
+            this.tasks = upsertById(this.tasks, task);
         }
     }
 
@@ -111,7 +99,7 @@ class TaskStore {
         this.error = null;
         this.#fetchPromise = (async () => {
             try {
-                const tasks = await taskService.getAll(params);
+                const tasks = await container.taskService.getAll(params);
                 this.tasks = tasks;
                 this.loading = false;
                 this.error = null;
@@ -128,7 +116,7 @@ class TaskStore {
 
     async create(input: CreateTaskInput): Promise<Task | null> {
         try {
-            const task = await taskService.create(input);
+            const task = await container.taskService.create(input);
             this.tasks = [...this.tasks, task];
             return task;
         } catch (e) {
@@ -148,7 +136,7 @@ class TaskStore {
         }
 
         try {
-            const task = await taskService.update(id, input);
+            const task = await container.taskService.update(id, input);
             this.tasks = this.tasks.map(t => (t.id === id ? task : t));
             return task;
         } catch (e) {
@@ -168,7 +156,7 @@ class TaskStore {
         this.tasks = this.tasks.filter(t => t.id !== id);
 
         try {
-            await taskService.delete(id);
+            await container.taskService.delete(id);
             return true;
         } catch (e) {
             this.tasks = [...this.tasks, task];
@@ -181,7 +169,7 @@ class TaskStore {
     async restore(task: Task): Promise<void> {
         this.tasks = [...this.tasks, task];
         try {
-            await taskService.restore(task.id);
+            await container.taskService.restore(task.id);
         } catch (e) {
             this.tasks = this.tasks.filter(t => t.id !== task.id);
             this.error = e instanceof Error ? e.message : 'Failed to restore task';
@@ -190,12 +178,12 @@ class TaskStore {
     }
 
     async getTrash(): Promise<Task[]> {
-        return taskService.getTrash();
+        return container.taskService.getTrash();
     }
 
     async restoreFromTrash(id: string): Promise<Task | null> {
         try {
-            const task = await taskService.restore(id);
+            const task = await container.taskService.restore(id);
             this.tasks = [...this.tasks, task];
             return task;
         } catch (e) {

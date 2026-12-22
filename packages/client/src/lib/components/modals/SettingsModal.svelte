@@ -168,7 +168,7 @@
 
     // -- Holidays (v0.9.0) --------------------------------------------------------
 
-    const holidayService = new HolidayService(container.httpClient);
+    const holidayService = container.holidayService;
     let newHolidayName = $state('');
     let newHolidayDate = $state('');
     let holidayError = $state<string | null>(null);
@@ -478,7 +478,7 @@
 
     // -- Export (ADR-008) ---------------------------------------------------------
 
-    const exportService = new ExportService(container.httpClient, container.clock);
+    const exportService = container.exportService;
     let exportError = $state<string | null>(null);
     let exporting = $state<ExportFormat | null>(null);
 
@@ -505,7 +505,7 @@
 
     // -- Import (ADR-009) --------------------------------------------------------
 
-    const importService = new ImportService(container.httpClient);
+    const importService = container.importService;
     const importFormats: readonly ImportFormat[] = [...IMPORT_FORMATS];
     let importFormat = $state<ImportFormat>('todoist-csv');
     let importFile = $state<File | null>(null);

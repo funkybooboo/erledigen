@@ -1,18 +1,12 @@
 <script lang="ts">
     import '../app.css';
     import { onMount } from 'svelte';
+    import { connectionStore, preferencesStore, tagStore } from '#lib/stores/index.ts';
     import {
-        connectionStore,
-        dayNoteStore,
-        holidayStore,
-        preferencesStore,
-        projectStore,
-        recurringTaskStore,
-        somedayTabStore,
-        somedayListStore,
-        tagStore,
-        taskStore,
-    } from '#lib/stores/index.ts';
+        destroyAllWebSockets,
+        fetchDataStores,
+        initAllWebSockets,
+    } from '#lib/stores/registry.ts';
     import { container } from '#lib/app/container.ts';
     import { handleGlobalKeydown } from '#lib/keyboard/keybinding-actions.ts';
     import { refreshKeybindings } from '#lib/keyboard/keybinding-actions.ts';
@@ -56,23 +50,11 @@
             // from the defaults would race the user's saved colors.
             tagStore.fetchAll();
         });
-        projectStore.fetchAll();
-        somedayTabStore.fetchAll();
-        somedayListStore.fetchAll();
-        holidayStore.fetchAll();
-        dayNoteStore.fetchAll();
-        taskStore.fetchAll();
+        fetchDataStores();
         document.querySelector('.app-shell')?.setAttribute('data-hydrated', 'true');
 
         connectionStore.init();
-        taskStore.initWebSocket();
-        tagStore.initWebSocket();
-        projectStore.initWebSocket();
-        somedayTabStore.initWebSocket();
-        somedayListStore.initWebSocket();
-        holidayStore.initWebSocket();
-        dayNoteStore.initWebSocket();
-        recurringTaskStore.initWebSocket();
+        initAllWebSockets();
 
         // Route uncaught errors through the shared logger so client-side
         // failures are visible in the console alongside server logs.
@@ -95,14 +77,7 @@
             window.removeEventListener('error', onError);
             window.removeEventListener('unhandledrejection', onRejection);
             connectionStore.destroy();
-            taskStore.destroyWebSocket();
-            tagStore.destroyWebSocket();
-            projectStore.destroyWebSocket();
-            somedayTabStore.destroyWebSocket();
-            somedayListStore.destroyWebSocket();
-            holidayStore.destroyWebSocket();
-            dayNoteStore.destroyWebSocket();
-            recurringTaskStore.destroyWebSocket();
+            destroyAllWebSockets();
         };
     });
 

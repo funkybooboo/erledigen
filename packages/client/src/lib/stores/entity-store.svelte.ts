@@ -124,8 +124,17 @@ export class EntityStore<T extends { id: string }, CreateInput, UpdateInput> {
      * Svelte's each_key_duplicate, which aborts the whole each-block render.
      */
     protected upsert(item: T): void {
-        this.items = this.items.some(i => i.id === item.id)
-            ? this.items.map(i => (i.id === item.id ? item : i))
-            : [...this.items, item];
+        this.items = upsertById(this.items, item);
     }
+}
+
+/**
+ * The shared WS-ingest guard behind EntityStore.upsert, exported so
+ * non-EntityStore stores (the task store) apply the exact same rule:
+ * replace in place when the id is present, append when it is not.
+ */
+export function upsertById<T extends { id: string }>(items: T[], item: T): T[] {
+    return items.some(i => i.id === item.id)
+        ? items.map(i => (i.id === item.id ? item : i))
+        : [...items, item];
 }

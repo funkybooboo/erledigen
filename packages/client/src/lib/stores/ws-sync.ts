@@ -9,7 +9,7 @@
  */
 
 import type { WsServerMessage } from '@erledigen/shared';
-import { websocketService } from '#lib/api/websocket-service.ts';
+import { container } from '#lib/app/container.ts';
 
 /**
  * Subscribe to server messages with the shared restore handling wired
@@ -20,7 +20,7 @@ export function subscribeServerMessages(
     onRestored: () => void,
     onMessage: (message: WsServerMessage) => void,
 ): () => void {
-    return websocketService.onServerMessage((message: WsServerMessage) => {
+    return container.websocketService.onServerMessage((message: WsServerMessage) => {
         if (message.type === 'data:restored') {
             onRestored();
             return;

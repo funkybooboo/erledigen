@@ -1,5 +1,4 @@
 import type { ConnectionStatus } from '@erledigen/shared';
-import { websocketService } from '#lib/api/websocket-service.ts';
 import { container } from '#lib/app/container.ts';
 import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 import { notificationStore } from './notification-store.svelte';
@@ -20,7 +19,7 @@ class ConnectionStore {
     }
 
     init(): void {
-        this.#statusUnsubscribe = websocketService.onStatusChange(status => {
+        this.#statusUnsubscribe = container.websocketService.onStatusChange(status => {
             this.status = status;
 
             if (status === 'connected' && this.#lastStatus !== 'connected') {
@@ -51,21 +50,21 @@ class ConnectionStore {
             this.#lastStatus = status;
         });
 
-        this.#messageUnsubscribe = websocketService.onMessage(message => {
+        this.#messageUnsubscribe = container.websocketService.onMessage(message => {
             if (message.type === 'connection:ack') {
                 this.clientId = message.payload.clientId;
                 container.setClientId(message.payload.clientId);
             }
         });
 
-        websocketService.connect();
+        container.websocketService.connect();
     }
 
     destroy(): void {
         this.#statusUnsubscribe?.();
         this.#messageUnsubscribe?.();
         container.setClientId(null);
-        websocketService.disconnect();
+        container.websocketService.disconnect();
     }
 }
 
