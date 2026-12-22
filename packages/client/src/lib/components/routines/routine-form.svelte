@@ -171,9 +171,10 @@
     }
 
     async function save() {
-        // A trailing recurrence phrase wins: its clean text becomes the
-        // routine name and its schedule is already prefilled into the form.
-        const name = parsed ? parsed.cleanText : form.text.trim();
+        // The name never carries the phrase: a typed phrase contributes
+        // its clean text, a touched control leaves the tracked name
+        // (the rewrite put the phrase back into the TEXT, not the name).
+        const name = parsed ? parsed.cleanText : origin === 'controls' ? form.name : form.text.trim();
         if (!name || saving) return;
         saving = true;
 

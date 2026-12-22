@@ -211,13 +211,14 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(name).toHaveValue(`${text} every Wed and Fri at 16:00`);
     await expect(dialog.locator('.understood')).toContainText('Every week on Wed, Fri at 4:00pm');
 
-    // Save carries the blended schedule; the notification agrees.
+    // Save carries the blended schedule; the card's schedule line
+    // agrees with the words, and the name never carries the phrase.
     await dialog.getByRole('button', { name: 'Create' }).click();
-    await expect(page.getByText('Routine created -- Every week on Wed, Fri at 4:00pm')).toBeVisible(
-        {
-            timeout: 3000,
-        },
-    );
+    const card = dialog.locator('.routine-card', { hasText: text });
+    await expect(card).toBeVisible();
+    await expect(card.locator('.routine-freq')).toHaveText('Every week on Wed, Fri at 4:00pm');
+    await expect(card.locator('.routine-name')).toContainText(text);
+    await expect(card.locator('.routine-name')).not.toContainText('every Wed');
 });
 
 test.describe('weekday and weekend routines', () => {
