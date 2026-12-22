@@ -2,7 +2,7 @@
  * Background job handlers (v0.8.0, see ADR-002)
  *
  * One handler per job type, registered with the JobRunner before start.
- * Each recurring handler chain-schedules its next occurrence through the
+ * Each routine handler chain-schedules its next occurrence through the
  * JobScheduler when it finishes, so the queue itself is the only cron
  * state.
  */

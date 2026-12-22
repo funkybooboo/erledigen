@@ -13,7 +13,7 @@ import { registry } from '../registry';
 import { DayNoteSchema } from './day-note';
 import { HolidaySchema } from './holiday';
 import { ProjectSchema } from './project';
-import { RecurringTaskSchema } from './recurring-task';
+import { RoutineSchema } from './routine';
 import type { SchemaEquals } from './schema-parity';
 import { SomedayListSchema } from './someday-list';
 import { SomedayTabSchema } from './someday-tab';
@@ -25,13 +25,13 @@ export const ExportSnapshotSchema = registry.register(
     'ExportSnapshot',
     z.object({
         format: z.literal('erledigen-export').describe('Format discriminator'),
-        version: z.literal(2).describe('Snapshot schema version (ADR-008; v2 = ADR-026)'),
+        version: z.literal(3).describe('Snapshot schema version (ADR-008; v3 = ADR-012)'),
         exportedAt: z.string().describe('ISO 8601 UTC timestamp of the export'),
         tasks: z.array(TaskSchema).describe('Every task, including soft-deleted (trash) rows'),
         somedayTabs: z.array(SomedayTabSchema),
         somedayLists: z.array(SomedayListSchema),
         projects: z.array(ProjectSchema),
-        recurringTasks: z.array(RecurringTaskSchema),
+        routines: z.array(RoutineSchema),
         holidays: z
             .array(HolidaySchema)
             .describe(

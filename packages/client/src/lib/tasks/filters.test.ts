@@ -16,7 +16,7 @@ const baseTask: Task = {
     somedayListId: null,
     position: 0,
     state: null,
-    recurringTaskId: null,
+    routineId: null,
     instanceDate: null,
     originalScheduledDate: null,
     daysLate: 0,

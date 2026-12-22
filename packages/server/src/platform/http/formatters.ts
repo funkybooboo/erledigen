@@ -6,7 +6,7 @@ import type {
     DayNote,
     Holiday,
     Project,
-    RecurringTask,
+    Routine,
     SomedayList,
     SomedayTab,
     Task,
@@ -47,8 +47,8 @@ export function formatListsAsText(lists: SomedayList[]): string {
     return lists.map(l => `[${l.position}] ${l.name} (tab ${l.tabId})`).join('\n');
 }
 
-export function formatRecurringTasksAsText(tasks: RecurringTask[]): string {
-    if (tasks.length === 0) return 'No recurring tasks found.';
+export function formatRoutinesAsText(tasks: Routine[]): string {
+    if (tasks.length === 0) return 'No routine tasks found.';
     return tasks
         .map(t => {
             const freq = t.interval > 1 ? `every ${t.interval} ${t.frequency}` : t.frequency;

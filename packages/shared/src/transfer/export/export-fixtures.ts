@@ -8,6 +8,7 @@
  */
 
 import type { ExportSnapshot } from '../../types/export';
+import type { Routine } from '../../types/routine';
 import type { Task } from '../../types/task';
 import type { UserPreferences } from '../../types/user-preferences';
 
@@ -25,7 +26,7 @@ export function makeTask(overrides: Partial<Task> & Pick<Task, 'id' | 'text'>): 
         somedayListId: null,
         position: null,
         state: null,
-        recurringTaskId: null,
+        routineId: null,
         instanceDate: null,
         originalScheduledDate: null,
         daysLate: 0,
@@ -72,17 +73,38 @@ function makeUserPreferences(): UserPreferences {
     };
 }
 
+/** A minimal valid Routine with every field overridable. */
+export function makeRoutine(overrides: Partial<Routine> = {}): Routine {
+    return {
+        id: 'r1',
+        text: 'Water the plants',
+        notes: null,
+        tags: [],
+        frequency: 'weekly',
+        interval: 1,
+        daysOfWeek: [1, 3],
+        dayOfMonth: null,
+        startDate: '2026-01-01',
+        endDate: null,
+        rolloverEnabled: false,
+        startTime: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        ...overrides,
+    };
+}
+
 /** A minimal valid ExportSnapshot with every field overridable. */
 export function makeSnapshot(overrides: Partial<ExportSnapshot> = {}): ExportSnapshot {
     return {
         format: 'erledigen-export',
-        version: 2,
+        version: 3,
         exportedAt: '2026-01-15T12:00:00.000Z',
         tasks: [],
         somedayTabs: [],
         somedayLists: [],
         projects: [],
-        recurringTasks: [],
+        routines: [],
         holidays: [],
         dayNotes: [],
         userPreferences: makeUserPreferences(),

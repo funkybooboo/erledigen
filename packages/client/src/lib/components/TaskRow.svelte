@@ -167,7 +167,7 @@
     class:just-completed={justCompleted}
     class:task-new={isNew}
     class:focused={isFocused}
-    class:is-recurring={Boolean(task.recurringTaskId)}
+    class:is-routine={Boolean(task.routineId)}
     class:prio-1={priorityAccent === 'prio-1'}
     class:prio-2={priorityAccent === 'prio-2'}
     class:prio-3={priorityAccent === 'prio-3'}
@@ -247,8 +247,8 @@
                 <Icon src={LuStickyNote} />
             </span>
         {/if}
-        {#if task.recurringTaskId}
-            <span class="recurring-icon" use:tooltip={{ label: i18nStore.t('taskRow.recurringInstance') }}>
+        {#if task.routineId}
+            <span class="routine-icon" use:tooltip={{ label: i18nStore.t('taskRow.routineInstance') }}>
                 <Icon src={LuRepeat} />
             </span>
         {/if}
@@ -341,19 +341,19 @@
         background: var(--color-accent-light);
     }
 
-    /* Habit instances carry their template's accent as a hairline left
+    /* Routine instances carry their template's accent as a hairline left
        bar, echoing the repeat icon: visible linkage beyond the icon alone,
        but quiet enough to stay out of the way. */
-    .task-row.is-recurring {
+    .task-row.is-routine {
         box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-accent) 65%, transparent);
     }
 
-    .task-row.is-recurring .recurring-icon {
+    .task-row.is-routine .routine-icon {
         color: var(--color-accent);
     }
 
     /* Priority accents (Filter modal's Priority sort mode): the same
-       hairline treatment as the recurring bar, keyed by urgency. */
+       hairline treatment as the routine bar, keyed by urgency. */
     .task-row.prio-1 {
         box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-danger) 65%, transparent);
     }
@@ -468,7 +468,7 @@
         flex-shrink: 0;
     }
 
-    .recurring-icon :global(svg) {
+    .routine-icon :global(svg) {
         width: 13px;
         height: 13px;
     }

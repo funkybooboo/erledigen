@@ -21,7 +21,7 @@ import { ExportService } from '../api/export-service';
 import { HolidayService } from '../api/holiday-service';
 import { ImportService } from '../api/import-service';
 import { PreferencesService } from '../api/preferences-service';
-import { RecurringTaskService } from '../api/recurring-task-service';
+import { RoutineService } from '../api/routine-service';
 import { TaskService } from '../api/task-service';
 import { WebSocketService } from '../api/websocket-service';
 import { DEFAULT_LOCALE, LOCALE_FILES } from '../i18n/locales';
@@ -32,7 +32,7 @@ export class Container {
     private _config: ConfigSource | null = null;
     private _taskService: TaskService | null = null;
     private _preferencesService: PreferencesService | null = null;
-    private _recurringTaskService: RecurringTaskService | null = null;
+    private _routineService: RoutineService | null = null;
     private _holidayService: HolidayService | null = null;
     private _exportService: ExportService | null = null;
     private _importService: ImportService | null = null;
@@ -128,11 +128,11 @@ export class Container {
         return this._preferencesService;
     }
 
-    get recurringTaskService(): RecurringTaskService {
-        if (!this._recurringTaskService) {
-            this._recurringTaskService = new RecurringTaskService(this.httpClient);
+    get routineService(): RoutineService {
+        if (!this._routineService) {
+            this._routineService = new RoutineService(this.httpClient);
         }
-        return this._recurringTaskService;
+        return this._routineService;
     }
 
     get holidayService(): HolidayService {

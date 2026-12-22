@@ -76,3 +76,15 @@ rename invokes ADR-008's version-2 clause.
   the import adapter suite (v1 fixtures from before the rename).
 - The single breaking pass lands in v0.17.0, gated by the full CI
   mirror (api, e2e, Bruno) so nothing half-renamed can merge.
+
+## Addendum (2026-12-23, at implementation)
+
+The rename implemented as snapshot version THREE, not two. This
+ADR was written while the writer still emitted v1; the v0.16.0
+someday/projects restructure (ADR-026) invoked ADR-008's bump
+clause first and took the v2 slot. The decision stands unchanged
+in every particular except the number: the writer emits v3
+(`routines` + `routineId`), and the restore path maps BOTH v1 and
+v2 forward -- mapV1Forward for the someday reshape, then a
+rename map for the routines vocabulary. Every released version
+restores; ADR-008's promise holds.

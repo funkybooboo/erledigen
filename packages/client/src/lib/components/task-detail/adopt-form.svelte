@@ -1,14 +1,14 @@
 <script lang="ts">
-    import HabitScheduleForm from '#lib/components/HabitScheduleForm.svelte';
-    import { notificationStore, recurringTaskStore, taskStore } from '#lib/stores/index.ts';
+    import RoutineScheduleForm from '#lib/components/RoutineScheduleForm.svelte';
+    import { notificationStore, routineStore, taskStore } from '#lib/stores/index.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuRepeat } from 'svelte-icons-pack/lu';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
-    import type { RecurringFrequency, Task } from '@erledigen/shared';
+    import type { RoutineFrequency, Task } from '@erledigen/shared';
 
-    // "Make recurring": promote this task to a habit's first instance.
-    // Schedule state mirrors the Habits modal form (the shared
-    // HabitScheduleForm renders it); the text/dates/rollover all come
+    // "Make routine": promote this task to a routine's first instance.
+    // Schedule state mirrors the Routines modal form (the shared
+    // RoutineScheduleForm renders it); the text/dates/rollover all come
     // from the task itself, server-side. Closed state is the dashed
     // button; open state is the schedule form -- one state machine this
     // component owns.
@@ -17,7 +17,7 @@
 
     let showForm = $state(false);
     let adopting = $state(false);
-    let frequency = $state<RecurringFrequency>('daily');
+    let frequency = $state<RoutineFrequency>('daily');
     let interval = $state(1);
     let daysOfWeek = $state<number[]>([]);
     let dayOfMonth = $state<number | null>(null);
@@ -37,7 +37,7 @@
         adopting = true;
 
         const usesDaysOfWeek = frequency === 'daily' || frequency === 'weekly';
-        const result = await recurringTaskStore.adopt({
+        const result = await routineStore.adopt({
             taskId: task.id,
             frequency,
             interval: Math.max(1, Number(interval) || 1),
@@ -66,8 +66,8 @@
 </script>
 
 {#if showForm}
-    <div class="recurring-form" data-testid="make-recurring-form">
-        <HabitScheduleForm
+    <div class="routine-form" data-testid="make-routine-form">
+        <RoutineScheduleForm
             bind:frequency
             bind:interval
             bind:daysOfWeek
@@ -76,7 +76,7 @@
         />
         <div class="form-actions">
             <button class="btn btn-primary" onclick={handleAdopt} disabled={adopting}>
-                {adopting ? i18nStore.t('taskDetail.makingRecurring') : i18nStore.t('taskDetail.makeRecurring')}
+                {adopting ? i18nStore.t('taskDetail.makingRoutine') : i18nStore.t('taskDetail.makeRoutine')}
             </button>
             <button class="btn btn-secondary" onclick={() => (showForm = false)}>
                 {i18nStore.t('common.cancel')}
@@ -85,14 +85,14 @@
         <p class="adopt-hint">{i18nStore.t('taskDetail.adoptHint')}</p>
     </div>
 {:else}
-    <button class="make-recurring-btn" onclick={openForm} aria-expanded={showForm}>
+    <button class="make-routine-btn" onclick={openForm} aria-expanded={showForm}>
         <Icon src={LuRepeat} size={14} />
-        {i18nStore.t('taskDetail.makeRecurring')}
+        {i18nStore.t('taskDetail.makeRoutine')}
     </button>
 {/if}
 
 <style>
-    .make-recurring-btn {
+    .make-routine-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -107,12 +107,12 @@
         transition: color 0.1s, border-color 0.1s;
     }
 
-    .make-recurring-btn:hover {
+    .make-routine-btn:hover {
         color: var(--color-accent);
         border-color: var(--color-accent);
     }
 
-    .recurring-form {
+    .routine-form {
         display: flex;
         flex-direction: column;
         gap: 8px;

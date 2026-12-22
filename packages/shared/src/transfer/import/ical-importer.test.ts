@@ -26,7 +26,7 @@ describe('IcalImporter', () => {
         expect(trip?.endTime).toBeNull();
     });
 
-    test('imports recurring events as their first occurrence with a warning', () => {
+    test('imports routine events as their first occurrence with a warning', () => {
         const { tasks, warnings } = new IcalImporter().import(ICAL_GOOGLE_EXPORT);
         expect(tasks.some(t => t.text === 'Weekly review')).toBe(true);
         expect(

@@ -5,7 +5,7 @@
     import {
         notificationStore,
         projectStore,
-        recurringTaskStore,
+        routineStore,
         somedayListStore,
         somedayTabStore,
         taskStore,
@@ -32,8 +32,8 @@
             project,
             taskStore.tasks,
             somedayListStore.items,
-            recurringTaskStore.habits,
-            recurringTaskStore.stats,
+            routineStore.routines,
+            routineStore.stats,
         ),
     );
 
@@ -235,7 +235,7 @@
         </div>
 
         <!-- Create from the project: the grammar input (task, or a
-             habit when a routine phrase is typed) auto-applies the
+             routine when a routine phrase is typed) auto-applies the
              project tag; + add list parks a new shelf under the
              project's tab. -->
         <InlineAddTask
@@ -301,9 +301,9 @@
         {#if home.routines.length > 0}
             <section class="home-section" aria-labelledby="project-routines-heading">
                 <h4 id="project-routines-heading" class="modal-section-heading">{i18nStore.t('projects.routinesHeading')}</h4>
-                {#each home.routines as { habit, streak } (habit.id)}
+                {#each home.routines as { routine, streak } (routine.id)}
                     <div class="routine-row">
-                        <span class="routine-text">{habit.text}</span>
+                        <span class="routine-text">{routine.text}</span>
                         {#if streak > 0}
                             <span class="streak-badge">{i18nStore.t('projects.streakDays', { count: streak })}</span>
                         {/if}

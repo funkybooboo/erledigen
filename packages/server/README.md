@@ -21,7 +21,7 @@ migrations run at boot; `memory` for ephemeral runs and tests).
 |----------|-----------|
 | Tasks | `GET/POST /api/tasks`, `GET/PUT/DELETE /api/tasks/:id`, `POST /api/tasks/:id/restore`, `GET /api/tasks/trash`, `POST /api/tasks/purge` |
 | Projects | `GET/POST /api/projects`, `GET/PUT/DELETE /api/projects/:id`, `POST /api/projects/:id/activate`, `POST /api/projects/:id/deactivate` |
-| Recurring Tasks | `GET/POST /api/recurring-tasks`, `GET/PUT/DELETE /api/recurring-tasks/:id`, `POST /api/recurring-tasks/:id/generate`, `POST /api/recurring-tasks/generate-all`, `POST /api/recurring-tasks/adopt`, `GET /api/recurring-tasks/:id/stats` |
+| Routine Tasks | `GET/POST /api/routines`, `GET/PUT/DELETE /api/routines/:id`, `POST /api/routines/:id/generate`, `POST /api/routines/generate-all`, `POST /api/routines/adopt`, `GET /api/routines/:id/stats` |
 | Someday Groups | `GET/POST /api/someday-groups`, `GET/PUT/DELETE /api/someday-groups/:id` |
 | Holidays | `GET/POST /api/holidays`, `GET/PUT/DELETE /api/holidays/:id`, `POST /api/holidays/import` (`.ics` by URL or raw body) |
 | Day Notes | `GET /api/day-notes`, `GET/PUT/DELETE /api/day-notes/:date` (one note per date, upsert by date) |
@@ -47,7 +47,7 @@ src/
 |   \-- schemas/   # Zod schemas -- single source of truth for spec + validation
 |-- presentation/  # Content-negotiated formatters (JSON + plain text)
 |-- routes/        # Thin HTTP adapters per resource + openApiRoutes
-|-- services/      # Domain services (Task, Tag, RecurringTask, Project, Holiday,
+|-- services/      # Domain services (Task, Tag, Routine, Project, Holiday,
 |                #   Import, Export, WebSocketManager, EventBus, Rollover,
 |                #   JobRunner, JobScheduler)
 \-- utils/         # Error handling, route helpers, validation, content negotiation

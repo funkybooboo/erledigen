@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, onDestroy, tick, untrack } from 'svelte';
-    import { taskStore, preferencesStore, dateViewStore, recurringTaskStore, uiStore, type TaskSection } from '#lib/stores/index.ts';
+    import { taskStore, preferencesStore, dateViewStore, routineStore, uiStore, type TaskSection } from '#lib/stores/index.ts';
     import { addDays, dateRangeKeys, groupTasksByDate, SOMEDAY_KEY } from '@erledigen/shared';
     import { applyFilters, sortTasksForView } from '#lib/tasks/filters.ts';
     import { prefersReducedMotion } from '#lib/ui/motion.ts';
@@ -140,13 +140,13 @@
     }
 
     /**
-     * Materialize recurring-task instances for a date range (idempotent
+     * Materialize routine instances for a date range (idempotent
      * server-side). Fire-and-forget: newly created instances are ingested
      * into the task store and render on their next reactive pass.
      */
-    function ensureRecurringInstances(start: string, end: string) {
+    function ensureRoutineInstances(start: string, end: string) {
         if (start > end) return;
-        void recurringTaskStore.ensureInstances(start, end).then(tasks => {
+        void routineStore.ensureInstances(start, end).then(tasks => {
             if (tasks.length > 0) taskStore.ingest(tasks);
         });
     }
@@ -170,7 +170,7 @@
         // Slide: trim the bottom so the rendered span stays bounded.
         const desiredEnd = addDays(newStart, MAX_RENDER_DAYS);
         if (visibleEndDate > desiredEnd) visibleEndDate = desiredEnd;
-        ensureRecurringInstances(newStart, chunkEnd);
+        ensureRoutineInstances(newStart, chunkEnd);
         // Preserve scroll: prepend above + trim below both shift content;
         // re-anchor the pre-render element to its old screen position.
         tick().then(() => {
@@ -197,7 +197,7 @@
         const oldTop = anchor ? anchor.getBoundingClientRect().top : 0;
         if (desiredStart > visibleStartDate) visibleStartDate = desiredStart;
         visibleEndDate = newEnd;
-        ensureRecurringInstances(chunkStart, newEnd);
+        ensureRoutineInstances(chunkStart, newEnd);
         tick().then(() => {
             if (scrollContainer && anchor) {
                 const newTop = anchor.getBoundingClientRect().top;
@@ -290,8 +290,8 @@
     onMount(() => {
         scrollContainer = containerEl?.closest('.day-list-area') as HTMLElement | null ?? containerEl?.parentElement ?? null;
 
-        // Habits materialize automatically for the initially visible window.
-        ensureRecurringInstances(visibleStartDate, visibleEndDate);
+        // Routines materialize automatically for the initially visible window.
+        ensureRoutineInstances(visibleStartDate, visibleEndDate);
 
         scrollToToday(false);
         updateFocusedDate();

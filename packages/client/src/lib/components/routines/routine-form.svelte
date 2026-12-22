@@ -1,25 +1,25 @@
 <script lang="ts">
-    import HabitScheduleForm from '#lib/components/HabitScheduleForm.svelte';
+    import RoutineScheduleForm from '#lib/components/RoutineScheduleForm.svelte';
     import RecurrenceHint from '#lib/components/RecurrenceHint.svelte';
-    import { notificationStore, recurringTaskStore, taskStore } from '#lib/stores/index.ts';
+    import { notificationStore, routineStore, taskStore } from '#lib/stores/index.ts';
     import {
         GENERATE_HORIZON_DAYS,
         addDays,
         parseRecurrence,
-        type RecurringFrequency,
-        type RecurringTask,
+        type RoutineFrequency,
+        type Routine,
     } from '@erledigen/shared';
     import { container } from '#lib/app/container.ts';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
-    // The habit form (new or edit): the schedule fields with the live
+    // The routine form (new or edit): the schedule fields with the live
     // TeuxDeux-style parse prefill -- typing "Water plants every friday
     // at 9am" prefills the schedule and shows a hint. Mounting resets the
     // state (the parent conditionally mounts per open).
 
-    interface HabitForm {
+    interface RoutineForm {
         text: string;
-        frequency: RecurringFrequency;
+        frequency: RoutineFrequency;
         interval: number;
         daysOfWeek: number[];
         dayOfMonth: number | null;
@@ -33,9 +33,9 @@
         editing,
         onsaved,
         oncancel,
-    }: { editing: RecurringTask | null; onsaved: () => void; oncancel: () => void } = $props();
+    }: { editing: Routine | null; onsaved: () => void; oncancel: () => void } = $props();
 
-    function emptyForm(): HabitForm {
+    function emptyForm(): RoutineForm {
         return {
             text: '',
             frequency: 'daily',
@@ -49,17 +49,17 @@
         };
     }
 
-    function formFrom(habit: RecurringTask): HabitForm {
+    function formFrom(routine: Routine): RoutineForm {
         return {
-            text: habit.text,
-            frequency: habit.frequency,
-            interval: habit.interval,
-            daysOfWeek: habit.daysOfWeek ?? [],
-            dayOfMonth: habit.dayOfMonth,
-            startDate: habit.startDate,
-            endDate: habit.endDate ?? '',
-            startTime: habit.startTime ?? '',
-            rolloverEnabled: habit.rolloverEnabled,
+            text: routine.text,
+            frequency: routine.frequency,
+            interval: routine.interval,
+            daysOfWeek: routine.daysOfWeek ?? [],
+            dayOfMonth: routine.dayOfMonth,
+            startDate: routine.startDate,
+            endDate: routine.endDate ?? '',
+            startTime: routine.startTime ?? '',
+            rolloverEnabled: routine.rolloverEnabled,
         };
     }
 
@@ -67,7 +67,7 @@
     // form per open (new or edit), so the editing prop is a constructor
     // argument, not a live reference.
     // svelte-ignore state_referenced_locally
-    let form = $state<HabitForm>(editing ? formFrom(editing) : emptyForm());
+    let form = $state<RoutineForm>(editing ? formFrom(editing) : emptyForm());
     let saving = $state(false);
 
     /** Day chips apply to daily and weekly schedules. */
@@ -104,7 +104,7 @@
 
     async function save() {
         // A trailing recurrence phrase wins: its clean text becomes the
-        // habit name and its schedule is already prefilled into the form.
+        // routine name and its schedule is already prefilled into the form.
         const name = parsed ? parsed.cleanText : form.text.trim();
         if (!name || saving) return;
         saving = true;
@@ -125,20 +125,20 @@
         };
 
         const result = editing
-            ? await recurringTaskStore.update(editing.id, input)
-            : await recurringTaskStore.create(input);
+            ? await routineStore.update(editing.id, input)
+            : await routineStore.create(input);
 
         saving = false;
         if (!result) {
             // The form stays open with its contents; say why (USER-12:
             // errors are announced, not just silently dropped).
-            notificationStore.push(i18nStore.t('habits.saveFailed'), { kind: 'error' });
+            notificationStore.push(i18nStore.t('routines.saveFailed'), { kind: 'error' });
             return;
         }
 
         // Materialize instances for the new/changed schedule right away.
         // Generation is idempotent, so existing instances are untouched.
-        const tasks = await recurringTaskStore.ensureInstances(input.startDate, horizonEnd());
+        const tasks = await routineStore.ensureInstances(input.startDate, horizonEnd());
         if (tasks.length > 0) taskStore.ingest(tasks);
 
         onsaved();
@@ -150,15 +150,15 @@
         <input
             type="text"
             bind:value={form.text}
-            placeholder={i18nStore.t('habits.namePlaceholder')}
+            placeholder={i18nStore.t('routines.namePlaceholder')}
             onkeydown={handleKeydown}
-            aria-label={i18nStore.t('habits.nameAria')}
+            aria-label={i18nStore.t('routines.nameAria')}
         />
         {#if parsed}
             <RecurrenceHint {parsed} />
         {/if}
     </div>
-    <HabitScheduleForm
+    <RoutineScheduleForm
         bind:frequency={form.frequency}
         bind:interval={form.interval}
         bind:daysOfWeek={form.daysOfWeek}
@@ -166,20 +166,20 @@
         bind:startTime={form.startTime}
     />
     <div class="form-row">
-        <label for="habit-start">{i18nStore.t('habits.startDate')}</label>
-        <input type="date" id="habit-start" bind:value={form.startDate} />
-        <label for="habit-end" class="inline-label">{i18nStore.t('habits.endDate')}</label>
-        <input type="date" id="habit-end" bind:value={form.endDate} />
+        <label for="routine-start">{i18nStore.t('routines.startDate')}</label>
+        <input type="date" id="routine-start" bind:value={form.startDate} />
+        <label for="routine-end" class="inline-label">{i18nStore.t('routines.endDate')}</label>
+        <input type="date" id="routine-end" bind:value={form.endDate} />
     </div>
     <div class="form-row">
-        <label class="checkbox-label" for="habit-rollover">
-            <input type="checkbox" id="habit-rollover" bind:checked={form.rolloverEnabled} />
-            {i18nStore.t('habits.rolloverInstances')}
+        <label class="checkbox-label" for="routine-rollover">
+            <input type="checkbox" id="routine-rollover" bind:checked={form.rolloverEnabled} />
+            {i18nStore.t('routines.rolloverInstances')}
         </label>
     </div>
     <div class="form-actions">
         <button class="btn btn-primary" onclick={save} disabled={!form.text.trim() || saving}>
-            {saving ? i18nStore.t('habits.saving') : (editing ? i18nStore.t('habits.save') : i18nStore.t('habits.create'))}
+            {saving ? i18nStore.t('routines.saving') : (editing ? i18nStore.t('routines.save') : i18nStore.t('routines.create'))}
         </button>
         <button class="btn btn-secondary" onclick={oncancel}>{i18nStore.t('common.cancel')}</button>
     </div>

@@ -21,7 +21,7 @@ import {
     taskStore,
     uiStore,
 } from '#lib/stores/index.ts';
-import { createFromText, habitCreatedText } from '#lib/tasks/create-from-text.ts';
+import { createFromText, routineCreatedText } from '#lib/tasks/create-from-text.ts';
 import { deleteTaskWithUndo } from '#lib/tasks/task-actions.ts';
 import type { PaletteCommand } from './palette-commands';
 import { findTaskByText, normalizeTagInput, parseMoveArgs, parseTagArgs } from './palette-commands';
@@ -42,8 +42,8 @@ export async function dispatchPaletteCommand(
                 });
                 return false;
             }
-            if (result.kind === 'habit') {
-                notificationStore.push(habitCreatedText(result.schedule), { kind: 'success' });
+            if (result.kind === 'routine') {
+                notificationStore.push(routineCreatedText(result.schedule), { kind: 'success' });
             } else if (result.task.date === today) {
                 notificationStore.push(i18nStore.t('search.addedToToday'), { kind: 'success' });
             } else if (result.task.date === null) {
@@ -197,8 +197,8 @@ export async function dispatchPaletteCommand(
         case 'project':
             uiStore.openModal('projects');
             return true;
-        case 'habit':
-            uiStore.openModal('habits');
+        case 'routine':
+            uiStore.openModal('routines');
             return true;
         case 'settings':
             uiStore.openModal('settings');

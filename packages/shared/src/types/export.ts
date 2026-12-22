@@ -3,7 +3,7 @@
  *
  * The JSON export is the canonical, lossless backup format: every
  * entity (tasks including the trash, Someday tabs and lists, projects,
- * recurring task templates, holidays, user preferences) round-trips
+ * routine task templates, holidays, user preferences) round-trips
  * through it.
  * CSV, Markdown, and iCal are derived views of the task list -- readable
  * by other tools, but not backups.
@@ -12,7 +12,7 @@
 import type { DayNote } from './day-note';
 import type { Holiday } from './holiday';
 import type { Project } from './project';
-import type { RecurringTask } from './recurring-task';
+import type { Routine } from './routine';
 import type { SomedayList } from './someday-list';
 import type { SomedayTab } from './someday-tab';
 import type { Task } from './task';
@@ -40,14 +40,16 @@ export const EXPORT_FORMAT_META: Record<ExportFormat, { extension: string; conte
  * Stability commitment: the shape of this object (field names and types
  * listed below) is the documented backup format. New optional fields may
  * be ADDED without a version bump; removing or retyping a field requires
- * `version: 2` and an import path that understands both.
+ * a version bump and an import path that understands every released
+ * version.
  */
 export interface ExportSnapshot {
     /** Discriminator; always 'erledigen-export'. */
     format: 'erledigen-export';
     /** Snapshot schema version (ADR-008; v2 = the v0.16.0 someday/
-     *  projects restructure, ADR-026). */
-    version: 2;
+     *  projects restructure, ADR-026; v3 = the v0.17.0 routines
+     *  rename, ADR-012). */
+    version: 3;
     /** ISO 8601 UTC timestamp of the export. */
     exportedAt: string;
     /** Every task, INCLUDING soft-deleted (trash) rows. */
@@ -59,7 +61,7 @@ export interface ExportSnapshot {
     somedayTabs: SomedayTab[];
     somedayLists: SomedayList[];
     projects: Project[];
-    recurringTasks: RecurringTask[];
+    routines: Routine[];
     /** Named calendar dates (v0.9.0). Snapshots exported before the
      *  entity existed lack this key; the restore adapter reads those
      *  as `[]` (a restore replaces every table -- ADR-009). */

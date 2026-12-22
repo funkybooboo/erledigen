@@ -41,7 +41,7 @@ export type WsServerEventMap = {
     /** Day notes are addressed by their DATE, not their internal id --
      *  the same key the client uses to upsert and delete. */
     'dayNote:deleted': { date: string };
-    'recurringTask:generated': RecurringTaskGeneratedPayload;
+    'routine:generated': RoutineGeneratedPayload;
     /** Broadcast after a JSON restore replaced ALL application data
      *  (ADR-009): connected clients refetch everything they hold. */
     'data:restored': { restored: ImportResult['restored'] };
@@ -93,9 +93,9 @@ export interface TagDeletedPayload {
     updated: number;
 }
 
-export interface RecurringTaskGeneratedPayload {
+export interface RoutineGeneratedPayload {
     tasks: Task[];
-    recurringTaskId: string;
+    routineId: string;
 }
 
 export const WS_RECONNECT_BASE_MS = 500;
@@ -164,10 +164,8 @@ const WS_PAYLOAD_INVARIANTS: {
     'dayNote:created': p => isRecord(p['dayNote']) && isString(p['dayNote']['date']),
     'dayNote:updated': p => isRecord(p['dayNote']) && isString(p['dayNote']['date']),
     'dayNote:deleted': p => isString(p['date']),
-    'recurringTask:generated': p =>
-        Array.isArray(p['tasks']) &&
-        p['tasks'].every(isEntityRef) &&
-        isString(p['recurringTaskId']),
+    'routine:generated': p =>
+        Array.isArray(p['tasks']) && p['tasks'].every(isEntityRef) && isString(p['routineId']),
     'data:restored': p => isRecord(p['restored']),
     'server:shutdown': p => isString(p['reason']) && typeof p['graceMs'] === 'number',
 };

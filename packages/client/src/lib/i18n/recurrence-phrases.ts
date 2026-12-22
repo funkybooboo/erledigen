@@ -12,7 +12,7 @@ import {
     describeRecurrence,
     ENGLISH_RECURRENCE_PHRASES,
     type RecurrencePhrases,
-    type RecurringTask,
+    type Routine,
 } from '@erledigen/shared';
 import { i18nStore } from './i18n-store.svelte';
 
@@ -39,7 +39,7 @@ function weekdayName(index: number, weekday: Intl.DateTimeFormatOptions['weekday
 }
 
 /** Short weekday name ('Mon') for a 0=Sunday..6=Saturday index, in the
- *  active locale. Used by the recurrence phrases and the habit UI. */
+ *  active locale. Used by the recurrence phrases and the routine UI. */
 export function weekdayShortName(index: number): string {
     return weekdayName(index, 'short');
 }
@@ -80,16 +80,16 @@ export function recurrencePhrases(): RecurrencePhrases {
     };
 }
 
-/** A habit's localized schedule sentence ("Every Friday at 9:00am"),
- *  for the habit list rows and the detail view alike. */
-export function describeHabitSchedule(habit: RecurringTask): string {
+/** A routine's localized schedule sentence ("Every Friday at 9:00am"),
+ *  for the routine list rows and the detail view alike. */
+export function describeRoutineSchedule(routine: Routine): string {
     return describeRecurrence(
         {
-            frequency: habit.frequency,
-            interval: habit.interval,
-            daysOfWeek: habit.daysOfWeek,
-            dayOfMonth: habit.dayOfMonth,
-            startTime: habit.startTime,
+            frequency: routine.frequency,
+            interval: routine.interval,
+            daysOfWeek: routine.daysOfWeek,
+            dayOfMonth: routine.dayOfMonth,
+            startTime: routine.startTime,
         },
         recurrencePhrases(),
     );

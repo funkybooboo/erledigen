@@ -22,7 +22,7 @@
     const icons: { id: ModalType; icon: typeof LuCalendar; key: TranslationKey; shortcut: ShortcutId }[] = [
         { id: 'summary', icon: LuList, key: 'rail.summary', shortcut: 'openSummary' },
         { id: 'projects', icon: LuBarChart3, key: 'rail.projects', shortcut: 'openProjects' },
-        { id: 'habits', icon: LuRepeat, key: 'rail.habits', shortcut: 'openHabits' },
+        { id: 'routines', icon: LuRepeat, key: 'rail.routines', shortcut: 'openRoutines' },
         { id: 'calendar', icon: LuCalendar, key: 'rail.calendar', shortcut: 'openCalendar' },
         { id: 'search', icon: LuSearch, key: 'rail.search', shortcut: 'search' },
         { id: 'notes', icon: LuStickyNote, key: 'rail.notes', shortcut: 'openNotes' },

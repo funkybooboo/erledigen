@@ -4,7 +4,7 @@ As an app user, I want "habit" and "recurring task" replaced by ONE
 word everywhere -- routines -- so that there is nothing to unlearn
 and one noun covers every repeat I live with.
 
-**Status**: planned
+**Status**: done (2026-12-23)
 **Version**: v0.17.0
 
 ## Acceptance criteria
@@ -23,6 +23,22 @@ and one noun covers every repeat I live with.
 - [ ] Given a v1 export snapshot, when it is restored, then it
       maps forward, and the v2 export carries routines + routineId
       (ADR-008's version-2 clause; both versions keep working).
+
+## As-built notes (2026-12-23)
+
+- The snapshot rides version THREE, not two: ADR-012 was written
+  when the writer emitted v1, but the v0.16.0 someday restructure
+  (ADR-026) took the v2 slot first. The rename therefore bumps the
+  writer to v3 (`routines` + `routineId`) and the restore path maps
+  BOTH v1 and v2 forward (mapV1Forward, then the new mapV2Forward
+  rename map). The ADR carries a dated addendum recording this.
+- Storage migration 016 does the three renames plus the index
+  rebuild (SQLite has no ALTER INDEX RENAME); the column rename
+  targets the POST-rename table name -- caught by the migration
+  chain failing red in the unit suite, the honest way.
+- The rename sticks by enforcement: habit/habits/recurring joined
+  the dead-words guard (record layers and the migrations directory
+  exempt -- history names retired things verbatim), probed live.
 
 ## Notes
 

@@ -28,7 +28,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             expect(task.somedayListId).toBeNull();
             expect(task.position).toBeNull();
             expect(task.state).toBeNull();
-            expect(task.recurringTaskId).toBeNull();
+            expect(task.routineId).toBeNull();
             expect(task.instanceDate).toBeNull();
             expect(task.originalScheduledDate).toBeNull();
             expect(task.daysLate).toBe(0);
@@ -113,7 +113,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             expect(updated?.date).toBeNull();
         });
 
-        test('stamps the server-internal recurring link fields (adopt)', async () => {
+        test('stamps the server-internal routine link fields (adopt)', async () => {
             // The adopt endpoint links an existing task to a template
             // through update; the public API schema strips these fields,
             // so the repos are the only write path. Round-trip must hold
@@ -121,17 +121,17 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             const repo = makeRepo();
             const created = await repo.create({ text: 'Task', date: '2026-04-06' });
             const updated = await repo.update(created.id, {
-                recurringTaskId: 'rt-1',
+                routineId: 'rt-1',
                 instanceDate: '2026-04-06',
             });
-            expect(updated?.recurringTaskId).toBe('rt-1');
+            expect(updated?.routineId).toBe('rt-1');
             expect(updated?.instanceDate).toBe('2026-04-06');
             // And back to null (a restore/import path may clear links).
             const cleared = await repo.update(created.id, {
-                recurringTaskId: null,
+                routineId: null,
                 instanceDate: null,
             });
-            expect(cleared?.recurringTaskId).toBeNull();
+            expect(cleared?.routineId).toBeNull();
             expect(cleared?.instanceDate).toBeNull();
         });
     });
@@ -330,15 +330,15 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
         });
     });
 
-    describe('findByRecurringTaskId', () => {
-        test('returns active tasks linked to the given recurring template', async () => {
+    describe('findByRoutineId', () => {
+        test('returns active tasks linked to the given routine template', async () => {
             const repo = makeRepo();
-            await repo.create({ text: 'Instance A', date: '2026-04-06', recurringTaskId: 'rt-1' });
-            await repo.create({ text: 'Instance B', date: '2026-04-07', recurringTaskId: 'rt-1' });
+            await repo.create({ text: 'Instance A', date: '2026-04-06', routineId: 'rt-1' });
+            await repo.create({ text: 'Instance B', date: '2026-04-07', routineId: 'rt-1' });
             await repo.create({ text: 'Standalone', date: '2026-04-06' });
-            const results = await repo.findByRecurringTaskId('rt-1');
+            const results = await repo.findByRoutineId('rt-1');
             expect(results.length).toBe(2);
-            expect(results.every(t => t.recurringTaskId === 'rt-1')).toBe(true);
+            expect(results.every(t => t.routineId === 'rt-1')).toBe(true);
         });
 
         test('excludes soft-deleted instances', async () => {
@@ -346,16 +346,16 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             const task = await repo.create({
                 text: 'Instance',
                 date: '2026-04-06',
-                recurringTaskId: 'rt-1',
+                routineId: 'rt-1',
             });
             await repo.delete(task.id);
-            expect(await repo.findByRecurringTaskId('rt-1')).toEqual([]);
+            expect(await repo.findByRoutineId('rt-1')).toEqual([]);
         });
 
         test('returns empty array when no instances match', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'Standalone', date: '2026-04-06' });
-            expect(await repo.findByRecurringTaskId('rt-404')).toEqual([]);
+            expect(await repo.findByRoutineId('rt-404')).toEqual([]);
         });
     });
 
@@ -419,17 +419,17 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             });
             await repo.update(done.id, { completed: true });
             const instance = await repo.create({
-                text: 'Missed habit',
+                text: 'Missed routine',
                 date: '2026-09-03',
                 rolloverEnabled: true,
-                recurringTaskId: 'rt_1',
+                routineId: 'rt_1',
                 instanceDate: '2026-09-03',
             });
 
             const candidates = await repo.findRolloverCandidates('2026-09-05');
 
             expect(candidates.map(task => task.text)).toEqual(['Eligible']);
-            // Sanity: the recurring instance and the rest stay put.
+            // Sanity: the routine instance and the rest stay put.
             expect(await repo.findById(instance.id)).not.toBeNull();
         });
 
@@ -493,7 +493,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
                         somedayListId: null,
                         position: null,
                         state: null,
-                        recurringTaskId: null,
+                        routineId: null,
                         instanceDate: null,
                         originalScheduledDate: null,
                         daysLate: 0,
@@ -532,7 +532,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
                         somedayListId: null,
                         position: null,
                         state: null,
-                        recurringTaskId: null,
+                        routineId: null,
                         instanceDate: null,
                         originalScheduledDate: null,
                         daysLate: 0,

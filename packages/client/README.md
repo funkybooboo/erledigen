@@ -25,19 +25,19 @@ src/
 |   |-- components/    # BottomBar, DayList, DaySection, SectionHeader, TaskRow,
 |   |                  #   IconRail, DateMinimap (month minimap), SomedayPanel,
 |   |                  #   InlineAddTask, Modal, ModalHost, NotificationContainer,
-|   |                  #   DayNoteField, LiveMarkdownEditor, HabitHeatmap,
-|   |                  #   HabitScheduleForm, KanbanBoard, RecurrenceHint, Logo
-|   |   \-- modals/    # Calendar, Summary, Projects, Habits, Notes, Search,
+|   |                  #   DayNoteField, LiveMarkdownEditor, RoutineHeatmap,
+|   |                  #   RoutineScheduleForm, KanbanBoard, RecurrenceHint, Logo
+|   |   \-- modals/    # Calendar, Summary, Projects, Routines, Notes, Search,
 |   |                  #   Filter, Settings, Trash, Help, TaskDetail, Confirm
-|   |-- services/      # Thin HTTP services per resource (task, project, recurring,
+|   |-- services/      # Thin HTTP services per resource (task, project, routine,
 |   |                  #   someday, tag, holiday, day note, preferences, import,
 |   |                  #   export, websocket)
 |   |-- stores/        # Svelte 5 $state stores (task, preferences, project,
-|   |                  #   recurring, someday, tag, holiday, day note, drag,
+|   |                  #   routine, someday, tag, holiday, day note, drag,
 |   |                  #   connection, notification, ui, dateView)
 |   |-- keybindings.ts    # Single shortcut registry -- drives the Help modal AND hover tooltips
 |   |-- tooltip.ts        # `use:tooltip` Svelte action (label + keybinding chips)
-|   |-- createFromText.ts # Shared inline-add / `/add` parsing (tasks + natural-language habits)
+|   |-- createFromText.ts # Shared inline-add / `/add` parsing (tasks + natural-language routines)
 |   |-- filters.ts     # Tag/priority filtering + view composition
 |   |-- liveLines.ts   # Live-editor line operations (split/merge/list continuation)
 |   |-- dragReorder.ts # Day-list drag planning (with nndZone.ts drop zones)

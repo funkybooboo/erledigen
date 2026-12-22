@@ -114,7 +114,7 @@ Each of these has shipped a real bug in this repo.
 - **Capture `$derived` values into a local BEFORE the first `await`** in an
   async event handler. While the handler is suspended, a later write in the
   same handler (e.g. clearing the input) nulls the derived mid-flight --
-  this caused a crash in the inline habit-hint parser. Snapshot the value
+  this caused a crash in the inline routine-hint parser. Snapshot the value
   first, then await.
 - **Rune-using non-component files must end in `.svelte.ts`.** A plain `.ts`
   store file silently cannot use `$state`/`$derived`.

@@ -5,7 +5,7 @@
  *
  * - RESTORE (format=json): a validated version-1 ExportSnapshot
  *   DESTRUCTIVELY replaces every application table -- tasks (trash
- *   included), Someday groups, projects, recurring templates, and the
+ *   included), Someday groups, projects, routine templates, and the
  *   user preferences -- keeping the snapshot's ids, timestamps, and
  *   references verbatim. Referential integrity is free because the
  *   original ids are kept: merging would require id remapping and
@@ -89,7 +89,7 @@ export class ImportService {
                 somedayTabs: snapshot.somedayTabs.length,
                 somedayLists: snapshot.somedayLists.length,
                 projects: snapshot.projects.length,
-                recurringTasks: snapshot.recurringTasks.length,
+                routines: snapshot.routines.length,
                 holidays: snapshot.holidays.length,
                 dayNotes: snapshot.dayNotes.length,
                 preferences: true,

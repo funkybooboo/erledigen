@@ -2,7 +2,7 @@
     import Modal from '#lib/components/Modal.svelte';
     import ProjectListPanel from '#lib/components/projects/project-list-panel.svelte';
     import ProjectDetailPanel from '#lib/components/projects/project-detail-panel.svelte';
-    import { projectStore, recurringTaskStore, uiStore } from '#lib/stores/index.ts';
+    import { projectStore, routineStore, uiStore } from '#lib/stores/index.ts';
     import { onMount } from 'svelte';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 
@@ -15,8 +15,8 @@
     onMount(() => {
         projectStore.fetchAll();
         // Routines + their streaks ride the gathered view (USER-17).
-        void recurringTaskStore.fetchAll().then(() => {
-            void recurringTaskStore.fetchStats(recurringTaskStore.habits.map(h => h.id));
+        void routineStore.fetchAll().then(() => {
+            void routineStore.fetchStats(routineStore.routines.map(h => h.id));
         });
         // A cross-link can open the modal straight onto one project's
         // home (chips hop here).

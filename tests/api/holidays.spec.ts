@@ -282,7 +282,7 @@ test.describe('holidays -- export & restore coverage (ADR-008/009)', () => {
             tasks: [],
             someDayGroups: [],
             projects: [],
-            recurringTasks: [],
+            routines: [],
             userPreferences: prefsRes.body.data,
         };
         const res = await postText(request, '/api/import?format=json', JSON.stringify(snapshot));

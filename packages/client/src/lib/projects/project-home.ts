@@ -7,13 +7,7 @@
  * produce, and the unit tests pin the grouping rules.
  */
 
-import type {
-    Project,
-    RecurringTask,
-    RecurringTaskStats,
-    SomedayList,
-    Task,
-} from '@erledigen/shared';
+import type { Project, Routine, RoutineStats, SomedayList, Task } from '@erledigen/shared';
 
 /** Backlog group: the parked (undated, incomplete) tasks of one list.
  *  `listId: null` is the Unlisted catch-all (the default tab's
@@ -32,7 +26,7 @@ export interface ProjectScheduledDay {
 
 /** A routine wearing the project tag, with its current streak. */
 export interface ProjectRoutine {
-    habit: RecurringTask;
+    routine: Routine;
     streak: number;
 }
 
@@ -85,8 +79,8 @@ export function gatherProjectHome(
     project: Project,
     tasks: Task[],
     lists: SomedayList[],
-    habits: RecurringTask[],
-    stats: Map<string, RecurringTaskStats>,
+    routines: Routine[],
+    stats: Map<string, RoutineStats>,
 ): ProjectHome {
     const wearing = tasks.filter(t => t.tags.includes(project.tag));
 
@@ -131,12 +125,12 @@ export function gatherProjectHome(
         .sort((a, b) => a[0].localeCompare(b[0]))
         .map(([date, dayTasks]) => ({ date, tasks: glueChildren(dayTasks, tasks) }));
 
-    // Routines: habits wearing the tag, with their current streak.
-    const routines: ProjectRoutine[] = habits
-        .filter(h => h.tags.includes(project.tag))
-        .map(habit => ({
-            habit,
-            streak: stats.get(habit.id)?.currentStreak ?? 0,
+    // Routines: routines wearing the tag, with their current streak.
+    const projectRoutines: ProjectRoutine[] = routines
+        .filter(routine => routine.tags.includes(project.tag))
+        .map(routine => ({
+            routine,
+            streak: stats.get(routine.id)?.currentStreak ?? 0,
         }));
 
     // Done: every completed member counts; the section shows the most
@@ -149,7 +143,7 @@ export function gatherProjectHome(
     return {
         backlog: backlogGroups,
         scheduled,
-        routines,
+        routines: projectRoutines,
         doneCount: done.length,
         doneRecent,
     };

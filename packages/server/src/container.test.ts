@@ -19,7 +19,7 @@ describe('Container', () => {
         expect(container.somedayTabRepository).toBeDefined();
         expect(container.somedayListRepository).toBeDefined();
         expect(container.projectRepository).toBeDefined();
-        expect(container.recurringTaskRepository).toBeDefined();
+        expect(container.routineRepository).toBeDefined();
         expect(container.userPreferencesRepository).toBeDefined();
         expect(container.jobQueue).toBeDefined();
         expect(container.jobRunner).toBeDefined();

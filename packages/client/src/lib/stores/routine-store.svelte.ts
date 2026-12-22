@@ -1,52 +1,48 @@
 import type {
-    AdoptTaskAsRecurringInput,
-    AdoptTaskAsRecurringResult,
-    CreateRecurringTaskInput,
-    RecurringTask,
-    RecurringTaskStatsWithHistory,
+    AdoptTaskAsRoutineInput,
+    AdoptTaskAsRoutineResult,
+    CreateRoutineInput,
+    Routine,
+    RoutineStatsWithHistory,
     Task,
-    UpdateRecurringTaskInput,
+    UpdateRoutineInput,
 } from '@erledigen/shared';
 import { SvelteMap } from 'svelte/reactivity';
 import { container } from '#lib/app/container.ts';
 import { EntityStore } from './entity-store.svelte';
 
-class RecurringTaskStore extends EntityStore<
-    RecurringTask,
-    CreateRecurringTaskInput,
-    UpdateRecurringTaskInput
-> {
+class RoutineStore extends EntityStore<Routine, CreateRoutineInput, UpdateRoutineInput> {
     constructor() {
-        super(container.recurringTaskService);
+        super(container.routineService);
     }
 
-    get habits(): RecurringTask[] {
+    get routines(): Routine[] {
         return this.items;
     }
 
-    /** Streak stats by habit id (plus the completedDates heatmap
-     *  history), fetched for the Habits modal. SvelteMap (not
+    /** Streak stats by routine id (plus the completedDates heatmap
+     *  history), fetched for the Routines modal. SvelteMap (not
      *  $state< Map >): Svelte 5 only deep-proxies plain objects/arrays,
      *  so Map.set on a raw Map would never re-render the modal. SvelteMap
      *  tracks reads of .get() so entries appearing later update the
      *  badge. */
-    stats = new SvelteMap<string, RecurringTaskStatsWithHistory>();
+    stats = new SvelteMap<string, RoutineStatsWithHistory>();
 
     /** A restore replaced every table (ADR-009): refetch the templates
      *  and drop the stats map -- its keys belong to the pre-restore
-     *  habit ids. */
+     *  routine ids. */
     protected override onDataRestored(): void {
         this.fetchAll();
         this.stats.clear();
     }
 
-    /** Fetch (or refresh) stats for the given habit ids. Failures leave
+    /** Fetch (or refresh) stats for the given routine ids. Failures leave
      *  existing entries untouched -- the modal just shows what it has. */
     async fetchStats(ids: string[]): Promise<void> {
         await Promise.all(
             ids.map(async id => {
                 try {
-                    const stats = await container.recurringTaskService.getStats(id);
+                    const stats = await container.routineService.getStats(id);
                     this.stats.set(id, stats);
                 } catch (error) {
                     // keep whatever we already have for this id
@@ -57,17 +53,17 @@ class RecurringTaskStore extends EntityStore<
     }
 
     /**
-     * Promote an existing task to a recurring habit via the adopt
-     * endpoint (the Make recurring toggle). Returns the template, the
+     * Promote an existing task to a routine routine via the adopt
+     * endpoint (the Make routine toggle). Returns the template, the
      * stamped task, and the generated instances, or null on failure.
      * The template joins this store; the caller ingests the returned
      * tasks into taskStore (mirrors createAndGenerate -- the WS
      * broadcast skips the triggering client).
      */
-    async adopt(input: AdoptTaskAsRecurringInput): Promise<AdoptTaskAsRecurringResult | null> {
+    async adopt(input: AdoptTaskAsRoutineInput): Promise<AdoptTaskAsRoutineResult | null> {
         try {
-            const result = await container.recurringTaskService.adopt(input);
-            this.items = [...this.items, result.recurringTask];
+            const result = await container.routineService.adopt(input);
+            this.items = [...this.items, result.routine];
             return result;
         } catch (error) {
             this.logFailure('adopt', error);
@@ -76,39 +72,35 @@ class RecurringTaskStore extends EntityStore<
     }
 
     /**
-     * Create a habit and immediately materialize its instances through
+     * Create a routine and immediately materialize its instances through
      * `endDate`. Returns null when creation fails. Callers ingest the
      * returned tasks into taskStore (the WS broadcast skips the client
      * that triggered the generate).
      */
     async createAndGenerate(
-        input: CreateRecurringTaskInput,
+        input: CreateRoutineInput,
         endDate: string,
-    ): Promise<{ habit: RecurringTask; tasks: Task[] } | null> {
-        const habit = await this.create(input);
-        if (!habit) return null;
+    ): Promise<{ routine: Routine; tasks: Task[] } | null> {
+        const routine = await this.create(input);
+        if (!routine) return null;
 
         let tasks: Task[] = [];
         try {
-            tasks = await container.recurringTaskService.generate(
-                habit.id,
-                habit.startDate,
-                endDate,
-            );
+            tasks = await container.routineService.generate(routine.id, routine.startDate, endDate);
         } catch (error) {
             // Creation succeeded; generation can be retried by scrolling.
             this.logFailure('generate', error);
         }
-        return { habit, tasks };
+        return { routine, tasks };
     }
 
     /**
-     * Ensure instances exist for every habit in a date range (idempotent
+     * Ensure instances exist for every routine in a date range (idempotent
      * server-side). Returns the newly created tasks, if any.
      */
     async ensureInstances(startDate: string, endDate: string): Promise<Task[]> {
         try {
-            const generated = await container.recurringTaskService.generateAll(startDate, endDate);
+            const generated = await container.routineService.generateAll(startDate, endDate);
             return generated.flatMap(g => g.tasks);
         } catch (error) {
             this.logFailure('generateAll', error);
@@ -117,4 +109,4 @@ class RecurringTaskStore extends EntityStore<
     }
 }
 
-export const recurringTaskStore = new RecurringTaskStore();
+export const routineStore = new RoutineStore();

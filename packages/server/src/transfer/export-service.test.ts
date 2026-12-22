@@ -11,7 +11,7 @@ import { InMemoryDayNoteRepository } from '../day-notes/in-memory-day-note-repos
 import { InMemoryHolidayRepository } from '../holidays/in-memory-holiday-repository';
 import { InMemoryUserPreferencesRepository } from '../preferences/in-memory-user-preferences-repository';
 import { InMemoryProjectRepository } from '../projects/in-memory-project-repository';
-import { InMemoryRecurringTaskRepository } from '../routines/in-memory-recurring-task-repository';
+import { InMemoryRoutineRepository } from '../routines/in-memory-routine-repository';
 import { InMemorySomedayListRepository } from '../someday/in-memory-someday-list-repository';
 import { InMemorySomedayTabRepository } from '../someday/in-memory-someday-tab-repository';
 import { InMemoryTaskRepository } from '../tasks/in-memory-task-repository';
@@ -23,7 +23,7 @@ function makeService() {
     const somedayTabRepo = new InMemorySomedayTabRepository(clock);
     const somedayListRepo = new InMemorySomedayListRepository(clock);
     const projectRepo = new InMemoryProjectRepository(clock);
-    const recurringTaskRepo = new InMemoryRecurringTaskRepository(clock);
+    const routineRepo = new InMemoryRoutineRepository(clock);
     const holidayRepo = new InMemoryHolidayRepository(clock);
     const dayNoteRepo = new InMemoryDayNoteRepository(clock);
     const preferencesRepo = new InMemoryUserPreferencesRepository(clock);
@@ -32,13 +32,13 @@ function makeService() {
         somedayTabRepo,
         somedayListRepo,
         projectRepo,
-        recurringTaskRepo,
+        routineRepo,
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
         clock,
     );
-    return { service, taskRepo, somedayTabRepo, somedayListRepo, projectRepo, recurringTaskRepo };
+    return { service, taskRepo, somedayTabRepo, somedayListRepo, projectRepo, routineRepo };
 }
 
 describe('export-service', () => {
@@ -51,7 +51,7 @@ describe('export-service', () => {
         const snapshot = await service.buildSnapshot();
 
         expect(snapshot.format).toBe('erledigen-export');
-        expect(snapshot.version).toBe(2);
+        expect(snapshot.version).toBe(3);
         expect(snapshot.tasks.map(t => t.id)).toContain(task.id);
         // Soft-deleted rows stay in the snapshot -- a backup that loses the
         // trash is not lossless.

@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { NativeClock } from '@erledigen/shared';
-import { InMemoryRecurringTaskRepository } from './in-memory-recurring-task-repository';
-import { runRecurringTaskRepositoryContractTests } from './recurring-task-repository-contract';
+import { InMemoryRoutineRepository } from './in-memory-routine-repository';
+import { runRoutineRepositoryContractTests } from './routine-repository-contract';
 
 function makeRepo() {
-    return new InMemoryRecurringTaskRepository(new NativeClock());
+    return new InMemoryRoutineRepository(new NativeClock());
 }
 
-describe('in-memory-recurring-task-repository', () => {
-    runRecurringTaskRepositoryContractTests(makeRepo);
+describe('in-memory-routine-repository', () => {
+    runRoutineRepositoryContractTests(makeRepo);
 
     // Implementation-specific: deleteAll is a test utility not part of the
-    // RecurringTaskRepository contract.
+    // RoutineRepository contract.
     describe('deleteAll', () => {
         test('clears both tasks and stats', async () => {
             const repo = makeRepo();
@@ -21,7 +21,7 @@ describe('in-memory-recurring-task-repository', () => {
                 startDate: '2026-04-01',
             });
             await repo.upsertStats({
-                recurringTaskId: task.id,
+                routineId: task.id,
                 currentStreak: 1,
                 longestStreak: 1,
                 totalCompletions: 1,

@@ -1,7 +1,7 @@
 export type ModalType =
     | 'summary'
     | 'projects'
-    | 'habits'
+    | 'routines'
     | 'calendar'
     | 'search'
     | 'notes'

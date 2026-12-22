@@ -1,45 +1,45 @@
 import type {
     Clock,
-    CreateRecurringTaskInput,
-    RecurringTask,
-    RecurringTaskStats,
-    UpdateRecurringTaskInput,
+    CreateRoutineInput,
+    Routine,
+    RoutineStats,
+    UpdateRoutineInput,
 } from '@erledigen/shared';
-import { RECURRING_TASK_DEFAULTS } from '@erledigen/shared';
-import type { RecurringTaskRepository } from './recurring-task-repository';
+import { ROUTINE_DEFAULTS } from '@erledigen/shared';
+import type { RoutineRepository } from './routine-repository';
 
-export class InMemoryRecurringTaskRepository implements RecurringTaskRepository {
-    private tasks: Map<string, RecurringTask> = new Map();
-    private stats: Map<string, RecurringTaskStats> = new Map();
+export class InMemoryRoutineRepository implements RoutineRepository {
+    private tasks: Map<string, Routine> = new Map();
+    private stats: Map<string, RoutineStats> = new Map();
     private idCounter = 0;
 
     constructor(private clock: Clock) {}
 
-    async findAll(): Promise<RecurringTask[]> {
+    async findAll(): Promise<Routine[]> {
         return Array.from(this.tasks.values()).sort((a, b) =>
             a.createdAt.localeCompare(b.createdAt),
         );
     }
 
-    async findById(id: string): Promise<RecurringTask | null> {
+    async findById(id: string): Promise<Routine | null> {
         return this.tasks.get(id) ?? null;
     }
 
-    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
+    async create(input: CreateRoutineInput): Promise<Routine> {
         const now = this.clock.timestamp();
         const id = (++this.idCounter).toString();
-        const task: RecurringTask = {
+        const task: Routine = {
             id,
             text: input.text,
             notes: input.notes ?? null,
-            tags: input.tags ?? [...RECURRING_TASK_DEFAULTS.tags],
+            tags: input.tags ?? [...ROUTINE_DEFAULTS.tags],
             frequency: input.frequency,
-            interval: input.interval ?? RECURRING_TASK_DEFAULTS.interval,
+            interval: input.interval ?? ROUTINE_DEFAULTS.interval,
             daysOfWeek: input.daysOfWeek ?? null,
             dayOfMonth: input.dayOfMonth ?? null,
             startDate: input.startDate,
             endDate: input.endDate ?? null,
-            rolloverEnabled: input.rolloverEnabled ?? RECURRING_TASK_DEFAULTS.rolloverEnabled,
+            rolloverEnabled: input.rolloverEnabled ?? ROUTINE_DEFAULTS.rolloverEnabled,
             startTime: input.startTime ?? null,
             createdAt: now,
             updatedAt: now,
@@ -48,10 +48,10 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
         return task;
     }
 
-    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask | null> {
+    async update(id: string, input: UpdateRoutineInput): Promise<Routine | null> {
         const existing = this.tasks.get(id);
         if (!existing) return null;
-        const updated: RecurringTask = {
+        const updated: Routine = {
             ...existing,
             ...input,
             updatedAt: this.clock.timestamp(),
@@ -60,18 +60,18 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
         return updated;
     }
 
-    async replaceAll(recurringTasks: RecurringTask[]): Promise<void> {
+    async replaceAll(routines: Routine[]): Promise<void> {
         this.tasks.clear();
         // Stats are DERIVED data (recomputed from instances on read) and
         // are deliberately absent from the snapshot -- a restore wipes
         // them with the templates. Keeping rows for ids the restore just
-        // removed lets a REUSED id inherit a deleted habit's records
+        // removed lets a REUSED id inherit a deleted routine's records
         // (nextId frees the max id on delete/restore).
         this.stats.clear();
-        for (const rt of recurringTasks) {
+        for (const rt of routines) {
             this.tasks.set(rt.id, { ...rt });
         }
-        this.idCounter = recurringTasks.reduce(
+        this.idCounter = routines.reduce(
             (max, rt) => Math.max(max, Number.parseInt(rt.id, 10) || 0),
             0,
         );
@@ -90,11 +90,11 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
         this.idCounter = 0;
     }
 
-    async findStats(recurringTaskId: string): Promise<RecurringTaskStats | null> {
-        return this.stats.get(recurringTaskId) ?? null;
+    async findStats(routineId: string): Promise<RoutineStats | null> {
+        return this.stats.get(routineId) ?? null;
     }
 
-    async upsertStats(stats: RecurringTaskStats): Promise<void> {
-        this.stats.set(stats.recurringTaskId, stats);
+    async upsertStats(stats: RoutineStats): Promise<void> {
+        this.stats.set(stats.routineId, stats);
     }
 }

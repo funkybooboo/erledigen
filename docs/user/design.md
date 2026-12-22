@@ -6,22 +6,22 @@ This document describes the full product vision and design of Erledigen -- the l
 
 ## Core Philosophy
 
-Erledigen is a self-hosted day-list task manager. Recurring tasks
+Erledigen is a self-hosted day-list task manager. Routine tasks
 generate their own instances into the day list; task order is
 manual and stays where you put it. One place to manage your work
 -- no accounts, no analytics, your data in your own database.
 
 The daily list is the working surface. The Someday panel holds
-undated work. Habits generate their instances into the daily list
+undated work. Routines generate their instances into the daily list
 automatically. Everything is organized with tags -- the same tag
 system works across tasks, lists, Someday, and filters.
 
 **Key principles:**
 - One task type that appears differently depending on its attributes and context
 - Tags as the primary organizational paradigm (including priority: `#p1`, `#p2`, `#p3`)
-- Habit templates generate their instances into the daily list -- no manual re-entry
+- Routine templates generate their instances into the daily list -- no manual re-entry
 - Auto-rollover for incomplete tasks with "late" tracking
-- Streak tracking for recurring habits
+- Streak tracking for routine routines
 - A layout that gets out of your way: clean, calm, spacious, Basecamp-inspired
 - **No AI in the UI** -- AI automation, if it ever ships, lives outside the UI (the CLI, per ADR-021), never in it
 - **Privacy first** -- no analytics, no telemetry, minimal user data stored
@@ -40,7 +40,7 @@ system works across tasks, lists, Someday, and filters.
 |F |   o 09:00 fix auth  #work  #p1          |  ----------- |
 |T |   o unit tests                          |   o idea     |
 |A |   o write tests       #p2               |   o thing    |
-|G |  + add task   (every friday -> habit)    |  + add task  |
+|G |  + add task   (every friday -> routine)    |  + add task  |
 |  |                                          |              |
 |  |  March 31, Monday  -  2 tasks            |  Side        |
 |  |  -------------------------------------  |  ----------- |
@@ -52,16 +52,16 @@ system works across tasks, lists, Someday, and filters.
 ```
 
 Rail icons are abbreviated in the mockup above: M=Summary, P=Projects,
-H=Habits, C=Calendar, S=Search, F=Filter, N=Notes, T=Trash, A=Theme,
+H=Routines, C=Calendar, S=Search, F=Filter, N=Notes, T=Trash, A=Theme,
 G=Settings, ?=Help.
 
 Four zones:
-- **Left icon rail** -- slim vertical rail; each icon opens a large centered modal (also via `g`-sequences: `g s` Summary, `g p` Projects, `g h` Habits, `g c` Calendar, `g n` Notes, `g f` Filter, `g x` Trash, `g a` Theme, `g o` Settings)
+- **Left icon rail** -- slim vertical rail; each icon opens a large centered modal (also via `g`-sequences: `g s` Summary, `g p` Projects, `g h` Routines, `g c` Calendar, `g n` Notes, `g f` Filter, `g x` Trash, `g a` Theme, `g o` Settings)
 - **Center day list** -- the primary working area; a continuously-scrolling list of day sections with a month minimap on the left edge
 - **Right Someday panel** -- always visible by default; collapsible (`Cmd/Ctrl+\\`) and drag-to-resize (width persisted)
 - **Bottom bar** -- `erledigen logo (home/today) | live clock | filter chips | task count | ^ Today`
 
-Every interactive element shows a hover tooltip with its keybinding (see the Help modal, `?`), and a trailing recurrence phrase in any add input ("every friday", "daily at 9am", ...) creates a habit. Add text may also carry a natural-language date ("buy milk tomorrow", "team sync next monday", "file taxes march 15") and `#tags` -- both are extracted onto the task.
+Every interactive element shows a hover tooltip with its keybinding (see the Help modal, `?`), and a trailing recurrence phrase in any add input ("every friday", "daily at 9am", ...) creates a routine. Add text may also carry a natural-language date ("buy milk tomorrow", "team sync next monday", "file taxes march 15") and `#tags` -- both are extracted onto the task.
 
 ---
 
@@ -91,8 +91,8 @@ server, and API schemas alike) -- conceptually:
 - **Project** -- an umbrella, never a container: name, description,
   start/due/completed dates, and the hill marker (one user-dragged
   position -- no percentages). A project owns a `project:`-prefixed tag;
-  its members are the tasks, habits, and lists carrying that tag.
-- **RecurringTask** -- a habit template parsed from natural language:
+  its members are the tasks, routines, and lists carrying that tag.
+- **Routine** -- a routine template parsed from natural language:
   frequency, interval, `daysOfWeek`/`dayOfMonth`, date window, and a
   `startTime` stamped onto generated instances. Stats (current/longest
   streak, total completions, completed-date history) are computed from
@@ -117,7 +117,7 @@ Tags are the primary organizational tool. A task can have any number of tags. Sp
 - `#p1`, `#p2`, `#p3` -- priority levels
 - `#deadline` -- promoted in Summary modal
 - `project:`-prefixed tags -- link a task to its project
-- Habit templates carry their own tags, stamped onto every generated instance
+- Routine templates carry their own tags, stamped onto every generated instance
 
 Every tag carries a color (auto-assigned when first used; `#p1`/`#p2`/`#p3`
 use the logo's pill colors) so chips read at a glance on task rows, in the
@@ -137,7 +137,7 @@ for editing and dragging, but without dates or automation; global
 filtering applies.
 
 ### Command Palette (Cmd/Ctrl+K)
-One unified modal for search and commands. Plain text searches tasks (text, notes, tags). `/add fix auth tomorrow #work #p1` creates a task for the parsed date with the hashtags as tags (a trailing recurrence phrase instead creates a habit); other commands: `/complete <text>`, `/delete <text>`, `/move <text> to <date>`, `/go <date>` (e.g. `/go next monday`), `/tag <text> with <tag>`, `/filter <tag>`, `/clear`, `/today`, `/someday <text>`, `/project`, `/habit`, `/settings`, `/help`.
+One unified modal for search and commands. Plain text searches tasks (text, notes, tags). `/add fix auth tomorrow #work #p1` creates a task for the parsed date with the hashtags as tags (a trailing recurrence phrase instead creates a routine); other commands: `/complete <text>`, `/delete <text>`, `/move <text> to <date>`, `/go <date>` (e.g. `/go next monday`), `/tag <text> with <tag>`, `/filter <tag>`, `/clear`, `/today`, `/someday <text>`, `/project`, `/routine`, `/settings`, `/help`.
 
 ### Project Management
 Projects are umbrellas, not containers (ADR-011): a project is a named
@@ -147,13 +147,13 @@ one home per thing.
 
 The Projects modal's detail view is the project home, a gathered lens:
 **Backlog** (undated members grouped by their Someday lists, Unlisted
-last), **Scheduled** (dated members by day), **Routines** (habits
+last), **Scheduled** (dated members by day), **Routines** (routines
 wearing the tag, with their streaks), and **Done** (count plus the most
 recent completions). The metadata row edits the start/due dates, drags
 the hill (one marker: uphill = figuring it out, top = scope settled,
 downhill = executing -- never a percentage), and stamps completion
 explicitly with **Mark complete**. Creating from the home goes through
-the one grammar input (a trailing routine phrase makes a habit) with the
+the one grammar input (a trailing routine phrase makes a routine) with the
 project tag applied automatically; `+ add list` parks a shelf under the
 project's Someday tab.
 
@@ -172,8 +172,8 @@ drawing its due note on today until it is marked complete.
 ### Notes
 Notes are the margin of the calendar. Task titles, task notes, and each day's margin note are live markdown -- only the line under your cursor shows the raw syntax while everything else renders. Tasks carrying notes show a sticky-note marker on their row, and the Notes modal (`g n`) is a lens over every note in one place: day notes by date, each day's task notes beneath them, and undated task notes at the end. Notes never exist standalone -- they always belong to a day or a task.
 
-### Habit Tracking
-Recurring tasks ("habits") are created from natural-language phrases -- type "water plants every friday at 9am" in any inline add input or the Habits modal and the schedule is parsed live. Instances are generated idempotently into the daily list (+90-day horizon) and tagged with the habit. Completing instances builds streaks (current, longest, total completions) shown as badges in the Habits modal, and the habit detail view shows a GitHub-style completion heatmap. Any existing task can be promoted to a habit with the "Make recurring" toggle in the task detail modal.
+### Routine Tracking
+Routine tasks ("routines") are created from natural-language phrases -- type "water plants every friday at 9am" in any inline add input or the Routines modal and the schedule is parsed live. Instances are generated idempotently into the daily list (+90-day horizon) and tagged with the routine. Completing instances builds streaks (current, longest, total completions) shown as badges in the Routines modal, and the routine detail view shows a GitHub-style completion heatmap. Any existing task can be promoted to a routine with the "Make routine" toggle in the task detail modal.
 
 ### Holidays
 Settings > Holidays manages named calendar dates: add one by name and date, import a holiday `.ics` calendar by URL or file (duplicates are skipped, so re-importing a feed adds nothing), and delete ones you do not want. Each date renders a small banner above that day's section in the day list. Holidays are part of the JSON backup/restore (ADR-008/ADR-009).

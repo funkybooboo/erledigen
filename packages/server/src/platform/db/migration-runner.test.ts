@@ -24,8 +24,8 @@ describe('runMigrations', () => {
             name: string;
         }>;
         expect(projectCols.map(col => col.name)).not.toContain('is_active');
-        expect(tables).toContain('recurring_tasks');
-        expect(tables).toContain('recurring_task_stats');
+        expect(tables).toContain('routines');
+        expect(tables).toContain('routine_stats');
         expect(tables).toContain('user_preferences');
         expect(tables).toContain('holidays');
         expect(tables).toContain('_migrations');
@@ -68,6 +68,7 @@ describe('runMigrations', () => {
             '013_someday_tabs_lists.sql',
             '014_drop_project_is_active.sql',
             '015_project_hill_position.sql',
+            '016_routines_rename.sql',
         ]);
     });
 

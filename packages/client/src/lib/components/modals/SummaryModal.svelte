@@ -1,6 +1,6 @@
 <script lang="ts">
     import Modal from '#lib/components/Modal.svelte';
-    import { holidayStore, recurringTaskStore, taskStore } from '#lib/stores/index.ts';
+    import { holidayStore, routineStore, taskStore } from '#lib/stores/index.ts';
     import { container } from '#lib/app/container.ts';
     import {
         findActiveStreaks,
@@ -24,13 +24,13 @@
     let overdue = $derived(findOverdueTasks(allTasks, todayStr));
     let upcomingDeadlines = $derived(findUpcomingDeadlineTasks(allTasks, todayStr));
     let upcomingHolidays = $derived(findUpcomingHolidays(holidayStore.holidays, todayStr));
-    let streaks = $derived(findActiveStreaks(recurringTaskStore.habits, recurringTaskStore.stats));
+    let streaks = $derived(findActiveStreaks(routineStore.routines, routineStore.stats));
 
-    // Stats are fetched on demand (the store keys them by habit id);
-    // habits first so the id list is complete, then their stats.
+    // Stats are fetched on demand (the store keys them by routine id);
+    // routines first so the id list is complete, then their stats.
     onMount(() => {
-        void recurringTaskStore.fetchAll().then(() => {
-            void recurringTaskStore.fetchStats(recurringTaskStore.habits.map(h => h.id));
+        void routineStore.fetchAll().then(() => {
+            void routineStore.fetchStats(routineStore.routines.map(h => h.id));
         });
     });
 
@@ -82,9 +82,9 @@
             <section class="section" aria-labelledby="summary-streaks-heading">
                 <h3 id="summary-streaks-heading" class="modal-section-heading">{i18nStore.t('summary.streaks')}</h3>
                 <ul class="list">
-                    {#each streaks as { habit, currentStreak } (habit.id)}
+                    {#each streaks as { routine, currentStreak } (routine.id)}
                         <li class="list-item">
-                            <span class="task-text">{habit.text}</span>
+                            <span class="task-text">{routine.text}</span>
                             <span class="badge streak-badge">{streakLabel(currentStreak)}</span>
                         </li>
                     {/each}

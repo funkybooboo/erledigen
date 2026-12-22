@@ -1,18 +1,16 @@
 /**
- * RecurringTaskRepository contract tests (see ADR-003)
+ * RoutineRepository contract tests (see ADR-003)
  *
- * The same suite runs against every RecurringTaskRepository implementation
- * (InMemoryRecurringTaskRepository, SqliteRecurringTaskRepository) to
+ * The same suite runs against every RoutineRepository implementation
+ * (InMemoryRoutineRepository, SqliteRoutineRepository) to
  * guarantee behavioral parity.
  */
 
 import { describe, expect, test } from 'bun:test';
-import type { RecurringTaskStats } from '@erledigen/shared';
-import type { RecurringTaskRepository } from './recurring-task-repository';
+import type { RoutineStats } from '@erledigen/shared';
+import type { RoutineRepository } from './routine-repository';
 
-export function runRecurringTaskRepositoryContractTests(
-    makeRepo: () => RecurringTaskRepository,
-): void {
+export function runRoutineRepositoryContractTests(makeRepo: () => RoutineRepository): void {
     describe('create', () => {
         test('creates with generated id and timestamps, sensible defaults', async () => {
             const repo = makeRepo();
@@ -62,7 +60,7 @@ export function runRecurringTaskRepositoryContractTests(
             expect(await repo.findAll()).toEqual([]);
         });
 
-        test('returns all recurring tasks', async () => {
+        test('returns all routine tasks', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'A', frequency: 'daily', startDate: '2026-04-01' });
             await repo.create({ text: 'B', frequency: 'weekly', startDate: '2026-04-01' });
@@ -110,16 +108,16 @@ export function runRecurringTaskRepositoryContractTests(
     describe('delete', () => {
         test('deleting a template removes its stats row', async () => {
             // Stats rows are derived data; a row surviving its template
-            // lets a REUSED id inherit the deleted habit's "best ever"
+            // lets a REUSED id inherit the deleted routine's "best ever"
             // streak (deleting the max id frees it for the next create).
             const repo = makeRepo();
             const task = await repo.create({
-                text: 'Doomed habit',
+                text: 'Doomed routine',
                 frequency: 'daily',
                 startDate: '2026-01-01',
             });
             await repo.upsertStats({
-                recurringTaskId: task.id,
+                routineId: task.id,
                 currentStreak: 2,
                 longestStreak: 9,
                 totalCompletions: 4,
@@ -140,7 +138,7 @@ export function runRecurringTaskRepositoryContractTests(
                     startDate: '2026-01-01',
                 });
                 await repo.upsertStats({
-                    recurringTaskId: task.id,
+                    routineId: task.id,
                     currentStreak: 3,
                     longestStreak: 12,
                     totalCompletions: 30,
@@ -153,7 +151,7 @@ export function runRecurringTaskRepositoryContractTests(
             test('replaces every template verbatim', async () => {
                 const repo = makeRepo();
                 await repo.create({
-                    text: 'Old habit',
+                    text: 'Old routine',
                     frequency: 'daily',
                     startDate: '2026-01-01',
                 });
@@ -213,8 +211,8 @@ export function runRecurringTaskRepositoryContractTests(
                 frequency: 'daily',
                 startDate: '2026-04-01',
             });
-            const stats: RecurringTaskStats = {
-                recurringTaskId: task.id,
+            const stats: RoutineStats = {
+                routineId: task.id,
                 currentStreak: 3,
                 longestStreak: 5,
                 totalCompletions: 10,
@@ -231,16 +229,16 @@ export function runRecurringTaskRepositoryContractTests(
                 frequency: 'daily',
                 startDate: '2026-04-01',
             });
-            const initial: RecurringTaskStats = {
-                recurringTaskId: task.id,
+            const initial: RoutineStats = {
+                routineId: task.id,
                 currentStreak: 1,
                 longestStreak: 1,
                 totalCompletions: 1,
                 lastCompletedDate: '2026-04-04',
             };
             await repo.upsertStats(initial);
-            const updated: RecurringTaskStats = {
-                recurringTaskId: task.id,
+            const updated: RoutineStats = {
+                routineId: task.id,
                 currentStreak: 2,
                 longestStreak: 2,
                 totalCompletions: 2,

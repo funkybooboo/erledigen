@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Holiday, RecurringTask, Task } from '@erledigen/shared';
+import type { Holiday, Routine, Task } from '@erledigen/shared';
 import {
     findActiveStreaks,
     findOverdueTasks,
@@ -24,7 +24,7 @@ const baseTask: Task = {
     somedayListId: null,
     position: 0,
     state: null,
-    recurringTaskId: null,
+    routineId: null,
     instanceDate: null,
     originalScheduledDate: null,
     daysLate: 0,
@@ -50,9 +50,9 @@ function holiday(overrides: Partial<Holiday> & Pick<Holiday, 'id' | 'name'>): Ho
     return { ...baseHoliday, ...overrides };
 }
 
-const baseHabit: RecurringTask = {
+const baseRoutine: Routine = {
     id: 'r1',
-    text: 'Test habit',
+    text: 'Test routine',
     notes: null,
     tags: [],
     frequency: 'daily',
@@ -149,10 +149,10 @@ describe('findUpcomingHolidays', () => {
 });
 
 describe('findActiveStreaks', () => {
-    test('lists habits with a current streak, longest first', () => {
-        const a = { ...baseHabit, id: 'a', text: 'Alpha' };
-        const b = { ...baseHabit, id: 'b', text: 'Beta' };
-        const c = { ...baseHabit, id: 'c', text: 'Gamma' };
+    test('lists routines with a current streak, longest first', () => {
+        const a = { ...baseRoutine, id: 'a', text: 'Alpha' };
+        const b = { ...baseRoutine, id: 'b', text: 'Beta' };
+        const c = { ...baseRoutine, id: 'c', text: 'Gamma' };
         const stats = new Map<string, { currentStreak: number }>([
             ['a', { currentStreak: 2 }],
             ['b', { currentStreak: 7 }],
@@ -160,23 +160,26 @@ describe('findActiveStreaks', () => {
         ]);
 
         const result = findActiveStreaks([a, b, c], stats);
-        expect(result.map(s => s.habit.id)).toEqual(['b', 'a']);
+        expect(result.map(s => s.routine.id)).toEqual(['b', 'a']);
         expect(result.map(s => s.currentStreak)).toEqual([7, 2]);
     });
 
-    test('skips habits without a stats entry', () => {
-        const a = { ...baseHabit, id: 'a' };
+    test('skips routines without a stats entry', () => {
+        const a = { ...baseRoutine, id: 'a' };
         const stats = new Map<string, { currentStreak: number }>();
         expect(findActiveStreaks([a], stats)).toEqual([]);
     });
 
-    test('breaks streak ties by habit name', () => {
-        const z = { ...baseHabit, id: 'z', text: 'Zulu' };
-        const y = { ...baseHabit, id: 'y', text: 'Yankee' };
+    test('breaks streak ties by routine name', () => {
+        const z = { ...baseRoutine, id: 'z', text: 'Zulu' };
+        const y = { ...baseRoutine, id: 'y', text: 'Yankee' };
         const stats = new Map<string, { currentStreak: number }>([
             ['z', { currentStreak: 3 }],
             ['y', { currentStreak: 3 }],
         ]);
-        expect(findActiveStreaks([z, y], stats).map(s => s.habit.text)).toEqual(['Yankee', 'Zulu']);
+        expect(findActiveStreaks([z, y], stats).map(s => s.routine.text)).toEqual([
+            'Yankee',
+            'Zulu',
+        ]);
     });
 });

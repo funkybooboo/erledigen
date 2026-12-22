@@ -35,8 +35,8 @@ export class InMemoryTaskRepository implements TaskRepository {
         return tasks;
     }
 
-    async findByRecurringTaskId(recurringTaskId: string): Promise<Task[]> {
-        return this.activeTasks().filter(task => task.recurringTaskId === recurringTaskId);
+    async findByRoutineId(routineId: string): Promise<Task[]> {
+        return this.activeTasks().filter(task => task.routineId === routineId);
     }
 
     async findChildren(parentId: string): Promise<Task[]> {
@@ -69,7 +69,7 @@ export class InMemoryTaskRepository implements TaskRepository {
             somedayListId: input.somedayListId ?? null,
             position: input.position ?? null,
             state: input.state ?? null,
-            recurringTaskId: input.recurringTaskId ?? null,
+            routineId: input.routineId ?? null,
             instanceDate: input.instanceDate ?? null,
             originalScheduledDate: null,
             daysLate: 0,
@@ -205,7 +205,7 @@ export class InMemoryTaskRepository implements TaskRepository {
                 task =>
                     !task.completed &&
                     task.rolloverEnabled &&
-                    task.recurringTaskId === null &&
+                    task.routineId === null &&
                     task.date !== null &&
                     task.date < today,
             )

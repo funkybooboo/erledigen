@@ -15,7 +15,7 @@ export interface Task {
     somedayListId: string | null;
     position: number | null;
     state: 'ready' | 'scheduled' | 'done' | null;
-    recurringTaskId: string | null;
+    routineId: string | null;
     instanceDate: string | null;
     originalScheduledDate: string | null;
     daysLate: number;
@@ -49,9 +49,9 @@ export interface TaskFilter {
 /**
  * Input for creating a new task.
  *
- * `recurringTaskId` and `instanceDate` are server-managed but can be set by
- * server-internal callers (e.g. RecurringTaskService) to link a task to its
- * recurring template. They are NOT exposed on the public Zod
+ * `routineId` and `instanceDate` are server-managed but can be set by
+ * server-internal callers (e.g. RoutineService) to link a task to its
+ * routine template. They are NOT exposed on the public Zod
  * `CreateTaskSchema`, so `POST /api/tasks` clients can't inject them; the
  * route parses through Zod first, which strips unknown keys.
  *
@@ -71,8 +71,8 @@ export type CreateTaskInput = {
     startTime?: string | null;
     endTime?: string | null;
     reminder?: { time: string; channels: ('push' | 'email')[] } | null;
-    /** Links this task to its recurring template (server-internal only). */
-    recurringTaskId?: string | null;
+    /** Links this task to its routine template (server-internal only). */
+    routineId?: string | null;
     /** The date this recurrence was scheduled for (server-internal only). */
     instanceDate?: string | null;
     /** Create in a completed state (server-internal only -- additive
@@ -99,10 +99,10 @@ export type UpdateTaskInput = Partial<{
     startTime: string | null;
     endTime: string | null;
     reminder: { time: string; channels: ('push' | 'email')[] } | null;
-    /** Links this task to its recurring template (server-internal only --
+    /** Links this task to its routine template (server-internal only --
      *  the adopt endpoint stamps an existing task as a template's first
      *  instance; the public UpdateTaskSchema strips these). */
-    recurringTaskId?: string | null;
+    routineId?: string | null;
     /** The date this recurrence was scheduled for (server-internal only). */
     instanceDate?: string | null;
 }>;

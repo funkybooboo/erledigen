@@ -1,6 +1,6 @@
 # Erledigen
 
-A self-hosted task manager. One scrolling day list; recurring
+A self-hosted task manager. One scrolling day list; routine
 tasks generate their own instances; work without a date parks in a
 Someday panel until you place it. "Erledigen" is German for
 *to get done*.
@@ -19,9 +19,9 @@ telemetry -- a written policy, in any deployment mode
 
 - **One day list** -- days stack and load as you scroll; add and
   edit inline; a month minimap keeps your position.
-- **Recurring tasks generate their instances** -- type "water
+- **Routine tasks generate their instances** -- type "water
   plants every friday at 9am" once; instances appear on each date
-  with streaks and a completion heatmap. Recurring tasks can wear
+  with streaks and a completion heatmap. Routine tasks can wear
   tags.
 - **A Someday panel** -- undated work in lists you name; a fresh
   install owns one default tab. Toggle with `Cmd/Ctrl+\`.
@@ -41,7 +41,7 @@ telemetry -- a written policy, in any deployment mode
   window instantly.
 - **Import/export** -- a canonical JSON snapshot of all data
   (tasks including the trash, Someday tabs and lists, projects,
-  recurring tasks, holidays, day notes, preferences); restore on a
+  routine tasks, holidays, day notes, preferences); restore on a
   fresh instance; import from Todoist, Things 3, CSV, and iCal.
 - **Also included** -- sub-tasks with completion roll-up,
   incomplete tasks rolling forward marked late, project milestones,
@@ -59,7 +59,7 @@ the same text: the task first, then qualifiers.
 |----------|---------|
 | `buy milk tomorrow` | A task on tomorrow's list |
 | `team sync next monday #p1` | A task on next Monday, priority `#p1` |
-| `stretch daily at 8am` | A recurring task, with instances every day at 8:00 |
+| `stretch daily at 8am` | A routine task, with instances every day at 8:00 |
 | `/go next monday` | The list scrolled to next Monday |
 
 ## Run it

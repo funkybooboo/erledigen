@@ -76,7 +76,7 @@ export interface ImportResult {
         somedayTabs: number;
         somedayLists: number;
         projects: number;
-        recurringTasks: number;
+        routines: number;
         /** Holidays restored from a JSON snapshot (0 when the snapshot
          *  predates the entity -- see ExportSnapshot.holidays). */
         holidays: number;

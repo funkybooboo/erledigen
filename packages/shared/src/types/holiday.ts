@@ -1,6 +1,6 @@
 /**
  * Holiday -- a named calendar date the user wants surfaced in the app
- * (v0.9.0). Holidays are date-specific rows, not recurring rules: one
+ * (v0.9.0). Holidays are date-specific rows, not routine rules: one
  * row per named date (importing next year's calendar adds new rows).
  * They render as banners above day-section headers and feed the
  * Summary modal's "next 14 days" section.

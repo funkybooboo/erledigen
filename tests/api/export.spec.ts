@@ -31,7 +31,7 @@ test.describe('export -- GET /api/export (ADR-008)', () => {
         expect(Array.isArray(snapshot.somedayTabs)).toBe(true);
         expect(Array.isArray(snapshot.somedayLists)).toBe(true);
         expect(Array.isArray(snapshot.projects)).toBe(true);
-        expect(Array.isArray(snapshot.recurringTasks)).toBe(true);
+        expect(Array.isArray(snapshot.routines)).toBe(true);
         expect(snapshot.userPreferences.id).toBe('default');
         const exported = snapshot.tasks.find((t: { id: string }) => t.id === task.id);
         expect(exported.text).toBe('Export spec task');

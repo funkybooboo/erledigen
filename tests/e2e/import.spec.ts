@@ -22,7 +22,7 @@ async function restoreEmpty(request: Parameters<typeof createTask>[0]): Promise<
             somedayTabs: [],
             somedayLists: [],
             projects: [],
-            recurringTasks: [],
+            routines: [],
         }),
         SERVER_URL,
     );
@@ -48,7 +48,7 @@ function snapshotTask(
         somedayListId: null,
         position: null,
         state: null,
-        recurringTaskId: null,
+        routineId: null,
         instanceDate: null,
         originalScheduledDate: null,
         daysLate: 0,
@@ -210,35 +210,35 @@ test.describe('Settings import (ADR-009)', () => {
         await expect(page.locator('.day-section.today', { hasText: arrivedMarker })).toBeVisible();
     });
 
-    test('a data:restored broadcast refreshes the open Habits modal', async ({ page }) => {
-        const habitText = uniq('e2e-broadcast-habit');
+    test('a data:restored broadcast refreshes the open Routines modal', async ({ page }) => {
+        const routineText = uniq('e2e-broadcast-routine');
         await post(
             page.request,
-            '/api/recurring-tasks',
-            { text: habitText, frequency: 'daily', startDate: todayISO() },
+            '/api/routines',
+            { text: routineText, frequency: 'daily', startDate: todayISO() },
             SERVER_URL,
         );
 
         await hydrated(page);
-        await page.getByLabel('Habits', { exact: true }).click();
-        const dialog = page.getByRole('dialog', { name: 'Habits', exact: true });
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
         await expect(dialog).toBeVisible();
-        await expect(dialog.locator('.habit-card', { hasText: habitText })).toBeVisible();
+        await expect(dialog.locator('.routine-card', { hasText: routineText })).toBeVisible();
 
         // A restore from ANOTHER client replaces every table (ADR-009) --
-        // the still-open Habits modal must drop the stale habit without a
-        // reload (recurringTaskStore listens for data:restored). The
+        // the still-open Routines modal must drop the stale routine without a
+        // reload (routineStore listens for data:restored). The
         // snapshot's generated instances are dropped with their template:
-        // keeping tasks that reference a removed recurringTaskId is a
+        // keeping tasks that reference a removed routineId is a
         // dangling reference and the restore would 400.
         const snapshot = await getSnapshot(page.request);
         await postText(
             page.request,
             '/api/import?format=json',
-            JSON.stringify({ ...snapshot, tasks: [], recurringTasks: [] }),
+            JSON.stringify({ ...snapshot, tasks: [], routines: [] }),
             SERVER_URL,
         );
 
-        await expect(dialog.locator('.habit-card', { hasText: habitText })).toHaveCount(0);
+        await expect(dialog.locator('.routine-card', { hasText: routineText })).toHaveCount(0);
     });
 });

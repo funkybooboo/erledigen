@@ -1,6 +1,6 @@
 /**
  * Generic CRUD store shared by the simple entity stores
- * (projects, someday-groups, recurring tasks).
+ * (projects, someday-groups, routine tasks).
  *
  * Holds a `$state` list of entities keyed by `id` and provides the common
  * fetchAll / create / update / remove flow with uniform null/boolean return

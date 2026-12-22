@@ -5,7 +5,7 @@ pick a source, choose a file, and confirm:
 
 - **Erledigen backup (JSON)** -- RESTORE: replaces EVERYTHING on this
   instance with the backup's contents (tasks including the trash,
-  Someday tabs and lists, projects, habits, holidays, day notes, and
+  Someday tabs and lists, projects, routines, holidays, day notes, and
   your settings). A restore asks
   for confirmation first, and the server writes a safety backup next to
   the database before it wipes anything, so even a mistaken restore is
@@ -52,9 +52,9 @@ Source-specific mappings:
 - **Todoist CSV**: export a project in Todoist (Settings ->
   Export project as CSV template). `@labels` become tags, priority
   1-4 map to `p1`/`p2`/`p3` (highest to lowest), sub-tasks keep their
-  nesting, and note rows attach to their tasks. Recurring or relative
+  nesting, and note rows attach to their tasks. Routine or relative
   due dates ("every Monday", "in 5 days") import undated -- move them
-  to a habit schedule or a date after importing.
+  to a routine schedule or a date after importing.
 - **Things 3**: export with
   [things-cli](https://github.com/thingsapi/things-cli)
   (`things-cli --json all > things.json`). Checklists become
@@ -64,7 +64,7 @@ Source-specific mappings:
 - **iCal (.ics)**: VEVENT entries from Google Calendar, Apple
   Calendar, or Outlook exports import as tasks: timed events carry
   their start and end time, all-day events import date-only, and
-  categories become tags. Recurring events import only their first
+  categories become tags. Routine events import only their first
   occurrence. VTODO entries are skipped.
 
 ## Restoring

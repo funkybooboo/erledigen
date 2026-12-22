@@ -4,7 +4,7 @@
  * are unit-testable (mirrors filters.ts).
  */
 
-import type { Holiday, RecurringTask, Task } from '@erledigen/shared';
+import type { Holiday, Routine, Task } from '@erledigen/shared';
 import { addDays, daysBetween, hasDeadlineTag } from '@erledigen/shared';
 
 /** Deadlines and holidays look this many days ahead. */
@@ -57,26 +57,26 @@ export function findUpcomingHolidays(
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export interface HabitStreak {
-    habit: RecurringTask;
+export interface RoutineStreak {
+    routine: Routine;
     currentStreak: number;
 }
 
-/** Habits with an active streak, longest first (name as tiebreak).
- *  `stats` is keyed by habit id; habits without a stats entry yet are
+/** Routines with an active streak, longest first (name as tiebreak).
+ *  `stats` is keyed by routine id; routines without a stats entry yet are
  *  simply not streaking. */
 export function findActiveStreaks(
-    habits: RecurringTask[],
+    routines: Routine[],
     stats: ReadonlyMap<string, { currentStreak: number }>,
-): HabitStreak[] {
-    const streaks: HabitStreak[] = [];
-    for (const habit of habits) {
-        const entry = stats.get(habit.id);
+): RoutineStreak[] {
+    const streaks: RoutineStreak[] = [];
+    for (const routine of routines) {
+        const entry = stats.get(routine.id);
         if (entry && entry.currentStreak > 0) {
-            streaks.push({ habit, currentStreak: entry.currentStreak });
+            streaks.push({ routine, currentStreak: entry.currentStreak });
         }
     }
     return streaks.sort(
-        (a, b) => b.currentStreak - a.currentStreak || a.habit.text.localeCompare(b.habit.text),
+        (a, b) => b.currentStreak - a.currentStreak || a.routine.text.localeCompare(b.routine.text),
     );
 }

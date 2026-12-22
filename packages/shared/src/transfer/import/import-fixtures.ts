@@ -148,7 +148,7 @@ export const THINGS_JSON_EXPORT = JSON.stringify(
 
 /**
  * A Google-Calendar-style .ics: folded summary lines, TZID times,
- * all-day VALUE=DATE event, a recurring event, a canceled event.
+ * all-day VALUE=DATE event, a routine event, a canceled event.
  */
 export const ICAL_GOOGLE_EXPORT = [
     'BEGIN:VCALENDAR',

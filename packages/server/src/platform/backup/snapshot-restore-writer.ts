@@ -21,8 +21,8 @@ import type { SqliteUserPreferencesRepository } from './../../preferences/sqlite
 import type { UserPreferencesRepository } from './../../preferences/user-preferences-repository';
 import type { ProjectRepository } from './../../projects/project-repository';
 import type { SqliteProjectRepository } from './../../projects/sqlite-project-repository';
-import type { RecurringTaskRepository } from './../../routines/recurring-task-repository';
-import type { SqliteRecurringTaskRepository } from './../../routines/sqlite-recurring-task-repository';
+import type { RoutineRepository } from './../../routines/routine-repository';
+import type { SqliteRoutineRepository } from './../../routines/sqlite-routine-repository';
 import type { SomedayListRepository } from './../../someday/someday-list-repository';
 import type { SomedayTabRepository } from './../../someday/someday-tab-repository';
 import type { SqliteSomedayListRepository } from './../../someday/sqlite-someday-list-repository';
@@ -47,7 +47,7 @@ export class InMemorySnapshotRestoreWriter implements SnapshotRestoreWriter {
         private readonly tabRepo: SomedayTabRepository,
         private readonly listRepo: SomedayListRepository,
         private readonly projectRepo: ProjectRepository,
-        private readonly recurringRepo: RecurringTaskRepository,
+        private readonly routineRepo: RoutineRepository,
         private readonly holidayRepo: HolidayRepository,
         private readonly dayNoteRepo: DayNoteRepository,
         private readonly prefsRepo: UserPreferencesRepository,
@@ -58,7 +58,7 @@ export class InMemorySnapshotRestoreWriter implements SnapshotRestoreWriter {
         await this.tabRepo.replaceAll(snapshot.somedayTabs);
         await this.listRepo.replaceAll(snapshot.somedayLists);
         await this.projectRepo.replaceAll(snapshot.projects);
-        await this.recurringRepo.replaceAll(snapshot.recurringTasks);
+        await this.routineRepo.replaceAll(snapshot.routines);
         await this.holidayRepo.replaceAll(snapshot.holidays);
         await this.dayNoteRepo.replaceAll(snapshot.dayNotes);
         await this.prefsRepo.restore(snapshot.userPreferences);
@@ -74,7 +74,7 @@ export class SqliteSnapshotRestoreWriter implements SnapshotRestoreWriter {
         private readonly tabRepo: SqliteSomedayTabRepository,
         private readonly listRepo: SqliteSomedayListRepository,
         private readonly projectRepo: SqliteProjectRepository,
-        private readonly recurringRepo: SqliteRecurringTaskRepository,
+        private readonly routineRepo: SqliteRoutineRepository,
         private readonly holidayRepo: SqliteHolidayRepository,
         private readonly dayNoteRepo: SqliteDayNoteRepository,
         private readonly prefsRepo: SqliteUserPreferencesRepository,
@@ -89,7 +89,7 @@ export class SqliteSnapshotRestoreWriter implements SnapshotRestoreWriter {
             this.tabRepo.replaceAllSync(snapshot.somedayTabs);
             this.listRepo.replaceAllSync(snapshot.somedayLists);
             this.projectRepo.replaceAllSync(snapshot.projects);
-            this.recurringRepo.replaceAllSync(snapshot.recurringTasks);
+            this.routineRepo.replaceAllSync(snapshot.routines);
             this.holidayRepo.replaceAllSync(snapshot.holidays);
             this.dayNoteRepo.replaceAllSync(snapshot.dayNotes);
             this.prefsRepo.restoreSync(snapshot.userPreferences);

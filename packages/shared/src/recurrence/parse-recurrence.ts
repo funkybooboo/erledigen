@@ -3,7 +3,7 @@
  *
  * Detects a trailing recurrence phrase in task text, TeuxDeux-style:
  * typing "Meditate every day at 4:00pm" at the inline add box creates a
- * recurring task ("habit") named "Meditate" instead of a one-off task.
+ * routine task ("routine") named "Meditate" instead of a one-off task.
  *
  * The phrase must appear at the END of the text, so "Buy milk daily"
  * recurs but "Daily standup notes" does not.
@@ -27,10 +27,10 @@
  */
 
 import { WEEKDAY_ABBREVIATIONS, WEEKDAY_NAMES } from '../dates/calendar-names';
-import type { RecurringFrequency } from '../types/recurring-task';
+import type { RoutineFrequency } from '../types/routine';
 
 export interface RecurrenceSchedule {
-    frequency: RecurringFrequency;
+    frequency: RoutineFrequency;
     /** 1 = every period, 2 = every other, 3 = every third, ... */
     interval: number;
     /** Which weekdays (0-6, 0 = Sunday) occurrences land on. null = any
@@ -285,7 +285,7 @@ const CANDIDATES: Candidate[] = [
  * Parse a trailing recurrence phrase out of task text.
  * Returns null when the text does not end with a recognized phrase,
  * or when the phrase is invalid (e.g. "on the 32nd"), or when nothing
- * would remain as the habit's text.
+ * would remain as the routine's text.
  */
 export function parseRecurrence(text: string): ParsedRecurrence | null {
     const trimmed = text
@@ -308,12 +308,12 @@ export function parseRecurrence(text: string): ParsedRecurrence | null {
         if (!schedule) return null; // matched but invalid (bad interval/day)
 
         // The match includes the whitespace before the phrase; everything
-        // before it is the habit's text.
+        // before it is the routine's text.
         const cleanText = time.rest
             .slice(0, m.index)
             .replace(/[,;\s]+$/, '')
             .trim();
-        if (!cleanText) return null; // nothing left -- not a usable habit
+        if (!cleanText) return null; // nothing left -- not a usable routine
 
         // Phrase in the original text = the matched frequency part plus the
         // peeled-off " at <time>" tail. time.rest is a prefix of trimmed and

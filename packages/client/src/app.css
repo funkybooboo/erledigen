@@ -192,7 +192,7 @@
 /* ------------------------------------------------------------------
  * Shared component classes
  *
- * Used across modals (Habits, Projects, etc.). These are GLOBAL rules;
+ * Used across modals (Routines, Projects, etc.). These are GLOBAL rules;
  * any component that defines its own scoped style for the same class
  * wins on specificity (scoped = .class.svelte-xxx > global = .class),
  * so existing per-component overrides are preserved. Modals that want

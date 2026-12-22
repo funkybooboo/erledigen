@@ -73,6 +73,6 @@ export interface JobQueue {
     getStats(): Promise<JobQueueStats>;
 
     /** Recent jobs of one type, most recently scheduled first. The
-     *  scheduler uses this to tell whether a recurring job already ran. */
+     *  scheduler uses this to tell whether a routine job already ran. */
     findRecentByType(type: string, limit: number): Promise<Job[]>;
 }

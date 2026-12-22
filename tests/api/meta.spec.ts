@@ -95,7 +95,7 @@ test.describe('meta -- OpenAPI spec is served', () => {
         for (const path of [
             '/api/tasks',
             '/api/projects',
-            '/api/recurring-tasks',
+            '/api/routines',
             '/api/someday-tabs',
             '/api/someday-lists',
             '/api/preferences',

@@ -137,7 +137,7 @@ const CSV_FIELD_KEYS: Record<CsvImportField, TranslationKey> = {
                 tabs: restored?.somedayTabs ?? 0,
                 lists: restored?.somedayLists ?? 0,
                 projects: restored?.projects ?? 0,
-                recurring: restored?.recurringTasks ?? 0,
+                routine: restored?.routines ?? 0,
                 holidays: restored?.holidays ?? 0,
             });
         }

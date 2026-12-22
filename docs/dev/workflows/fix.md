@@ -14,7 +14,7 @@ is a pattern.
 
 1. **Fix the class, not the instance.** Find every place with the
    same fault. To hunt classes you have not noticed yet, grep the
-   log for fix/revert/broken commits and read what keeps recurring.
+   log for fix/revert/broken commits and read what keeps routine.
 2. **Escalate to the least skippable mechanism that works.** A
    rule that was already documented and recurred proves the doc
    failed: escalate in the same change.
