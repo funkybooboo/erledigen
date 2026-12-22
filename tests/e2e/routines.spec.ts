@@ -121,8 +121,9 @@ test.describe('natural-language routines from the inline input', () => {
         const a = routines.find(h => h.text === before);
         const b = routines.find(h => h.text === after);
         // One reading: both orders carry the same schedule and the tag.
-        expect(a?.tags).toEqual(['#home']);
-        expect(b?.tags).toEqual(['#home']);
+        // Tags store as bare words (the # is input syntax).
+        expect(a?.tags).toEqual(['home']);
+        expect(b?.tags).toEqual(['home']);
         expect(a?.daysOfWeek).toEqual([1, 3]);
         expect(b?.daysOfWeek).toEqual([1, 3]);
     });
