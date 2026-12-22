@@ -17,10 +17,10 @@ import { JobScheduler } from './job-scheduler';
 /** Full real stack on the in-memory adapters (NO MOCKS policy): queue +
  *  runner + scheduler + services, real null metrics, capture logger. */
 function makeStack() {
-    const dateProvider = new NativeClock();
-    const taskRepo = new InMemoryTaskRepository(dateProvider);
-    const prefsRepo = new InMemoryUserPreferencesRepository(dateProvider);
-    const queue = new InMemoryJobQueue(dateProvider);
+    const clock = new NativeClock();
+    const taskRepo = new InMemoryTaskRepository(clock);
+    const prefsRepo = new InMemoryUserPreferencesRepository(clock);
+    const queue = new InMemoryJobQueue(clock);
     const lines: string[] = [];
     const dest: LoggerDestination = {
         out: line => lines.push(line),
@@ -32,23 +32,23 @@ function makeStack() {
         retryBaseDelayMs: 1,
         timeoutMs: 5000,
     });
-    const scheduler = new JobScheduler(queue, prefsRepo, dateProvider, logger);
+    const scheduler = new JobScheduler(queue, prefsRepo, clock, logger);
     registerJobHandlers(runner, {
-        rolloverService: new RolloverService(taskRepo, dateProvider),
+        rolloverService: new RolloverService(taskRepo, clock),
         taskRepository: taskRepo,
         scheduler,
-        dateProvider,
+        clock,
         logger,
     });
-    return { taskRepo, queue, dateProvider, runner, logLines: lines };
+    return { taskRepo, queue, clock, runner, logLines: lines };
 }
 
 describe('job handlers (end to end)', () => {
     it('rollover job rolls overdue tasks and chain-schedules the next day', async () => {
-        const { taskRepo, queue, dateProvider, runner } = makeStack();
+        const { taskRepo, queue, clock, runner } = makeStack();
 
-        const today = dateProvider.today();
-        const twoDaysAgo = dateProvider.addDays(today, -2);
+        const today = clock.today();
+        const twoDaysAgo = clock.addDays(today, -2);
         const late = await taskRepo.create({
             text: 'Two days late',
             date: twoDaysAgo,

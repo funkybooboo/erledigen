@@ -88,7 +88,7 @@ class PreferencesStore {
 
     get today(): string {
         void this.timezone;
-        return container.dateProvider.today();
+        return container.clock.today();
     }
 
     toggleTag(tag: string) {

@@ -4,7 +4,6 @@
     import RecurrenceHint from '#lib/components/RecurrenceHint.svelte';
     import HabitScheduleForm from '#lib/components/HabitScheduleForm.svelte';
     import {
-        GENERATE_HORIZON_DAYS,
         notificationStore,
         recurringTaskStore,
         taskStore,
@@ -22,6 +21,7 @@
     import {
         addDays,
         describeRecurrence,
+        GENERATE_HORIZON_DAYS,
         parseRecurrence,
         type RecurringFrequency,
         type RecurringTask,
@@ -79,7 +79,7 @@
             interval: 1,
             daysOfWeek: [],
             dayOfMonth: null,
-            startDate: container.dateProvider.today(),
+            startDate: container.clock.today(),
             endDate: '',
             startTime: '',
             rolloverEnabled: false,
@@ -152,7 +152,7 @@
         // Pure key math: a local-midnight Date read back through
         // toISOString() lands the horizon a day early in positive UTC
         // offsets (see shared utils/dateKeys).
-        return addDays(container.dateProvider.today(), GENERATE_HORIZON_DAYS);
+        return addDays(container.clock.today(), GENERATE_HORIZON_DAYS);
     }
 
     async function saveHabit() {
@@ -413,7 +413,7 @@
                 {#if selectedStats}
                     <HabitHeatmap
                         completedDates={selectedStats.completedDates}
-                        today={container.dateProvider.today()}
+                        today={container.clock.today()}
                     />
                 {:else}
                     <p class="empty">{i18nStore.t('habits.loadingStats')}</p>

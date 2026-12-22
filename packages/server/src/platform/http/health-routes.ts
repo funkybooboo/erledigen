@@ -20,7 +20,7 @@ import type { HttpServer } from './http-server';
 export interface ServerStatusDeps {
     version: string;
     startedAt: number;
-    storageAdapter: 'sqlite' | 'memory';
+    storageBackend: 'sqlite' | 'memory';
     /** Null when running on the memory adapter. */
     sqliteConnection: SqliteConnection | null;
     connectionManager: ConnectionManager;
@@ -49,14 +49,14 @@ interface HealthData {
 }
 
 async function buildHealthData(deps: ServerStatusDeps): Promise<HealthData> {
-    const sqlite = deps.storageAdapter === 'sqlite' ? deps.sqliteConnection : null;
+    const sqlite = deps.storageBackend === 'sqlite' ? deps.sqliteConnection : null;
     const queueStats = await deps.jobQueue.getStats();
     return {
         status: 'ok',
         version: deps.version,
         uptime: Math.max(0, Math.round((Date.now() - deps.startedAt) / 1000)),
         database: {
-            type: deps.storageAdapter,
+            type: deps.storageBackend,
             path: sqlite ? sqlite.dbPath : null,
             sizeBytes: sqlite ? sqlite.sizeBytes() : null,
         },
@@ -90,7 +90,7 @@ export function registerHealthRoutes(server: HttpServer, deps: ServerStatusDeps)
         // every orchestrated deployment -- a SELECT 1 catches a detached
         // or corrupted database file. The memory adapter has no
         // dependency to check.
-        if (deps.storageAdapter === 'sqlite' && deps.sqliteConnection) {
+        if (deps.storageBackend === 'sqlite' && deps.sqliteConnection) {
             try {
                 deps.sqliteConnection.db.query('SELECT 1').get();
             } catch {

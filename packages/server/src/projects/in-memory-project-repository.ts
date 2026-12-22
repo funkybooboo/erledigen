@@ -6,7 +6,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
     private projects: Map<string, Project> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
     async findAll(): Promise<Project[]> {
         return Array.from(this.projects.values()).sort((a, b) =>
@@ -29,7 +29,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
             startDate: input.startDate ?? null,
             dueDate: input.dueDate ?? null,
             hillPosition: input.hillPosition ?? 0,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
             completedAt: null,
         };
         this.projects.set(id, project);

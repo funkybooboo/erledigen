@@ -86,7 +86,7 @@ function mapStatsRow(row: StatsRow): RecurringTaskStats {
 export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<RecurringTask[]> {
@@ -99,7 +99,7 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
     }
 
     async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = this.nextId();
 
         this.db
@@ -200,7 +200,7 @@ export class SqliteRecurringTaskRepository implements RecurringTaskRepository {
         if (patch.isEmpty) return this.findById(id);
 
         // updatedAt always refreshes, matching InMemoryRecurringTaskRepository.
-        patch.assign('updated_at', this.dateProvider.timestamp());
+        patch.assign('updated_at', this.clock.timestamp());
 
         const result = this.db
             .prepare(`UPDATE recurring_tasks SET ${patch.assignments} WHERE id = ?`)

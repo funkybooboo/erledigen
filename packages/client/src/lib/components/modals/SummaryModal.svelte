@@ -13,7 +13,7 @@
 
     let { onclose = () => {} }: { onclose?: () => void } = $props();
 
-    const todayStr = container.dateProvider.today();
+    const todayStr = container.clock.today();
 
     let allTasks = $derived(taskStore.tasks);
     let todayTasks = $derived(allTasks.filter(t => t.date === todayStr));

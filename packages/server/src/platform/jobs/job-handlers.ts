@@ -29,7 +29,7 @@ export function registerJobHandlers(
         rolloverService: RolloverService;
         taskRepository: TaskRepository;
         scheduler: JobScheduler;
-        dateProvider: Clock;
+        clock: Clock;
         logger: Logger;
     },
 ): void {

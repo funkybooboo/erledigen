@@ -30,7 +30,7 @@
     // scroll/navigation target) -- duplicate DOM ids break getElementById
     // and Playwright's strict locators.
     let sectionId = $derived(`day-${dateStr}-header`);
-    let dateParts = $derived(container.dateProvider.formatDateParts(dateStr));
+    let dateParts = $derived(container.clock.formatDateParts(dateStr));
 
     // Flash tracker for freshly created rows (shared helper: the SvelteSet
     // reactivity trap is documented in one place).

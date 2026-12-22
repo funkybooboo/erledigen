@@ -37,7 +37,7 @@ import type { TaskRepository } from '../tasks/task-repository';
 import { ExportService } from './export-service';
 import { ImportService } from './import-service';
 
-const dateProvider = new NativeClock();
+const clock = new NativeClock();
 
 /** Backs up snapshots in memory; lets tests assert the pre-restore write. */
 class RecordingBackupWriter implements PreRestoreBackupWriter {
@@ -64,14 +64,14 @@ interface Wiring {
 }
 
 function makeInMemoryWiring(): Wiring {
-    const taskRepo = new InMemoryTaskRepository(dateProvider);
-    const tabRepo = new InMemorySomedayTabRepository(dateProvider);
-    const listRepo = new InMemorySomedayListRepository(dateProvider);
-    const projectRepo = new InMemoryProjectRepository(dateProvider);
-    const recurringRepo = new InMemoryRecurringTaskRepository(dateProvider);
-    const holidayRepo = new InMemoryHolidayRepository(dateProvider);
-    const dayNoteRepo = new InMemoryDayNoteRepository(dateProvider);
-    const preferencesRepo = new InMemoryUserPreferencesRepository(dateProvider);
+    const taskRepo = new InMemoryTaskRepository(clock);
+    const tabRepo = new InMemorySomedayTabRepository(clock);
+    const listRepo = new InMemorySomedayListRepository(clock);
+    const projectRepo = new InMemoryProjectRepository(clock);
+    const recurringRepo = new InMemoryRecurringTaskRepository(clock);
+    const holidayRepo = new InMemoryHolidayRepository(clock);
+    const dayNoteRepo = new InMemoryDayNoteRepository(clock);
+    const preferencesRepo = new InMemoryUserPreferencesRepository(clock);
     const exportService = new ExportService(
         taskRepo,
         tabRepo,
@@ -81,7 +81,7 @@ function makeInMemoryWiring(): Wiring {
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
-        dateProvider,
+        clock,
     );
     const backupWriter = new RecordingBackupWriter();
     return {
@@ -111,14 +111,14 @@ const connections: SqliteConnection[] = [];
 function makeSqliteWiring(): Wiring {
     const connection = new SqliteConnection(':memory:');
     connections.push(connection);
-    const taskRepo = new SqliteTaskRepository(connection.db, dateProvider);
-    const tabRepo = new SqliteSomedayTabRepository(connection.db, dateProvider);
-    const listRepo = new SqliteSomedayListRepository(connection.db, dateProvider);
-    const projectRepo = new SqliteProjectRepository(connection.db, dateProvider);
-    const recurringRepo = new SqliteRecurringTaskRepository(connection.db, dateProvider);
-    const holidayRepo = new SqliteHolidayRepository(connection.db, dateProvider);
-    const dayNoteRepo = new SqliteDayNoteRepository(connection.db, dateProvider);
-    const preferencesRepo = new SqliteUserPreferencesRepository(connection.db, dateProvider);
+    const taskRepo = new SqliteTaskRepository(connection.db, clock);
+    const tabRepo = new SqliteSomedayTabRepository(connection.db, clock);
+    const listRepo = new SqliteSomedayListRepository(connection.db, clock);
+    const projectRepo = new SqliteProjectRepository(connection.db, clock);
+    const recurringRepo = new SqliteRecurringTaskRepository(connection.db, clock);
+    const holidayRepo = new SqliteHolidayRepository(connection.db, clock);
+    const dayNoteRepo = new SqliteDayNoteRepository(connection.db, clock);
+    const preferencesRepo = new SqliteUserPreferencesRepository(connection.db, clock);
     const exportService = new ExportService(
         taskRepo,
         tabRepo,
@@ -128,7 +128,7 @@ function makeSqliteWiring(): Wiring {
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
-        dateProvider,
+        clock,
     );
     const backupWriter = new RecordingBackupWriter();
     return {
@@ -167,7 +167,7 @@ async function buildSnapshot(wiring: Wiring): Promise<ExportSnapshot> {
     const snapshot: ExportSnapshot = {
         format: 'erledigen-export',
         version: 2,
-        exportedAt: dateProvider.timestamp(),
+        exportedAt: clock.timestamp(),
         tasks: [...(await wiring.taskRepo.findAll()), ...(await wiring.taskRepo.findDeleted())],
         somedayTabs: [],
         somedayLists: [],
@@ -212,7 +212,7 @@ for (const [name, makeWiring] of [
                 JSON.stringify({
                     format: 'erledigen-export',
                     version: 2,
-                    exportedAt: dateProvider.timestamp(),
+                    exportedAt: clock.timestamp(),
                     tasks: [],
                     somedayTabs: [],
                     somedayLists: [],
@@ -247,23 +247,23 @@ for (const [name, makeWiring] of [
                 wiring.taskRepo,
                 new ExportService(
                     wiring.taskRepo,
-                    new InMemorySomedayTabRepository(dateProvider),
-                    new InMemorySomedayListRepository(dateProvider),
-                    new InMemoryProjectRepository(dateProvider),
-                    new InMemoryRecurringTaskRepository(dateProvider),
-                    new InMemoryHolidayRepository(dateProvider),
-                    new InMemoryDayNoteRepository(dateProvider),
+                    new InMemorySomedayTabRepository(clock),
+                    new InMemorySomedayListRepository(clock),
+                    new InMemoryProjectRepository(clock),
+                    new InMemoryRecurringTaskRepository(clock),
+                    new InMemoryHolidayRepository(clock),
+                    new InMemoryDayNoteRepository(clock),
                     wiring.preferencesRepo,
-                    dateProvider,
+                    clock,
                 ),
                 new InMemorySnapshotRestoreWriter(
                     wiring.taskRepo,
-                    new InMemorySomedayTabRepository(dateProvider),
-                    new InMemorySomedayListRepository(dateProvider),
-                    new InMemoryProjectRepository(dateProvider),
-                    new InMemoryRecurringTaskRepository(dateProvider),
-                    new InMemoryHolidayRepository(dateProvider),
-                    new InMemoryDayNoteRepository(dateProvider),
+                    new InMemorySomedayTabRepository(clock),
+                    new InMemorySomedayListRepository(clock),
+                    new InMemoryProjectRepository(clock),
+                    new InMemoryRecurringTaskRepository(clock),
+                    new InMemoryHolidayRepository(clock),
+                    new InMemoryDayNoteRepository(clock),
                     wiring.preferencesRepo,
                 ),
                 new ThrowingBackupWriter(),
@@ -376,20 +376,20 @@ describe('ImportService (sqlite transaction atomicity)', () => {
         // repositories for their synchronous replaceAllSync cores).
         const connection = new SqliteConnection(':memory:');
         connections.push(connection);
-        const taskRepo = new SqliteTaskRepository(connection.db, dateProvider);
-        const tabRepo = new SqliteSomedayTabRepository(connection.db, dateProvider);
-        const listRepo = new SqliteSomedayListRepository(connection.db, dateProvider);
-        const projectRepo = new SqliteProjectRepository(connection.db, dateProvider);
-        const recurringRepo = new SqliteRecurringTaskRepository(connection.db, dateProvider);
-        const holidayRepo = new SqliteHolidayRepository(connection.db, dateProvider);
-        const dayNoteRepo = new SqliteDayNoteRepository(connection.db, dateProvider);
-        const prefsRepo = new SqliteUserPreferencesRepository(connection.db, dateProvider);
+        const taskRepo = new SqliteTaskRepository(connection.db, clock);
+        const tabRepo = new SqliteSomedayTabRepository(connection.db, clock);
+        const listRepo = new SqliteSomedayListRepository(connection.db, clock);
+        const projectRepo = new SqliteProjectRepository(connection.db, clock);
+        const recurringRepo = new SqliteRecurringTaskRepository(connection.db, clock);
+        const holidayRepo = new SqliteHolidayRepository(connection.db, clock);
+        const dayNoteRepo = new SqliteDayNoteRepository(connection.db, clock);
+        const prefsRepo = new SqliteUserPreferencesRepository(connection.db, clock);
 
         const keeper = await taskRepo.create({ text: 'Survivor', date: null });
         const snapshot: ExportSnapshot = {
             format: 'erledigen-export',
             version: 2,
-            exportedAt: dateProvider.timestamp(),
+            exportedAt: clock.timestamp(),
             tasks: [...(await taskRepo.findAll()), ...(await taskRepo.findDeleted())],
             somedayTabs: [],
             somedayLists: [],

@@ -106,6 +106,8 @@ STORE_TMP="packages/client/src/lib/stores/selftestTmpStore.svelte.ts"
 # the naming probes (DEV-12): PascalCase + a retired suffix, both staged
 NAME_BAD="packages/server/src/BadName.ts"
 NAME_ADAPTER="packages/server/src/Legacy-Adapter.ts"
+# the identifier probe (DEV-13): retired identifiers in a staged file
+ID_BAD="packages/server/src/selftest-identifiers.ts"
 BIOME_TMP="packages/server/src/selftestTmpProbe.ts"
 
 cleanup() {
@@ -114,7 +116,8 @@ cleanup() {
     # different subset before calling this)
     local _f
     for _f in selftest-tmp-key.txt "$BIOME_TMP" "$STAGED_MD" \
-        "$STAGED_YML" "$STORE_TMP" "$NAME_BAD" "$NAME_ADAPTER"; do
+        "$STAGED_YML" "$STORE_TMP" "$NAME_BAD" "$NAME_ADAPTER" \
+        "$ID_BAD"; do
         git -C "$REPO_ROOT" restore --staged "$_f" \
             >/dev/null 2>&1 || true
     done
@@ -124,6 +127,7 @@ cleanup() {
         "$REPO_ROOT/$STAGED_YML" \
         "$REPO_ROOT/$NAME_BAD" \
         "$REPO_ROOT/$NAME_ADAPTER" \
+        "$REPO_ROOT/$ID_BAD" \
         "$REPO_ROOT/$DEAD_TMP" \
         "$REPO_ROOT/tools/selftest-tmp-bad.sh" \
         "$REPO_ROOT/tools/selftest-tmp-trap.sh" \
@@ -256,6 +260,12 @@ printf 'export const probe = 1;\n' >"$NAME_ADAPTER"
 git add "$NAME_BAD" "$NAME_ADAPTER"
 expect_output "file naming (kebab)" "not-kebab: " tools/lint.sh
 expect_output "file naming (adapter suffix)" "adapter-suffix: " tools/lint.sh
+cleanup
+# identifier naming (DEV-13): retired identifiers in a staged file
+# are rejected by name -- the ports' old name and both suffixes
+printf 'const dateProvider = 1;\nclass FakeMetricsAdapter {}\nclass WidgetImpl {}\nexport { dateProvider, FakeMetricsAdapter, WidgetImpl };\n' >"$ID_BAD"
+git add "$ID_BAD"
+expect_output "identifier naming" "retired identifier: " tools/lint.sh
 cleanup
 
 # 7. The unmodified gate passes clean and leaves no trace.

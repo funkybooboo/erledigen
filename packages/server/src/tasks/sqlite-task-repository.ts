@@ -75,7 +75,7 @@ function mapTaskRow(row: TaskRow): Task {
 export class SqliteTaskRepository implements TaskRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<Task[]> {
@@ -94,7 +94,7 @@ export class SqliteTaskRepository implements TaskRepository {
     }
 
     async create(input: CreateTaskInput): Promise<Task> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = this.nextId();
 
         this.db
@@ -147,7 +147,7 @@ export class SqliteTaskRepository implements TaskRepository {
         const ids: string[] = [];
         this.db.transaction(() => {
             for (const input of inputs) {
-                const now = this.dateProvider.timestamp();
+                const now = this.clock.timestamp();
                 const id = this.nextId();
                 ids.push(id);
                 insert.run(
@@ -259,7 +259,7 @@ export class SqliteTaskRepository implements TaskRepository {
 
         // updatedAt always refreshes, even when no other field is provided
         // (matches InMemoryTaskRepository spread semantics).
-        patch.assign('updated_at', this.dateProvider.timestamp());
+        patch.assign('updated_at', this.clock.timestamp());
 
         const result = this.db
             .prepare(`UPDATE tasks SET ${patch.assignments} WHERE id = ? AND deleted_at IS NULL`)
@@ -270,7 +270,7 @@ export class SqliteTaskRepository implements TaskRepository {
     }
 
     async delete(id: string): Promise<boolean> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const result = this.db
             .prepare(
                 'UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
@@ -289,7 +289,7 @@ export class SqliteTaskRepository implements TaskRepository {
             .prepare(
                 'UPDATE tasks SET deleted_at = NULL, updated_at = ? WHERE id = ? AND deleted_at IS NOT NULL',
             )
-            .run(this.dateProvider.timestamp(), id);
+            .run(this.clock.timestamp(), id);
 
         if (result.changes === 0) return null;
         return this.findById(id);
@@ -343,7 +343,7 @@ export class SqliteTaskRepository implements TaskRepository {
                 `UPDATE tasks SET date = ?, original_scheduled_date = ?, days_late = ?,
                  updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
             )
-            .run(nextDate, originalScheduledDate, daysLate, this.dateProvider.timestamp(), id);
+            .run(nextDate, originalScheduledDate, daysLate, this.clock.timestamp(), id);
         if (result.changes === 0) return null;
         return this.findById(id);
     }

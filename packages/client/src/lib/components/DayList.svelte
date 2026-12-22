@@ -26,7 +26,7 @@
     function formatDateHeader(dateStr: string): string {
         // Delegate to the provider so the weekday/date are anchored to the
         // calendar date itself (UTC), immune to the host or user's timezone.
-        return container.dateProvider.formatDate(dateStr, 'full');
+        return container.clock.formatDate(dateStr, 'full');
     }
 
     // Reactive to timezone changes through the preferences store's today

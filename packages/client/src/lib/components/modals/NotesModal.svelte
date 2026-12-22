@@ -50,7 +50,7 @@
             if (date === '__someday__') continue;
             result.push({
                 date,
-                label: container.dateProvider.formatDate(date, 'full'),
+                label: container.clock.formatDate(date, 'full'),
                 tasks: tasksByDate.get(date) ?? [],
             });
         }

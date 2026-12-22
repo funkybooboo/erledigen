@@ -40,8 +40,8 @@ export function registerAllRoutes(server: HttpServer, container: Container): voi
     const statusDeps: ServerStatusDeps = {
         version: container.config.get('APP_VERSION', APP_VERSION),
         startedAt: container.startedAt,
-        storageAdapter: container.storageAdapter,
-        sqliteConnection: container.storageAdapter === 'sqlite' ? container.sqliteConnection : null,
+        storageBackend: container.storageBackend,
+        sqliteConnection: container.storageBackend === 'sqlite' ? container.sqliteConnection : null,
         connectionManager: container.connectionManager,
         taskRepository: container.taskRepository,
         jobQueue: container.jobQueue,
@@ -53,7 +53,7 @@ export function registerAllRoutes(server: HttpServer, container: Container): voi
     // The metrics endpoint only exists when collection is on; a disabled
     // endpoint 404s instead of serving an empty payload (see ADR-005).
     if (container.metricsEnabled) {
-        registerMetricsRoutes(server, container.metricsAdapter, statusDeps);
+        registerMetricsRoutes(server, container.metrics, statusDeps);
     }
     registerTaskRoutes(
         server,

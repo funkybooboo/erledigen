@@ -18,7 +18,7 @@ const logger = container.logger;
 // database and runs pending migrations (see ADR-003) so a schema failure
 // aborts startup instead of surfacing on the first request.
 container.initStorage();
-logger.info('Storage initialized', { adapter: container.storageAdapter });
+logger.info('Storage initialized', { adapter: container.storageBackend });
 
 // Wire up WebSocket support
 server.setConnectionManager(container.connectionManager);
@@ -37,18 +37,18 @@ registerAllRoutes(server, container);
 // Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
 // work (catching up runs missed while the server was down), then start the
 // poll loop.
-const rolloverService = new RolloverService(container.taskRepository, container.dateProvider);
+const rolloverService = new RolloverService(container.taskRepository, container.clock);
 const jobScheduler = new JobScheduler(
     container.jobQueue,
     container.userPreferencesRepository,
-    container.dateProvider,
+    container.clock,
     container.logger,
 );
 registerJobHandlers(container.jobRunner, {
     rolloverService,
     taskRepository: container.taskRepository,
     scheduler: jobScheduler,
-    dateProvider: container.dateProvider,
+    clock: container.clock,
     logger: container.logger,
 });
 await jobScheduler.ensureRolloverScheduled();
@@ -75,7 +75,7 @@ async function shutdown(signal: NodeJS.Signals): Promise<void> {
     try {
         await container.jobRunner.stop(); // finish the in-flight job; start none
         await server.stop(); // stop accepting, drain, close WebSockets
-        if (container.storageAdapter === 'sqlite') {
+        if (container.storageBackend === 'sqlite') {
             container.sqliteConnection.close();
             logger.info('Storage closed');
         }

@@ -16,13 +16,13 @@ export class InMemoryJobQueue implements JobQueue {
     private idCounter = 0;
 
     constructor(
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
         private readonly defaultMaxAttempts = 3,
     ) {}
 
     async schedule(type: string, payload: unknown, scheduledAt: Date): Promise<Job> {
         this.idCounter++;
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const job: Job = {
             id: `job_${this.idCounter}`,
             type,
@@ -63,14 +63,14 @@ export class InMemoryJobQueue implements JobQueue {
     async markRunning(jobId: string): Promise<void> {
         const job = this.require(jobId);
         job.status = 'running';
-        job.startedAt = this.dateProvider.timestamp();
+        job.startedAt = this.clock.timestamp();
         this.touch(job);
     }
 
     async markCompleted(jobId: string): Promise<void> {
         const job = this.require(jobId);
         job.status = 'completed';
-        job.completedAt = this.dateProvider.timestamp();
+        job.completedAt = this.clock.timestamp();
         this.touch(job);
     }
 
@@ -133,6 +133,6 @@ export class InMemoryJobQueue implements JobQueue {
     }
 
     private touch(job: Job): void {
-        job.updatedAt = this.dateProvider.timestamp();
+        job.updatedAt = this.clock.timestamp();
     }
 }

@@ -8,7 +8,7 @@ describe('Container', () => {
         expect(container.config).toBeDefined();
         expect(container.httpClient).toBeDefined();
         expect(container.logger).toBeDefined();
-        expect(container.dateProvider).toBeDefined();
+        expect(container.clock).toBeDefined();
     });
 
     test('should return same instance on multiple calls (singleton)', () => {

@@ -9,7 +9,7 @@ export class InMemoryDayNoteRepository implements DayNoteRepository {
     private notes = new Map<string, DayNote>();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
     async findAll(): Promise<DayNote[]> {
         return Array.from(this.notes.values()).sort((a, b) => a.date.localeCompare(b.date));
@@ -25,7 +25,7 @@ export class InMemoryDayNoteRepository implements DayNoteRepository {
             const updated: DayNote = {
                 ...existing,
                 notes: input.notes,
-                updatedAt: this.dateProvider.timestamp(),
+                updatedAt: this.clock.timestamp(),
             };
             this.notes.set(date, updated);
             return { dayNote: updated, created: false };
@@ -33,7 +33,7 @@ export class InMemoryDayNoteRepository implements DayNoteRepository {
         // Stamp ONCE: two timestamp() calls can straddle a clock tick
         // and createdAt would differ from updatedAt (the contract suite
         // asserts they match on create -- CI caught exactly that race).
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const dayNote: DayNote = {
             id: `${++this.idCounter}`,
             date,

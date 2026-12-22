@@ -137,6 +137,19 @@ while IFS= read -r f; do
 done < <(git ls-files 'packages/*/src/*.ts' 'packages/*/src/**/*.ts' 'packages/*/src/**/**/*.ts' | grep -v 'docs/assets')
 [ $_bad -eq 0 ] && ok "module files are kebab, no adapter suffix"
 
+# 6b. Identifier naming (DEV-13): retired identifiers never return
+#     in code. Ports are role nouns (clock, not the old provider
+#     name); Technology + Role adapters carry no Adapter/Impl
+#     suffix. Prose in docs may still say "adapter" -- the pattern's
+#     name is legitimate; the retired identifiers are not.
+step "identifier naming (clock, no Adapter/Impl identifiers)"
+_bad=0
+while IFS= read -r line; do
+    fail "retired identifier: $line"
+    _bad=1
+done < <(git grep -nE '\bdateProvider\b|\b[A-Z][A-Za-z0-9]*Adapter\b|\b[A-Z][A-Za-z0-9]*Impl\b' -- 'packages/*/src/*.ts' 'packages/*/src/**/*.ts')
+[ $_bad -eq 0 ] && ok "identifiers speak the living names"
+
 # 7. The rulebook: every enforced rule has an enforcer and a live
 #    proof, and the table is never empty.
 step "rulebook"

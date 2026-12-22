@@ -80,7 +80,7 @@ function mapPreferencesRow(row: PreferencesRow): UserPreferences {
 export class SqliteUserPreferencesRepository implements UserPreferencesRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async get(): Promise<UserPreferences> {
@@ -100,7 +100,7 @@ export class SqliteUserPreferencesRepository implements UserPreferencesRepositor
             )
             .get() as PreferencesRow | null;
 
-        return row ? mapPreferencesRow(row) : defaultPreferences(this.dateProvider.timestamp());
+        return row ? mapPreferencesRow(row) : defaultPreferences(this.clock.timestamp());
     }
 
     async update(input: UpdateUserPreferencesInput): Promise<UserPreferences> {
@@ -114,7 +114,7 @@ export class SqliteUserPreferencesRepository implements UserPreferencesRepositor
             tagKinds: input.tagKinds ? [...input.tagKinds] : [...current.tagKinds],
             tagKindMap: input.tagKindMap ? { ...input.tagKindMap } : { ...current.tagKindMap },
             tagColors: input.tagColors ? { ...input.tagColors } : { ...current.tagColors },
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
         this.write(merged);
         return this.get();

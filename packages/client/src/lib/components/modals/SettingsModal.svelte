@@ -478,7 +478,7 @@
 
     // -- Export (ADR-008) ---------------------------------------------------------
 
-    const exportService = new ExportService(container.httpClient, container.dateProvider);
+    const exportService = new ExportService(container.httpClient, container.clock);
     let exportError = $state<string | null>(null);
     let exporting = $state<ExportFormat | null>(null);
 

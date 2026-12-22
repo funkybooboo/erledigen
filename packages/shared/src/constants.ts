@@ -143,6 +143,13 @@ export const TAG_COLORS = [
 export const HABIT_HEATMAP_WEEKS = 53;
 export const HABIT_HEATMAP_WINDOW_DAYS = HABIT_HEATMAP_WEEKS * 7;
 
+/** How far ahead of the anchor date habit instances materialize when a
+ *  template is created or adopted: one constant for both sides -- the
+ *  client's create-and-generate path and the server's adopt path must
+ *  materialize exactly the same window or the two paths diverge. The
+ *  day list extends beyond this lazily on scroll. */
+export const GENERATE_HORIZON_DAYS = 90;
+
 export const DEFAULT_TAG_KINDS: import('./types/user-preferences').TagKind[] = [
     {
         id: 'priority',

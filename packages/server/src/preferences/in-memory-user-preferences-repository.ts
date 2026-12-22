@@ -6,8 +6,8 @@ import type { UserPreferencesRepository } from './user-preferences-repository';
 export class InMemoryUserPreferencesRepository implements UserPreferencesRepository {
     private preferences: UserPreferences;
 
-    constructor(private dateProvider: Clock) {
-        this.preferences = defaultPreferences(this.dateProvider.timestamp());
+    constructor(private clock: Clock) {
+        this.preferences = defaultPreferences(this.clock.timestamp());
     }
 
     async get(): Promise<UserPreferences> {
@@ -32,13 +32,13 @@ export class InMemoryUserPreferencesRepository implements UserPreferencesReposit
                 ? { ...input.tagKindMap }
                 : { ...this.preferences.tagKindMap },
             tagColors: input.tagColors ? { ...input.tagColors } : { ...this.preferences.tagColors },
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
         return this.get();
     }
 
     async reset(): Promise<void> {
-        this.preferences = defaultPreferences(this.dateProvider.timestamp());
+        this.preferences = defaultPreferences(this.clock.timestamp());
     }
 
     async restore(prefs: UserPreferences): Promise<void> {

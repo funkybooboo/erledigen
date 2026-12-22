@@ -15,7 +15,7 @@ describe('Container', () => {
         expect(container.httpServer).toBeDefined();
         expect(container.taskRepository).toBeDefined();
         expect(container.logger).toBeDefined();
-        expect(container.dateProvider).toBeDefined();
+        expect(container.clock).toBeDefined();
         expect(container.somedayTabRepository).toBeDefined();
         expect(container.somedayListRepository).toBeDefined();
         expect(container.projectRepository).toBeDefined();
@@ -40,12 +40,12 @@ describe('Container metrics (see ADR-005)', () => {
     test('defaults to the Prometheus adapter with metrics enabled', () => {
         const metricsContainer = new Container();
         expect(metricsContainer.metricsEnabled).toBe(true);
-        expect(metricsContainer.metricsAdapter).toBeInstanceOf(PrometheusMetrics);
+        expect(metricsContainer.metrics).toBeInstanceOf(PrometheusMetrics);
     });
 
     test('returns the same adapter instance on repeat access', () => {
         const metricsContainer = new Container();
-        expect(metricsContainer.metricsAdapter).toBe(metricsContainer.metricsAdapter);
+        expect(metricsContainer.metrics).toBe(metricsContainer.metrics);
     });
 
     test('METRICS_ENABLED=false selects the null adapter and disables the endpoint', () => {
@@ -53,7 +53,7 @@ describe('Container metrics (see ADR-005)', () => {
         try {
             const metricsContainer = new Container();
             expect(metricsContainer.metricsEnabled).toBe(false);
-            expect(metricsContainer.metricsAdapter).toBeInstanceOf(NullMetrics);
+            expect(metricsContainer.metrics).toBeInstanceOf(NullMetrics);
         } finally {
             delete process.env['METRICS_ENABLED'];
         }

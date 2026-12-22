@@ -6,7 +6,7 @@ export class InMemoryTaskRepository implements TaskRepository {
     private tasks: Map<string, Task> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
     async findAll(): Promise<Task[]> {
         return this.activeTasks().sort((a, b) => {
@@ -61,7 +61,7 @@ export class InMemoryTaskRepository implements TaskRepository {
     }
 
     async create(input: CreateTaskInput): Promise<Task> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = (++this.idCounter).toString();
 
         const task: Task = {
@@ -123,7 +123,7 @@ export class InMemoryTaskRepository implements TaskRepository {
         const updated: Task = {
             ...existing,
             ...input,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, updated);
@@ -137,8 +137,8 @@ export class InMemoryTaskRepository implements TaskRepository {
 
         const softDeleted: Task = {
             ...existing,
-            deletedAt: this.dateProvider.timestamp(),
-            updatedAt: this.dateProvider.timestamp(),
+            deletedAt: this.clock.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, softDeleted);
@@ -156,7 +156,7 @@ export class InMemoryTaskRepository implements TaskRepository {
         const restored: Task = {
             ...existing,
             deletedAt: null,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, restored);
@@ -221,7 +221,7 @@ export class InMemoryTaskRepository implements TaskRepository {
             date: nextDate,
             originalScheduledDate,
             daysLate,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
         this.tasks.set(id, rolled);
         return { ...rolled };

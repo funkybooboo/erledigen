@@ -40,7 +40,7 @@ function mapSomedayListRow(row: SomedayListRow): SomedayList {
 export class SqliteSomedayListRepository implements SomedayListRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<SomedayList[]> {
@@ -62,7 +62,7 @@ export class SqliteSomedayListRepository implements SomedayListRepository {
                 VALUES (?, ?, ?, ?, ?)
                 `,
             )
-            .run(id, input.tabId, input.name, input.position, this.dateProvider.timestamp());
+            .run(id, input.tabId, input.name, input.position, this.clock.timestamp());
 
         const created = await this.findById(id);
         if (created === null) {

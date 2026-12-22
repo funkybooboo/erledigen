@@ -6,10 +6,7 @@ export { holidayStore } from './holiday-store.svelte';
 export { notificationStore } from './notification-store.svelte';
 export { preferencesStore } from './preferences-store.svelte';
 export { projectStore } from './project-store.svelte';
-export {
-    GENERATE_HORIZON_DAYS,
-    recurringTaskStore,
-} from './recurring-task-store.svelte';
+export { recurringTaskStore } from './recurring-task-store.svelte';
 export { refetchAllStores } from './refetch-all';
 export { somedayListStore } from './someday-list-store.svelte';
 export { somedayTabStore } from './someday-tab-store.svelte';

@@ -35,7 +35,7 @@ function mapDayNoteRow(row: DayNoteRow): DayNote {
 export class SqliteDayNoteRepository implements DayNoteRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<DayNote[]> {
@@ -52,7 +52,7 @@ export class SqliteDayNoteRepository implements DayNoteRepository {
         if (existing) {
             const patch = new SqlUpdate();
             patch.assign('notes', input.notes);
-            patch.assign('updated_at', this.dateProvider.timestamp());
+            patch.assign('updated_at', this.clock.timestamp());
             this.db
                 .prepare(`UPDATE day_notes SET ${patch.assignments} WHERE date = ?`)
                 .run(...patch.parameters, date);
@@ -64,7 +64,7 @@ export class SqliteDayNoteRepository implements DayNoteRepository {
         }
 
         const id = this.nextId();
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         this.db
             .prepare(
                 `

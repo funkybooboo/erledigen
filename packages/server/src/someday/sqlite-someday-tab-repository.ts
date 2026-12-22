@@ -40,7 +40,7 @@ function mapSomedayTabRow(row: SomedayTabRow): SomedayTab {
 export class SqliteSomedayTabRepository implements SomedayTabRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<SomedayTab[]> {
@@ -62,13 +62,7 @@ export class SqliteSomedayTabRepository implements SomedayTabRepository {
                 VALUES (?, ?, ?, ?, ?)
                 `,
             )
-            .run(
-                id,
-                input.name,
-                input.position,
-                input.projectTag ?? null,
-                this.dateProvider.timestamp(),
-            );
+            .run(id, input.name, input.position, input.projectTag ?? null, this.clock.timestamp());
 
         const created = await this.findById(id);
         if (created === null) {
@@ -100,13 +94,7 @@ export class SqliteSomedayTabRepository implements SomedayTabRepository {
                 insert.run(tab.id, tab.name, tab.position, tab.projectTag, tab.createdAt);
             }
             if (!tabs.some(t => t.id === DEFAULT_SOMEDAY_TAB_ID)) {
-                insert.run(
-                    DEFAULT_SOMEDAY_TAB_ID,
-                    'Someday',
-                    0,
-                    null,
-                    this.dateProvider.timestamp(),
-                );
+                insert.run(DEFAULT_SOMEDAY_TAB_ID, 'Someday', 0, null, this.clock.timestamp());
             }
         })();
     }

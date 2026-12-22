@@ -187,7 +187,7 @@
             void taskStore.update(task.id, { date: null });
             return;
         }
-        const date = resolveDatePhrase(value, container.dateProvider.today());
+        const date = resolveDatePhrase(value, container.clock.today());
         if (!date) {
             notificationStore.push(i18nStore.t('task.dateParseError', { value }), {
                 kind: 'error',

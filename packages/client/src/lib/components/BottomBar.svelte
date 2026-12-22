@@ -20,10 +20,10 @@
     // reactive to settings changes without needing a reload.
     let now = $state(new Date());
     let clockLabel = $derived(
-        container.dateProvider.formatTime(now, preferencesStore.timeFormat),
+        container.clock.formatTime(now, preferencesStore.timeFormat),
     );
     let dateLabel = $derived(
-        container.dateProvider.formatDateTime(now, preferencesStore.timeFormat).split(' \u00b7 ')[0],
+        container.clock.formatDateTime(now, preferencesStore.timeFormat).split(' \u00b7 ')[0],
     );
     // Reactive to timezone changes through the preferences store's today
     // getter (it anchors on the timezone preference).

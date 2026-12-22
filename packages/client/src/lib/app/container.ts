@@ -28,7 +28,7 @@ export class Container {
     // type, so setClientId needs no downcast.
     private _httpClient: FetchHttpClient | null = null;
     private _logger: Logger | null = null;
-    private _dateProvider: Clock | null = null;
+    private _clock: Clock | null = null;
     private _i18n: Translator | null = null;
 
     get config(): ConfigSource {
@@ -67,11 +67,11 @@ export class Container {
         return this._logger;
     }
 
-    get dateProvider(): Clock {
-        if (!this._dateProvider) {
-            this._dateProvider = new NativeClock();
+    get clock(): Clock {
+        if (!this._clock) {
+            this._clock = new NativeClock();
         }
-        return this._dateProvider;
+        return this._clock;
     }
 
     /** The message adapter over the shipped locale files (v0.13.0).
@@ -89,7 +89,7 @@ export class Container {
      * Called once user preferences load / when the user changes their zone.
      */
     setDateProviderTimeZone(timeZone: string | null): void {
-        this.dateProvider.setTimeZone(timeZone);
+        this.clock.setTimeZone(timeZone);
     }
 
     /**
@@ -98,7 +98,7 @@ export class Container {
      * the i18n store's apply (preferences load / language change).
      */
     setDateProviderLocale(locale: string): void {
-        this.dateProvider.setLocale(locale);
+        this.clock.setLocale(locale);
     }
 
     setClientId(clientId: string | null): void {

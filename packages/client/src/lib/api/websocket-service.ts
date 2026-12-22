@@ -11,7 +11,7 @@ import { container } from '#lib/app/container.ts';
 
 type MessageHandler = (message: WsServerMessage) => void;
 
-class WebSocketServiceImpl {
+class WebSocketService {
     private ws: WebSocket | null = null;
     private url: string;
     private clientId: string | null = null;
@@ -196,4 +196,4 @@ class WebSocketServiceImpl {
     }
 }
 
-export const websocketService = new WebSocketServiceImpl();
+export const websocketService = new WebSocketService();

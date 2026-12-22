@@ -5,9 +5,9 @@ import { InMemoryTaskRepository } from '../tasks/in-memory-task-repository';
 import { TaskService } from './task-service';
 
 function makeService() {
-    const dateProvider = new NativeClock();
-    const taskRepo = new InMemoryTaskRepository(dateProvider);
-    const prefsRepo = new InMemoryUserPreferencesRepository(dateProvider);
+    const clock = new NativeClock();
+    const taskRepo = new InMemoryTaskRepository(clock);
+    const prefsRepo = new InMemoryUserPreferencesRepository(clock);
     return { taskRepo, prefsRepo, service: new TaskService(taskRepo, prefsRepo) };
 }
 

@@ -100,8 +100,8 @@ export class Container {
     private _userPreferencesRepository: UserPreferencesRepository | null = null;
     private _sqliteConnection: SqliteConnection | null = null;
     private _logger: Logger | null = null;
-    private _metricsAdapter: Metrics | null = null;
-    private _dateProvider: Clock | null = null;
+    private _metrics: Metrics | null = null;
+    private _clock: Clock | null = null;
     private _taskService: TaskService | null = null;
     private _tagService: TagService | null = null;
     private _recurringTaskService: RecurringTaskService | null = null;
@@ -130,7 +130,7 @@ export class Container {
             this._httpServer = new BunHttpServer({
                 corsOrigin,
                 logger: this.logger,
-                metrics: this.metricsAdapter,
+                metrics: this.metrics,
             });
         }
         return this._httpServer;
@@ -149,15 +149,15 @@ export class Container {
      * are enabled (carrying APP_VERSION for build_info), null adapter
      * otherwise (see ADR-005).
      */
-    get metricsAdapter(): Metrics {
-        if (!this._metricsAdapter) {
+    get metrics(): Metrics {
+        if (!this._metrics) {
             // APP_VERSION env var wins; the stamped fallback keeps the
             // build_info label honest without any deployment config.
-            this._metricsAdapter = this.metricsEnabled
+            this._metrics = this.metricsEnabled
                 ? new PrometheusMetrics(this.config.get('APP_VERSION', APP_VERSION))
                 : new NullMetrics();
         }
-        return this._metricsAdapter;
+        return this._metrics;
     }
 
     /**
@@ -179,9 +179,9 @@ export class Container {
     get taskRepository(): TaskRepository {
         if (!this._taskRepository) {
             this._taskRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteTaskRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryTaskRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteTaskRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryTaskRepository(this.clock);
         }
         return this._taskRepository;
     }
@@ -193,7 +193,7 @@ export class Container {
      * bun:sqlite; STORAGE_ADAPTER=memory keeps the ephemeral in-memory
      * repositories (data is lost on restart).
      */
-    get storageAdapter(): 'sqlite' | 'memory' {
+    get storageBackend(): 'sqlite' | 'memory' {
         const value = this.config.get('STORAGE_ADAPTER', 'sqlite');
         if (value !== 'sqlite' && value !== 'memory') {
             throw new Error(`Invalid STORAGE_ADAPTER "${value}" -- expected "sqlite" or "memory"`);
@@ -221,7 +221,7 @@ export class Container {
      * the memory adapter.
      */
     initStorage(): void {
-        if (this.storageAdapter === 'sqlite') {
+        if (this.storageBackend === 'sqlite') {
             this._sqliteConnection ??= this.sqliteConnection;
         }
     }
@@ -264,9 +264,9 @@ export class Container {
     get somedayTabRepository(): SomedayTabRepository {
         if (!this._somedayTabRepository) {
             this._somedayTabRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteSomedayTabRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemorySomedayTabRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteSomedayTabRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemorySomedayTabRepository(this.clock);
         }
         return this._somedayTabRepository;
     }
@@ -274,9 +274,9 @@ export class Container {
     get somedayListRepository(): SomedayListRepository {
         if (!this._somedayListRepository) {
             this._somedayListRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteSomedayListRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemorySomedayListRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteSomedayListRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemorySomedayListRepository(this.clock);
         }
         return this._somedayListRepository;
     }
@@ -284,9 +284,9 @@ export class Container {
     get holidayRepository(): HolidayRepository {
         if (!this._holidayRepository) {
             this._holidayRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteHolidayRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryHolidayRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteHolidayRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryHolidayRepository(this.clock);
         }
         return this._holidayRepository;
     }
@@ -294,9 +294,9 @@ export class Container {
     get dayNoteRepository(): DayNoteRepository {
         if (!this._dayNoteRepository) {
             this._dayNoteRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteDayNoteRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryDayNoteRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteDayNoteRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryDayNoteRepository(this.clock);
         }
         return this._dayNoteRepository;
     }
@@ -304,9 +304,9 @@ export class Container {
     get projectRepository(): ProjectRepository {
         if (!this._projectRepository) {
             this._projectRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteProjectRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryProjectRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteProjectRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryProjectRepository(this.clock);
         }
         return this._projectRepository;
     }
@@ -314,9 +314,9 @@ export class Container {
     get recurringTaskRepository(): RecurringTaskRepository {
         if (!this._recurringTaskRepository) {
             this._recurringTaskRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteRecurringTaskRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryRecurringTaskRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteRecurringTaskRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryRecurringTaskRepository(this.clock);
         }
         return this._recurringTaskRepository;
     }
@@ -324,12 +324,9 @@ export class Container {
     get userPreferencesRepository(): UserPreferencesRepository {
         if (!this._userPreferencesRepository) {
             this._userPreferencesRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteUserPreferencesRepository(
-                          this.sqliteConnection.db,
-                          this.dateProvider,
-                      )
-                    : new InMemoryUserPreferencesRepository(this.dateProvider);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteUserPreferencesRepository(this.sqliteConnection.db, this.clock)
+                    : new InMemoryUserPreferencesRepository(this.clock);
         }
         return this._userPreferencesRepository;
     }
@@ -356,7 +353,7 @@ export class Container {
             this._recurringTaskService = new RecurringTaskService(
                 this.recurringTaskRepository,
                 this.taskRepository,
-                this.dateProvider,
+                this.clock,
             );
         }
         return this._recurringTaskService;
@@ -383,7 +380,7 @@ export class Container {
                 this.holidayRepository,
                 this.dayNoteRepository,
                 this.userPreferencesRepository,
-                this.dateProvider,
+                this.clock,
             );
         }
         return this._exportService;
@@ -397,29 +394,17 @@ export class Container {
     get importService(): ImportService {
         if (!this._importService) {
             const restoreWriter: SnapshotRestoreWriter =
-                this.storageAdapter === 'sqlite'
+                this.storageBackend === 'sqlite'
                     ? new SqliteSnapshotRestoreWriter(
                           this.sqliteConnection,
-                          new SqliteTaskRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteSomedayTabRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteSomedayListRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteProjectRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteRecurringTaskRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteHolidayRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteDayNoteRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteUserPreferencesRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
+                          new SqliteTaskRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteSomedayTabRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteSomedayListRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteProjectRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteRecurringTaskRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteHolidayRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteDayNoteRepository(this.sqliteConnection.db, this.clock),
+                          new SqliteUserPreferencesRepository(this.sqliteConnection.db, this.clock),
                       )
                     : new InMemorySnapshotRestoreWriter(
                           this.taskRepository,
@@ -435,7 +420,7 @@ export class Container {
                 this.taskRepository,
                 this.exportService,
                 restoreWriter,
-                this.storageAdapter === 'sqlite'
+                this.storageBackend === 'sqlite'
                     ? new FilePreRestoreBackupWriter(
                           dirname(this.config.get('DB_PATH', './data/erledigen.db')),
                       )
@@ -500,9 +485,9 @@ export class Container {
         if (!this._jobQueue) {
             const maxAttempts = this.config.getNumber('JOB_MAX_ATTEMPTS', 3);
             this._jobQueue =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteJobQueue(this.sqliteConnection.db, this.dateProvider, maxAttempts)
-                    : new InMemoryJobQueue(this.dateProvider, maxAttempts);
+                this.storageBackend === 'sqlite'
+                    ? new SqliteJobQueue(this.sqliteConnection.db, this.clock, maxAttempts)
+                    : new InMemoryJobQueue(this.clock, maxAttempts);
         }
         return this._jobQueue;
     }
@@ -515,7 +500,7 @@ export class Container {
      */
     get jobRunner(): JobRunner {
         if (!this._jobRunner) {
-            this._jobRunner = new JobRunner(this.jobQueue, this.logger, this.metricsAdapter, {
+            this._jobRunner = new JobRunner(this.jobQueue, this.logger, this.metrics, {
                 pollIntervalMs: this.config.getNumber(
                     'JOB_POLL_INTERVAL_MS',
                     DEFAULT_JOB_RUNNER_CONFIG.pollIntervalMs,
@@ -537,11 +522,11 @@ export class Container {
      * Get the date provider (for date/time operations)
      * Lazy-initializes on first access
      */
-    get dateProvider(): Clock {
-        if (!this._dateProvider) {
-            this._dateProvider = new NativeClock();
+    get clock(): Clock {
+        if (!this._clock) {
+            this._clock = new NativeClock();
         }
-        return this._dateProvider;
+        return this._clock;
     }
 }
 

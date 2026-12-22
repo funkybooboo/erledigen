@@ -12,12 +12,6 @@ import { RecurringTaskService } from '#lib/api/recurring-task-service.ts';
 import { container } from '#lib/app/container.ts';
 import { EntityStore } from './entity-store.svelte';
 
-/**
- * How far past today instances are materialized when a habit is created.
- * The day list extends this lazily as the user scrolls (see DayList).
- */
-export const GENERATE_HORIZON_DAYS = 90;
-
 const recurringTaskService = new RecurringTaskService(container.httpClient);
 
 class RecurringTaskStore extends EntityStore<

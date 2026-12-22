@@ -16,13 +16,13 @@ export class InMemorySomedayListRepository implements SomedayListRepository {
     private lists: Map<string, SomedayList> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {
+    constructor(private clock: Clock) {
         this.lists.set(DEFAULT_SOMEDAY_LIST_ID, {
             id: DEFAULT_SOMEDAY_LIST_ID,
             tabId: DEFAULT_SOMEDAY_TAB_ID,
             name: 'Someday',
             position: 0,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         });
     }
 
@@ -45,7 +45,7 @@ export class InMemorySomedayListRepository implements SomedayListRepository {
             tabId: input.tabId,
             name: input.name,
             position: input.position,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         };
         this.lists.set(id, list);
         return list;

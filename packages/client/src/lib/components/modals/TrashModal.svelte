@@ -51,7 +51,7 @@
         if (!dateStr) return i18nStore.t('trash.someday');
         // Stored date keys format through the provider (UTC-anchored
         // label), not local Date parsing.
-        return container.dateProvider.formatDate(dateStr, 'short');
+        return container.clock.formatDate(dateStr, 'short');
     }
 </script>
 

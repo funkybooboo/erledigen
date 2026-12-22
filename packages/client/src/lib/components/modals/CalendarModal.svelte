@@ -32,7 +32,7 @@
     }
 
     function goToToday() {
-        selectedDate = container.dateProvider.today();
+        selectedDate = container.clock.today();
         // Full reset: also re-center the calendar grid itself on the
         // current month.
         const [y, m] = todayParts();
@@ -43,7 +43,7 @@
 
     // [year, monthIndex] of "today" per the date provider (timezone-aware).
     function todayParts(): [number, number] {
-        const [y, m] = container.dateProvider.today().split('-').map(Number);
+        const [y, m] = container.clock.today().split('-').map(Number);
         return [y, m - 1];
     }
 
@@ -119,15 +119,15 @@
                     <button
                         class="day-cell"
                         class:selected={selectedDate === dateStr(day)}
-                        class:today={dateStr(day) === container.dateProvider.today()}
+                        class:today={dateStr(day) === container.clock.today()}
                         onclick={() => { selectedDate = dateStr(day); handleDateSelect(); }}
                         aria-label={i18nStore.t(
-                            dateStr(day) === container.dateProvider.today()
+                            dateStr(day) === container.clock.today()
                                 ? 'calendar.dayAriaToday'
                                 : 'calendar.dayAria',
                             { date: dayLabel(day) },
                         )}
-                        aria-current={dateStr(day) === container.dateProvider.today() ? 'date' : undefined}
+                        aria-current={dateStr(day) === container.clock.today() ? 'date' : undefined}
                     >
                         {day}
                     </button>

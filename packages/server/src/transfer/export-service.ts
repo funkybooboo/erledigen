@@ -45,7 +45,7 @@ export class ExportService {
         private readonly holidayRepo: HolidayRepository,
         private readonly dayNoteRepo: DayNoteRepository,
         private readonly preferencesRepo: UserPreferencesRepository,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     /** Assemble the canonical snapshot: every entity, trash included. */
@@ -74,7 +74,7 @@ export class ExportService {
         return {
             format: 'erledigen-export',
             version: 2,
-            exportedAt: this.dateProvider.timestamp(),
+            exportedAt: this.clock.timestamp(),
             tasks: [...active, ...deleted],
             somedayTabs,
             somedayLists,
@@ -104,7 +104,7 @@ export class ExportService {
         return {
             body: adapter.export(snapshot),
             contentType: adapter.contentType,
-            filename: `erledigen-export-${this.dateProvider.today()}.${adapter.extension}`,
+            filename: `erledigen-export-${this.clock.today()}.${adapter.extension}`,
         };
     }
 }

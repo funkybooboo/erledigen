@@ -22,7 +22,7 @@ interface RolloverResult {
 export class RolloverService {
     constructor(
         private readonly taskRepo: TaskRepository,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async rollover(today: string): Promise<RolloverResult> {
@@ -33,10 +33,7 @@ export class RolloverService {
             // daysLate keeps counting from when the task was originally
             // planned, not from the day it most recently slipped.
             const originalScheduledDate = task.originalScheduledDate ?? task.date ?? today;
-            const daysLate = Math.max(
-                0,
-                this.dateProvider.daysBetween(originalScheduledDate, today),
-            );
+            const daysLate = Math.max(0, this.clock.daysBetween(originalScheduledDate, today));
             const rolled = await this.taskRepo.rolloverTask(
                 task.id,
                 today,
