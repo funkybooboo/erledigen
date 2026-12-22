@@ -188,6 +188,39 @@ test.describe('routines modal management', () => {
     });
 });
 
+test('the blend: typed words and controls never disagree (USER-22)', async ({ page }) => {
+    await hydrated(page);
+    await page.getByLabel('Routines', { exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+    await dialog.getByLabel('New routine').click();
+
+    const text = uniq('RoutineE2E Blend');
+    const name = dialog.getByLabel('Routine name');
+
+    // Typed words -> controls: the phrase prefills every field.
+    await name.fill(`${text} every friday at 4pm`);
+    await expect(dialog.getByLabel('Repeats')).toHaveValue('weekly');
+    await expect(dialog.locator('.day-chip.active', { hasText: 'Fri' })).toBeVisible();
+    await expect(dialog.locator('.day-chip.active', { hasText: '16:00' })).toBeVisible();
+    // The live hint shows the understood schedule, always.
+    await expect(dialog.locator('.understood')).toContainText('Every Friday at 4:00pm');
+
+    // Controls -> words: touching the Wednesday chip rewrites the
+    // text as the canonical phrase the parser reads back.
+    await dialog.locator('.day-chip', { hasText: 'Wed' }).click();
+    await expect(name).toHaveValue(`${text} every Wed and Fri at 16:00`);
+    await expect(dialog.locator('.understood')).toContainText('Every week on Wed, Fri at 4:00pm');
+
+    // Save carries the blended schedule; the card's schedule line
+    // agrees with the words, and the name never carries the phrase.
+    await dialog.getByRole('button', { name: 'Create' }).click();
+    const card = dialog.locator('.routine-card', { hasText: text });
+    await expect(card).toBeVisible();
+    await expect(card.locator('.routine-freq')).toHaveText('Every week on Wed, Fri at 4:00pm');
+    await expect(card.locator('.routine-name')).toContainText(text);
+    await expect(card.locator('.routine-name')).not.toContainText('every Wed');
+});
+
 test.describe('weekday and weekend routines', () => {
     test('"every weekday" creates a Mon-Fri routine', async ({ page, request }) => {
         const text = uniq('RoutineE2E WeekdayGym');

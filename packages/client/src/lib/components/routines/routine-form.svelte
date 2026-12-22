@@ -5,13 +5,17 @@
     import {
         GENERATE_HORIZON_DAYS,
         addDays,
+        canonicalSchedulePhrase,
+        describeRecurrence,
         parseRecurrence,
         type MonthWeekOrdinal,
+        type RecurrenceSchedule,
         type RoutineFrequency,
         type Routine,
     } from '@erledigen/shared';
     import { container } from '#lib/app/container.ts';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
+    import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
 
     // The routine form (new or edit): the schedule fields with the live
     // TeuxDeux-style parse prefill -- typing "Water plants every friday
@@ -19,14 +23,17 @@
     // state (the parent conditionally mounts per open).
 
     interface RoutineForm {
+        /** The text field: the name, plus the typed or rewritten phrase. */
         text: string;
+        /** The routine's name alone -- the rewrite anchor (USER-22). */
+        name: string;
         frequency: RoutineFrequency;
         interval: number;
         daysOfWeek: number[];
         dayOfMonth: number | null;
         startDate: string;
         endDate: string;
-        startTime: string;
+        times: string[];
         endTime: string;
         monthWeekOrdinal: MonthWeekOrdinal | null;
         rolloverEnabled: boolean;
@@ -41,13 +48,14 @@
     function emptyForm(): RoutineForm {
         return {
             text: '',
+            name: '',
             frequency: 'daily',
             interval: 1,
             daysOfWeek: [],
             dayOfMonth: null,
             startDate: container.clock.today(),
             endDate: '',
-            startTime: '',
+            times: [],
             endTime: '',
             monthWeekOrdinal: null,
             rolloverEnabled: false,
@@ -57,13 +65,14 @@
     function formFrom(routine: Routine): RoutineForm {
         return {
             text: routine.text,
+            name: routine.text,
             frequency: routine.frequency,
             interval: routine.interval,
             daysOfWeek: routine.daysOfWeek ?? [],
             dayOfMonth: routine.dayOfMonth,
             startDate: routine.startDate,
             endDate: routine.endDate ?? '',
-            startTime: routine.times[0] ?? '',
+            times: [...routine.times],
             endTime: routine.endTime ?? '',
             monthWeekOrdinal: routine.monthWeekOrdinal,
             rolloverEnabled: routine.rolloverEnabled,
@@ -77,22 +86,72 @@
     let form = $state<RoutineForm>(editing ? formFrom(editing) : emptyForm());
     let saving = $state(false);
 
-    /** Day chips apply to daily and weekly schedules. */
-    const usesDaysOfWeek = $derived(form.frequency === 'daily' || form.frequency === 'weekly');
+    // The blend (USER-22): the text and the controls are two views of
+    // one schedule, and they can never disagree. `origin` records which
+    // view the user last touched -- typing seeds the controls; touching
+    // a control rewrites the text from the canonical phrase. Effects
+    // only ever sync the view the user did NOT just touch, so the
+    // two directions cannot loop.
+    let origin: 'text' | 'controls' = $state('text');
 
-    let parsed = $derived(form.text.trim() ? parseRecurrence(form.text.trim()) : null);
+    let parsed = $derived(
+        origin === 'text' && form.text.trim() ? parseRecurrence(form.text.trim(), container.clock.today()) : null,
+    );
 
+    // Typed words -> controls: every parse seeds the fields, and the
+    // name becomes the phrase-free clean text.
     $effect(() => {
-        if (parsed) {
-            form.frequency = parsed.schedule.frequency;
-            form.interval = parsed.schedule.interval;
-            form.daysOfWeek = parsed.schedule.daysOfWeek ?? [];
-            form.dayOfMonth = parsed.schedule.dayOfMonth;
-            form.startTime = parsed.schedule.times[0] ?? '';
-            form.endTime = parsed.schedule.endTime ?? '';
-            form.monthWeekOrdinal = parsed.schedule.monthWeekOrdinal;
-        }
+        if (origin !== 'text' || !parsed) return;
+        form.name = parsed.cleanText;
+        form.frequency = parsed.schedule.frequency;
+        form.interval = parsed.schedule.interval;
+        form.daysOfWeek = parsed.schedule.daysOfWeek ?? [];
+        form.dayOfMonth = parsed.schedule.dayOfMonth;
+        form.times = [...parsed.schedule.times];
+        form.endTime = parsed.schedule.endTime ?? '';
+        form.monthWeekOrdinal = parsed.schedule.monthWeekOrdinal;
+        if (parsed.schedule.startDate !== null) form.startDate = parsed.schedule.startDate;
+        if (parsed.schedule.endDate !== null) form.endDate = parsed.schedule.endDate;
     });
+
+    /** The schedule the form's fields currently express. */
+    function formSchedule(): RecurrenceSchedule {
+        return {
+            frequency: form.frequency,
+            interval: form.interval,
+            daysOfWeek: form.daysOfWeek.length > 0 ? form.daysOfWeek : null,
+            dayOfMonth: form.frequency === 'monthly' ? form.dayOfMonth : null,
+            monthWeekOrdinal:
+                form.frequency === 'monthly' && form.daysOfWeek.length === 1
+                    ? form.monthWeekOrdinal
+                    : null,
+            times: [...form.times],
+            endTime: form.endTime || null,
+            startDate: null,
+            endDate: form.endDate || null,
+        };
+    }
+
+    // Controls -> words: a touched control rewrites the text as the
+    // name plus the canonical phrase -- the phrase the parser reads
+    // back to exactly these fields.
+    function touchSchedule(): void {
+        origin = 'controls';
+        const phrase = canonicalSchedulePhrase(formSchedule());
+        form.text = phrase ? [form.name, phrase].filter(Boolean).join(' ') : form.name;
+    }
+
+    /** Typing resumes the text direction. */
+    function handleTextInput(): void {
+        if (origin !== 'text') {
+            origin = 'text';
+            // The phrase stays in the text; the name re-anchors on the
+            // next successful parse.
+        }
+    }
+
+    /** The live hint always shows the understood schedule (USER-22). */
+    const understood = $derived(describeRecurrence(formSchedule(), recurrencePhrases()));
 
     function handleKeydown(e: KeyboardEvent) {
         if (e.key === 'Enter') {
@@ -112,9 +171,10 @@
     }
 
     async function save() {
-        // A trailing recurrence phrase wins: its clean text becomes the
-        // routine name and its schedule is already prefilled into the form.
-        const name = parsed ? parsed.cleanText : form.text.trim();
+        // The name never carries the phrase: a typed phrase contributes
+        // its clean text, a touched control leaves the tracked name
+        // (the rewrite put the phrase back into the TEXT, not the name).
+        const name = parsed ? parsed.cleanText : origin === 'controls' ? form.name : form.text.trim();
         if (!name || saving) return;
         saving = true;
 
@@ -122,16 +182,25 @@
             text: name,
             frequency: form.frequency,
             interval: Math.max(1, Number(form.interval) || 1),
-            daysOfWeek: usesDaysOfWeek && form.daysOfWeek.length > 0 ? form.daysOfWeek : null,
+            daysOfWeek:
+                (form.frequency === 'daily' || form.frequency === 'weekly') &&
+                form.daysOfWeek.length > 0
+                    ? form.daysOfWeek
+                    : null,
             dayOfMonth:
-                form.frequency === 'monthly' && form.dayOfMonth !== null
+                form.frequency === 'monthly' &&
+                form.monthWeekOrdinal === null &&
+                form.dayOfMonth !== null
                     ? Math.min(31, Math.max(1, Number(form.dayOfMonth) || 1))
                     : null,
             startDate: form.startDate,
             endDate: form.endDate || null,
-            times: form.startTime ? [form.startTime] : [],
+            times: [...form.times],
             endTime: form.endTime || null,
-            monthWeekOrdinal: form.monthWeekOrdinal,
+            monthWeekOrdinal:
+                form.frequency === 'monthly' && form.daysOfWeek.length === 1
+                    ? form.monthWeekOrdinal
+                    : null,
             rolloverEnabled: form.rolloverEnabled,
         };
 
@@ -162,6 +231,7 @@
             type="text"
             bind:value={form.text}
             placeholder={i18nStore.t('routines.namePlaceholder')}
+            oninput={handleTextInput}
             onkeydown={handleKeydown}
             aria-label={i18nStore.t('routines.nameAria')}
         />
@@ -174,13 +244,25 @@
         bind:interval={form.interval}
         bind:daysOfWeek={form.daysOfWeek}
         bind:dayOfMonth={form.dayOfMonth}
-        bind:startTime={form.startTime}
+        bind:times={form.times}
+        bind:endTime={form.endTime}
+        bind:monthWeekOrdinal={form.monthWeekOrdinal}
+        ontouch={touchSchedule}
     />
     <div class="form-row">
         <label for="routine-start">{i18nStore.t('routines.startDate')}</label>
-        <input type="date" id="routine-start" bind:value={form.startDate} />
+        <input
+            type="date"
+            id="routine-start"
+            bind:value={form.startDate}
+            onchange={touchSchedule}
+        />
         <label for="routine-end" class="inline-label">{i18nStore.t('routines.endDate')}</label>
-        <input type="date" id="routine-end" bind:value={form.endDate} />
+        <input type="date" id="routine-end" bind:value={form.endDate} onchange={touchSchedule} />
+    </div>
+    <div class="understood" aria-live="polite">
+        <span class="understood-label">{i18nStore.t('schedule.understood')}:</span>
+        {understood}
     </div>
     <div class="form-row">
         <label class="checkbox-label" for="routine-rollover">
@@ -202,6 +284,18 @@
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+    }
+
+    .understood {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+    }
+
+    .understood-label {
+        font-weight: 600;
     }
 
     .name-row {

@@ -4,7 +4,8 @@
     import { Icon } from 'svelte-icons-pack';
     import { LuRepeat } from 'svelte-icons-pack/lu';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
-    import type { RoutineFrequency, Task } from '@erledigen/shared';
+    import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
+    import { describeRecurrence, type MonthWeekOrdinal, type RoutineFrequency, type Task } from '@erledigen/shared';
 
     // "Make routine": promote this task to a routine's first instance.
     // Schedule state mirrors the Routines modal form (the shared
@@ -21,16 +22,41 @@
     let interval = $state(1);
     let daysOfWeek = $state<number[]>([]);
     let dayOfMonth = $state<number | null>(null);
-    let startTime = $state('');
+    let times = $state<string[]>([]);
+    let endTime = $state('');
+    let monthWeekOrdinal = $state<MonthWeekOrdinal | null>(null);
 
     function openForm(): void {
         frequency = 'daily';
         interval = 1;
         daysOfWeek = [];
         dayOfMonth = null;
-        startTime = task.startTime ?? '';
+        // The task's own time seeds the list (the same seed the server's
+        // adopt path falls back to).
+        times = task.startTime !== null ? [task.startTime] : [];
+        endTime = '';
+        monthWeekOrdinal = null;
         showForm = true;
     }
+
+    /** The schedule the disclosure currently expresses (the live hint). */
+    const understood = $derived(
+        describeRecurrence(
+            {
+                frequency,
+                interval: Math.max(1, Number(interval) || 1),
+                daysOfWeek: daysOfWeek.length > 0 ? daysOfWeek : null,
+                dayOfMonth: frequency === 'monthly' ? dayOfMonth : null,
+                monthWeekOrdinal:
+                    frequency === 'monthly' && daysOfWeek.length === 1 ? monthWeekOrdinal : null,
+                times: [...times],
+                endTime: endTime || null,
+                startDate: null,
+                endDate: null,
+            },
+            recurrencePhrases(),
+        ),
+    );
 
     async function handleAdopt(): Promise<void> {
         if (adopting) return;
@@ -46,8 +72,11 @@
                 frequency === 'monthly' && dayOfMonth !== null
                     ? Math.min(31, Math.max(1, Number(dayOfMonth) || 1))
                     : null,
-            times: startTime ? [startTime] : [],
-            endTime: null,
+            times: [...times],
+            endTime: endTime || null,
+            ...(frequency === 'monthly' && daysOfWeek.length === 1
+                ? { monthWeekOrdinal }
+                : {}),
         });
 
         adopting = false;
@@ -73,8 +102,14 @@
             bind:interval
             bind:daysOfWeek
             bind:dayOfMonth
-            bind:startTime
+            bind:times
+            bind:endTime
+            bind:monthWeekOrdinal
         />
+        <div class="understood" aria-live="polite">
+            <span class="understood-label">{i18nStore.t('schedule.understood')}:</span>
+            {understood}
+        </div>
         <div class="form-actions">
             <button class="btn btn-primary" onclick={handleAdopt} disabled={adopting}>
                 {adopting ? i18nStore.t('taskDetail.makingRoutine') : i18nStore.t('taskDetail.makeRoutine')}
@@ -126,6 +161,19 @@
     .form-actions {
         display: flex;
         gap: 8px;
+    }
+
+    .understood {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        margin: 4px 0 0;
+    }
+
+    .understood-label {
+        font-weight: 600;
     }
 
     .adopt-hint {

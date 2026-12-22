@@ -113,6 +113,7 @@ export {
     ROUTINE_HEATMAP_WINDOW_DAYS,
 } from './recurrence/routine-defaults';
 export { generateOccurrences, nextOccurrenceIso } from './recurrence/routine-utils';
+export { canonicalSchedulePhrase } from './recurrence/schedule-phrase';
 // Domain -- tags
 export { formatTags } from './tags/format-tags';
 export { hasDeadlineTag } from './tags/has-deadline-tag';
