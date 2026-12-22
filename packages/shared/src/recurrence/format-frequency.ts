@@ -38,6 +38,7 @@ export interface RecurrencePhrases {
     everyNWeeksOnDayName(interval: number, day: string): string;
     monthly: string;
     monthlyOnDay(day: number): string;
+    monthlyOnOrdinalWeek(ordinal: string, day: string): string;
     everyNMonths(interval: number): string;
     everyNMonthsOnDay(interval: number, day: number): string;
     everyYear: string;
@@ -67,6 +68,7 @@ export const ENGLISH_RECURRENCE_PHRASES: RecurrencePhrases = {
     everyNWeeksOnDayName: (interval, day) => `Every ${interval} weeks on ${day}`,
     monthly: 'Monthly',
     monthlyOnDay: day => `Monthly on day ${day}`,
+    monthlyOnOrdinalWeek: (ordinal, day) => `Monthly on the ${ordinal} ${day}`,
     everyNMonths: interval => `Every ${interval} months`,
     everyNMonthsOnDay: (interval, day) => `Every ${interval} months on day ${day}`,
     everyYear: 'Every year',
@@ -105,7 +107,7 @@ export function describeRecurrence(
     schedule: RecurrenceSchedule,
     phrases: RecurrencePhrases = ENGLISH_RECURRENCE_PHRASES,
 ): string {
-    const { frequency, interval, daysOfWeek, dayOfMonth, startTime } = schedule;
+    const { frequency, interval, daysOfWeek, dayOfMonth, times } = schedule;
     let text: string;
 
     if (frequency === 'daily') {
@@ -146,19 +148,36 @@ export function describeRecurrence(
             text = interval === 1 ? phrases.everyWeek : phrases.everyNWeeks(interval);
         }
     } else if (frequency === 'monthly') {
-        text =
-            dayOfMonth !== null && dayOfMonth !== undefined
-                ? interval === 1
-                    ? phrases.monthlyOnDay(dayOfMonth)
-                    : phrases.everyNMonthsOnDay(interval, dayOfMonth)
-                : interval === 1
-                  ? phrases.monthly
-                  : phrases.everyNMonths(interval);
+        const ordinal = schedule.monthWeekOrdinal;
+        const ordinalDay = ordinal === null ? null : singleDay(daysOfWeek);
+        if (ordinal !== null && ordinal !== undefined && ordinalDay !== null) {
+            // The ordinal-weekday rule reads as typed: "Monthly on the
+            // first Friday" / "... the last Saturday".
+            text = phrases.monthlyOnOrdinalWeek(ordinal, phrases.weekday(ordinalDay));
+        } else {
+            text =
+                dayOfMonth !== null && dayOfMonth !== undefined
+                    ? interval === 1
+                        ? phrases.monthlyOnDay(dayOfMonth)
+                        : phrases.everyNMonthsOnDay(interval, dayOfMonth)
+                    : interval === 1
+                      ? phrases.monthly
+                      : phrases.everyNMonths(interval);
+        }
     } else {
         text = interval === 1 ? phrases.everyYear : phrases.everyNYears(interval);
     }
 
-    if (startTime) text += phrases.atTime(phrases.timeLabel(startTime));
+    if (times.length === 1 && !schedule.endTime) {
+        text += phrases.atTime(phrases.timeLabel(times[0] ?? ''));
+    } else if (times.length === 1 && schedule.endTime) {
+        text += phrases.atTime(
+            `${phrases.timeLabel(times[0] ?? '')} to ${phrases.timeLabel(schedule.endTime)}`,
+        );
+    } else if (times.length > 1) {
+        const labels = times.map(t => phrases.timeLabel(t));
+        text += phrases.atTime(labels.join(' and '));
+    }
     return text;
 }
 

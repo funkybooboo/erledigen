@@ -83,7 +83,9 @@ class FakeRoutineRepository {
             startDate: input.startDate,
             endDate: input.endDate ?? null,
             rolloverEnabled: input.rolloverEnabled ?? false,
-            startTime: input.startTime ?? null,
+            times: input.times ?? [],
+            endTime: input.endTime ?? null,
+            monthWeekOrdinal: input.monthWeekOrdinal ?? null,
             createdAt: now,
             updatedAt: now,
         };
@@ -140,7 +142,9 @@ function makeRoutine(overrides: Partial<Routine> = {}): Routine {
         startDate: '2026-01-01',
         endDate: null,
         rolloverEnabled: true,
-        startTime: null,
+        times: [],
+        endTime: null,
+        monthWeekOrdinal: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         ...overrides,
@@ -199,19 +203,28 @@ describe('./', () => {
             ).rejects.toThrow(NotFoundError);
         });
 
-        it('stamps the template startTime onto every instance', async () => {
+        it('stamps the template times onto every instance, one per time', async () => {
             const taskRepo = new FakeTaskRepository();
             const routineRepo = new FakeRoutineRepository();
-            const rt = makeRoutine({ id: 'rt-t', startTime: '16:00' });
+            const rt = makeRoutine({ id: 'rt-t', times: ['16:00', '18:00'] });
             routineRepo.store.set(rt.id, rt);
 
             const service = makeService(routineRepo, taskRepo);
 
             const created = await service.generateInstances(rt.id, '2026-03-02', '2026-03-03');
-            expect(created).toHaveLength(2);
+            // Two days x two times: four instances, every pair once.
+            expect(created).toHaveLength(4);
+            const pairs = created.map(t => `${t.instanceDate}|${t.startTime}`);
+            expect(new Set(pairs).size).toBe(4);
             for (const task of created) {
-                expect(task.startTime).toBe('16:00');
+                const stamped = task.startTime;
+                if (stamped === null) throw new Error('expected a stamped time');
+                expect(['16:00', '18:00']).toContain(stamped);
             }
+            // Re-running the window is a no-op: idempotency keys on the
+            // date AND time pair (USER-21).
+            const again = await service.generateInstances(rt.id, '2026-03-02', '2026-03-03');
+            expect(again).toHaveLength(0);
         });
 
         it('is idempotent -- overlapping ranges never duplicate instances', async () => {
@@ -326,7 +339,7 @@ describe('./', () => {
             expect(result.routine.notes).toBe('Bottom watering');
             expect(result.routine.tags).toEqual(['#home']);
             expect(result.routine.rolloverEnabled).toBe(true);
-            expect(result.routine.startTime).toBe('09:00');
+            expect(result.routine.times).toEqual(['09:00']);
             expect(result.routine.frequency).toBe('weekly');
             expect(result.routine.startDate).toBe('2026-03-12');
 

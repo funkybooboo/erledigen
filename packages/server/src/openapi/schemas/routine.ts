@@ -3,6 +3,7 @@
  */
 
 import type { Routine } from '@erledigen/shared';
+import { MONTH_WEEK_ORDINAL_VALUES, ROUTINE_MAX_TIMES } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
 import { IsoDate } from './common';
@@ -34,8 +35,16 @@ export const RoutineSchema = registry.register(
             startDate: IsoDate,
             endDate: IsoDate.nullable(),
             rolloverEnabled: z.boolean(),
-            startTime: TimeHHMM.nullable().openapi({
-                description: 'Default start time (24h HH:MM) stamped onto generated instances',
+            times: z.array(TimeHHMM).max(ROUTINE_MAX_TIMES).openapi({
+                description:
+                    'Times of day (24h HH:MM) instances land at; empty = untimed; one instance per time (USER-21)',
+            }),
+            endTime: TimeHHMM.nullable().openapi({
+                description: 'A range end; every timed instance runs to this (USER-21)',
+            }),
+            monthWeekOrdinal: z.enum(MONTH_WEEK_ORDINAL_VALUES).nullable().openapi({
+                description:
+                    'Monthly ordinal-weekday rule (first/last friday of the month, USER-21)',
             }),
             createdAt: z.string(),
             updatedAt: z.string(),
@@ -60,7 +69,9 @@ export const CreateRoutineSchema = registry.register(
             dayOfMonth: z.number().int().min(1).max(31).nullable().optional(),
             endDate: IsoDate.nullable().optional(),
             rolloverEnabled: z.boolean().optional(),
-            startTime: TimeHHMM.nullable().optional(),
+            times: z.array(TimeHHMM).max(ROUTINE_MAX_TIMES).optional(),
+            endTime: TimeHHMM.nullable().optional(),
+            monthWeekOrdinal: z.enum(MONTH_WEEK_ORDINAL_VALUES).nullable().optional(),
         })
         .openapi('CreateRoutineInput'),
 );
@@ -83,7 +94,9 @@ export const AdoptTaskAsRoutineSchema = registry.register(
             daysOfWeek: DaysOfWeek.nullable().optional(),
             dayOfMonth: z.number().int().min(1).max(31).nullable().optional(),
             endDate: IsoDate.nullable().optional(),
-            startTime: TimeHHMM.nullable().optional(),
+            times: z.array(TimeHHMM).max(ROUTINE_MAX_TIMES).optional(),
+            endTime: TimeHHMM.nullable().optional(),
+            monthWeekOrdinal: z.enum(MONTH_WEEK_ORDINAL_VALUES).nullable().optional(),
         })
         .openapi('AdoptTaskAsRoutineInput'),
 );

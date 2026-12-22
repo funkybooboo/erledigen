@@ -23,10 +23,40 @@ export interface Routine {
     startDate: string;
     endDate: string | null;
     rolloverEnabled: boolean;
-    /** Default start time (24h "HH:MM") stamped onto generated instances. */
-    startTime: string | null;
+    /** Times of day (24h "HH:MM") instances land at, in the order
+     *  typed; empty = untimed. Multiple times generate ONE INSTANCE
+     *  PER TIME per day (USER-21). Bounded by ROUTINE_MAX_TIMES. */
+    times: string[];
+    /** When set, every timed instance runs to this end (24h "HH:MM") --
+     *  the "at 4 to 5pm" range. Only meaningful alongside times. */
+    endTime: string | null;
+    /** The monthly ordinal-weekday rule ("first friday of the month",
+     *  USER-21): with frequency 'monthly' and a single-entry
+     *  daysOfWeek, occurrences are that weekday of the ordinal week
+     *  of each month. null = the calendar-day rules. */
+    monthWeekOrdinal: MonthWeekOrdinal | null;
     createdAt: string;
     updatedAt: string;
+}
+
+/** The ordinal week of a monthly weekday rule (USER-21). */
+export type MonthWeekOrdinal = 'first' | 'second' | 'third' | 'fourth' | 'last';
+
+/** The MonthWeekOrdinal vocabulary, one home for every edge. */
+export const MONTH_WEEK_ORDINAL_VALUES = [
+    'first',
+    'second',
+    'third',
+    'fourth',
+    'last',
+] as const satisfies readonly MonthWeekOrdinal[];
+
+/** Type guard: is this a valid MonthWeekOrdinal? (DB rows, imports.) */
+export function isMonthWeekOrdinal(value: unknown): value is MonthWeekOrdinal {
+    return (
+        typeof value === 'string' &&
+        (MONTH_WEEK_ORDINAL_VALUES as readonly string[]).includes(value)
+    );
 }
 
 /**
@@ -69,7 +99,9 @@ export type CreateRoutineInput = {
     dayOfMonth?: number | null;
     endDate?: string | null;
     rolloverEnabled?: boolean;
-    startTime?: string | null;
+    times?: string[];
+    endTime?: string | null;
+    monthWeekOrdinal?: MonthWeekOrdinal | null;
 };
 
 /**
@@ -86,7 +118,9 @@ export type AdoptTaskAsRoutineInput = {
     daysOfWeek?: number[] | null;
     dayOfMonth?: number | null;
     endDate?: string | null;
-    startTime?: string | null;
+    times?: string[];
+    endTime?: string | null;
+    monthWeekOrdinal?: MonthWeekOrdinal | null;
 };
 
 /** Result of adopting a task as routine: the new template, the adopted

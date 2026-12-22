@@ -40,7 +40,9 @@ export class InMemoryRoutineRepository implements RoutineRepository {
             startDate: input.startDate,
             endDate: input.endDate ?? null,
             rolloverEnabled: input.rolloverEnabled ?? ROUTINE_DEFAULTS.rolloverEnabled,
-            startTime: input.startTime ?? null,
+            times: input.times ?? [],
+            endTime: input.endTime ?? null,
+            monthWeekOrdinal: input.monthWeekOrdinal ?? null,
             createdAt: now,
             updatedAt: now,
         };

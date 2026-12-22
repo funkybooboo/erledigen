@@ -68,6 +68,8 @@ export function recurrencePhrases(): RecurrencePhrases {
             t('recurrence.everyNWeeksOnDayName', { interval, day }),
         monthly: t('recurrence.monthly'),
         monthlyOnDay: day => t('recurrence.monthlyOnDay', { day }),
+        monthlyOnOrdinalWeek: (ordinal, day) =>
+            t('recurrence.monthlyOnOrdinalWeek', { ordinal, day }),
         everyNMonths: interval => t('recurrence.everyNMonths', { interval }),
         everyNMonthsOnDay: (interval, day) => t('recurrence.everyNMonthsOnDay', { interval, day }),
         everyYear: t('recurrence.everyYear'),
@@ -89,7 +91,11 @@ export function describeRoutineSchedule(routine: Routine): string {
             interval: routine.interval,
             daysOfWeek: routine.daysOfWeek,
             dayOfMonth: routine.dayOfMonth,
-            startTime: routine.startTime,
+            monthWeekOrdinal: routine.monthWeekOrdinal,
+            times: routine.times,
+            endTime: routine.endTime,
+            startDate: null,
+            endDate: null,
         },
         recurrencePhrases(),
     );

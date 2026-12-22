@@ -15,7 +15,9 @@ function makeTask(overrides: Partial<Routine> = {}): Routine {
         startDate: '2026-01-01',
         endDate: null,
         rolloverEnabled: true,
-        startTime: null,
+        times: [],
+        endTime: null,
+        monthWeekOrdinal: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         ...overrides,
@@ -226,6 +228,50 @@ describe('generateOccurrences', () => {
             });
             const result = generateOccurrences(rt, '2026-01-01', '2026-06-30');
             expect(result).toEqual(['2026-01-15', '2026-03-15', '2026-05-15']);
+        });
+    });
+
+    describe('the ordinal-weekday rule (USER-21)', () => {
+        const ordinalRoutine = (ordinal: 'first' | 'second' | 'last', day: number): Routine => ({
+            ...makeTask(),
+            startDate: '2027-01-01',
+            frequency: 'monthly',
+            interval: 1,
+            daysOfWeek: [day],
+            dayOfMonth: null,
+            monthWeekOrdinal: ordinal,
+        });
+
+        it('lands on the first friday of each month', () => {
+            const rt = ordinalRoutine('first', 5);
+            expect(generateOccurrences(rt, '2027-01-01', '2027-03-31')).toEqual([
+                '2027-01-01',
+                '2027-02-05',
+                '2027-03-05',
+            ]);
+        });
+
+        it('lands on the second friday of each month', () => {
+            const rt = ordinalRoutine('second', 5);
+            expect(generateOccurrences(rt, '2027-01-01', '2027-02-28')).toEqual([
+                '2027-01-08',
+                '2027-02-12',
+            ]);
+        });
+
+        it('lands on the last saturday, short months included', () => {
+            // February 2027: the last saturday is the 27th.
+            const rt = ordinalRoutine('last', 6);
+            expect(generateOccurrences(rt, '2027-01-01', '2027-02-28')).toEqual([
+                '2027-01-30',
+                '2027-02-27',
+            ]);
+        });
+
+        it('ignores the rule when the weekday list is not exactly one day', () => {
+            const rt = ordinalRoutine('first', 5);
+            rt.daysOfWeek = [5, 6];
+            expect(generateOccurrences(rt, '2027-01-01', '2027-01-31')).toEqual([]);
         });
     });
 

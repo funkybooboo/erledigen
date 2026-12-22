@@ -6,6 +6,7 @@
         GENERATE_HORIZON_DAYS,
         addDays,
         parseRecurrence,
+        type MonthWeekOrdinal,
         type RoutineFrequency,
         type Routine,
     } from '@erledigen/shared';
@@ -26,6 +27,8 @@
         startDate: string;
         endDate: string;
         startTime: string;
+        endTime: string;
+        monthWeekOrdinal: MonthWeekOrdinal | null;
         rolloverEnabled: boolean;
     }
 
@@ -45,6 +48,8 @@
             startDate: container.clock.today(),
             endDate: '',
             startTime: '',
+            endTime: '',
+            monthWeekOrdinal: null,
             rolloverEnabled: false,
         };
     }
@@ -58,7 +63,9 @@
             dayOfMonth: routine.dayOfMonth,
             startDate: routine.startDate,
             endDate: routine.endDate ?? '',
-            startTime: routine.startTime ?? '',
+            startTime: routine.times[0] ?? '',
+            endTime: routine.endTime ?? '',
+            monthWeekOrdinal: routine.monthWeekOrdinal,
             rolloverEnabled: routine.rolloverEnabled,
         };
     }
@@ -81,7 +88,9 @@
             form.interval = parsed.schedule.interval;
             form.daysOfWeek = parsed.schedule.daysOfWeek ?? [];
             form.dayOfMonth = parsed.schedule.dayOfMonth;
-            form.startTime = parsed.schedule.startTime ?? '';
+            form.startTime = parsed.schedule.times[0] ?? '';
+            form.endTime = parsed.schedule.endTime ?? '';
+            form.monthWeekOrdinal = parsed.schedule.monthWeekOrdinal;
         }
     });
 
@@ -120,7 +129,9 @@
                     : null,
             startDate: form.startDate,
             endDate: form.endDate || null,
-            startTime: form.startTime || null,
+            times: form.startTime ? [form.startTime] : [],
+            endTime: form.endTime || null,
+            monthWeekOrdinal: form.monthWeekOrdinal,
             rolloverEnabled: form.rolloverEnabled,
         };
 

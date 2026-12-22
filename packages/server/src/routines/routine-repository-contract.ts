@@ -31,7 +31,9 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
             expect(task.dayOfMonth).toBeNull();
             expect(task.endDate).toBeNull();
             expect(task.rolloverEnabled).toBe(true);
-            expect(task.startTime).toBeNull();
+            expect(task.times).toEqual([]);
+            expect(task.endTime).toBeNull();
+            expect(task.monthWeekOrdinal).toBeNull();
         });
 
         test('creates with optional fields', async () => {
@@ -44,13 +46,17 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
                 interval: 2,
                 daysOfWeek: [1],
                 rolloverEnabled: false,
-                startTime: '09:30',
+                times: ['09:30'],
+                endTime: '10:30',
+                monthWeekOrdinal: 'first',
             });
             expect(task.tags).toEqual(['#work']);
             expect(task.interval).toBe(2);
             expect(task.daysOfWeek).toEqual([1]);
             expect(task.rolloverEnabled).toBe(false);
-            expect(task.startTime).toBe('09:30');
+            expect(task.times).toEqual(['09:30']);
+            expect(task.endTime).toBe('10:30');
+            expect(task.monthWeekOrdinal).toBe('first');
         });
     });
 
@@ -168,7 +174,9 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
                         startDate: '2026-01-01',
                         endDate: null,
                         rolloverEnabled: false,
-                        startTime: '07:00',
+                        times: ['07:00'],
+                        endTime: null,
+                        monthWeekOrdinal: null,
                         createdAt: '2026-01-01T00:00:00.000Z',
                         updatedAt: '2026-01-01T00:00:00.000Z',
                     },
@@ -177,7 +185,7 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
                 expect(all.length).toBe(1);
                 expect(all[0]?.id).toBe('r5');
                 expect(all[0]?.daysOfWeek).toEqual([1]);
-                expect(all[0]?.startTime).toBe('07:00');
+                expect(all[0]?.times).toEqual(['07:00']);
             });
         });
 

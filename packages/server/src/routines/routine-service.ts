@@ -83,28 +83,37 @@ export class RoutineService {
         if (dates.length === 0) return [];
 
         const existing = await this.taskRepo.findByRoutineId(id);
-        const existingDates = new Set(existing.map(t => t.instanceDate ?? t.date));
-        const newDates = dates.filter(date => !existingDates.has(date));
-        if (newDates.length === 0) return [];
+        // The idempotency key is date AND time (USER-21: multiple times
+        // land multiple instances on one day; re-running a window skips
+        // exactly the pairs that exist).
+        const existingKeys = new Set(
+            existing.map(t => `${t.instanceDate ?? t.date}|${t.startTime ?? ''}`),
+        );
 
-        const created = await Promise.all(
-            newDates.map(date => {
+        const created: Task[] = [];
+        for (const date of dates) {
+            // Untimed routines generate one instance; timed ones one per
+            // listed time, in the typed order.
+            const times: (string | null)[] = rt.times.length > 0 ? rt.times : [null];
+            for (const startTime of times) {
+                if (existingKeys.has(`${date}|${startTime ?? ''}`)) continue;
                 const taskInput: CreateTaskInput = {
                     text: rt.text,
                     date,
                     notes: rt.notes,
                     tags: rt.tags,
                     rolloverEnabled: rt.rolloverEnabled,
-                    startTime: rt.startTime,
+                    startTime,
+                    ...(rt.endTime !== null ? { endTime: rt.endTime } : {}),
                     // Link the instance back to its template and record the
                     // occurrence date so TaskRow can show the routine icon
                     // and completion stats can group by template.
                     routineId: rt.id,
                     instanceDate: date,
                 };
-                return this.taskRepo.create(taskInput);
-            }),
-        );
+                created.push(await this.taskRepo.create(taskInput));
+            }
+        }
 
         return created;
     }
@@ -142,6 +151,10 @@ export class RoutineService {
         // Conditional spreads, not direct assignment: with
         // exactOptionalPropertyTypes, `interval: input.interval` would
         // write an explicit undefined into an optional field.
+        // Conditional spreads, not direct assignment: with
+        // exactOptionalPropertyTypes, an optional input read into a
+        // required field must be narrowed through a const first.
+        const inputTimes = input.times ?? [];
         const rt = await this.routineRepo.create({
             text: task.text,
             notes: task.notes,
@@ -149,7 +162,16 @@ export class RoutineService {
             frequency: input.frequency,
             startDate,
             rolloverEnabled: task.rolloverEnabled,
-            startTime: input.startTime ?? task.startTime,
+            times:
+                inputTimes.length > 0
+                    ? inputTimes
+                    : task.startTime !== null
+                      ? [task.startTime]
+                      : [],
+            endTime: input.endTime ?? null,
+            ...(input.monthWeekOrdinal !== undefined
+                ? { monthWeekOrdinal: input.monthWeekOrdinal }
+                : {}),
             ...(input.interval !== undefined ? { interval: input.interval } : {}),
             ...(input.daysOfWeek !== undefined ? { daysOfWeek: input.daysOfWeek } : {}),
             ...(input.dayOfMonth !== undefined ? { dayOfMonth: input.dayOfMonth } : {}),

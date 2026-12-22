@@ -151,6 +151,7 @@
         "everyNWeeksOnDayName": "Every {interval} weeks on {day}",
         "monthly": "Monthly",
         "monthlyOnDay": "Monthly on day {day}",
+        "monthlyOnOrdinalWeek": "Monthly on the {ordinal} {day}",
         "everyNMonths": "Every {interval} months",
         "everyNMonthsOnDay": "Every {interval} months on day {day}",
         "everyYear": "Every year",

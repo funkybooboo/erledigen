@@ -15,14 +15,15 @@ import type {
     RoutineStats,
     UpdateRoutineInput,
 } from '@erledigen/shared';
-import { ROUTINE_DEFAULTS } from '@erledigen/shared';
+import { isMonthWeekOrdinal, ROUTINE_DEFAULTS } from '@erledigen/shared';
 import { parseJsonColumn, toBoolean, toInteger } from '../platform/db/sqlite-mapping';
 import { SqlUpdate } from '../platform/db/sqlite-update';
 import type { RoutineRepository } from './routine-repository';
 
 const ROUTINE_COLUMNS = `
     id, text, notes, tags, frequency, interval, days_of_week, day_of_month,
-    start_date, end_date, rollover_enabled, start_time, created_at, updated_at
+    start_date, end_date, rollover_enabled, times, end_time,
+    month_week_ordinal, created_at, updated_at
 `;
 
 interface RoutineRow {
@@ -37,7 +38,9 @@ interface RoutineRow {
     start_date: string;
     end_date: string | null;
     rollover_enabled: number;
-    start_time: string | null;
+    times: string | null;
+    end_time: string | null;
+    month_week_ordinal: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -67,7 +70,13 @@ function mapRoutineRow(row: RoutineRow): Routine {
         startDate: row.start_date,
         endDate: row.end_date,
         rolloverEnabled: toBoolean(row.rollover_enabled),
-        startTime: row.start_time,
+        // Corrupt JSON degrades to [] = untimed (same grace as tags).
+        times: parseJsonColumn<string[]>(row.times, []),
+        endTime: row.end_time,
+        // A junk cell reads back as null, never a typed lie (ADR-030).
+        monthWeekOrdinal: isMonthWeekOrdinal(row.month_week_ordinal)
+            ? row.month_week_ordinal
+            : null,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     };
@@ -106,7 +115,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
             .prepare(
                 `
                 INSERT INTO routines (${ROUTINE_COLUMNS})
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `,
             )
             .run(
@@ -121,7 +130,9 @@ export class SqliteRoutineRepository implements RoutineRepository {
                 input.startDate,
                 input.endDate ?? null,
                 toInteger(input.rolloverEnabled ?? ROUTINE_DEFAULTS.rolloverEnabled),
-                input.startTime ?? null,
+                JSON.stringify(input.times ?? []),
+                input.endTime ?? null,
+                input.monthWeekOrdinal ?? null,
                 now,
                 now,
             );
@@ -144,7 +155,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         const insert = this.db.prepare(
             `
             INSERT INTO routines (${ROUTINE_COLUMNS})
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
         );
         this.db.transaction(() => {
@@ -169,7 +180,9 @@ export class SqliteRoutineRepository implements RoutineRepository {
                     rt.startDate,
                     rt.endDate,
                     toInteger(rt.rolloverEnabled),
-                    rt.startTime,
+                    JSON.stringify(rt.times),
+                    rt.endTime,
+                    rt.monthWeekOrdinal,
                     rt.createdAt,
                     rt.updatedAt,
                 );
@@ -195,7 +208,10 @@ export class SqliteRoutineRepository implements RoutineRepository {
         if ('endDate' in input) patch.assign('end_date', input.endDate);
         if ('rolloverEnabled' in input)
             patch.assign('rollover_enabled', toInteger(input.rolloverEnabled));
-        if ('startTime' in input) patch.assign('start_time', input.startTime);
+        if ('times' in input) patch.assign('times', JSON.stringify(input.times ?? []));
+        if ('endTime' in input) patch.assign('end_time', input.endTime ?? null);
+        if ('monthWeekOrdinal' in input)
+            patch.assign('month_week_ordinal', input.monthWeekOrdinal ?? null);
 
         if (patch.isEmpty) return this.findById(id);
 

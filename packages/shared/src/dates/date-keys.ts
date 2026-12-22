@@ -19,6 +19,12 @@ export function splitKey(dateStr: string): [number, number, number] {
     return [parts[0] ?? 0, (parts[1] ?? 1) - 1, parts[2] ?? 1];
 }
 
+/** How many days the month containing `dateStr` has (28-31). */
+export function monthLength(dateStr: string): number {
+    const [y, m] = splitKey(dateStr);
+    return new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+}
+
 /**
  * Rebuild a `YYYY-MM-DD` key from numeric components.
  * @param y - year

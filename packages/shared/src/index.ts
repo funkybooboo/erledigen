@@ -105,7 +105,7 @@ export {
 export type { RecurrencePhrases } from './recurrence/format-frequency';
 export { describeRecurrence, ENGLISH_RECURRENCE_PHRASES } from './recurrence/format-frequency';
 export type { ParsedRecurrence, RecurrenceSchedule } from './recurrence/parse-recurrence';
-export { parseRecurrence } from './recurrence/parse-recurrence';
+export { parseRecurrence, ROUTINE_MAX_TIMES } from './recurrence/parse-recurrence';
 export {
     GENERATE_HORIZON_DAYS,
     ROUTINE_DEFAULTS,
@@ -172,11 +172,16 @@ export type {
     AdoptTaskAsRoutineInput,
     AdoptTaskAsRoutineResult,
     CreateRoutineInput,
+    MonthWeekOrdinal,
     Routine,
     RoutineFrequency,
     RoutineStats,
     RoutineStatsWithHistory,
     UpdateRoutineInput,
+} from './types/routine';
+export {
+    isMonthWeekOrdinal,
+    MONTH_WEEK_ORDINAL_VALUES,
 } from './types/routine';
 export type {
     CreateSomedayListInput,

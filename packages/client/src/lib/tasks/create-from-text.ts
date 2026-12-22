@@ -60,9 +60,12 @@ export async function createFromText(
     const text = rawText.trim();
     if (!text) return null;
 
-    const parsed = parseRecurrence(text);
+    const today = container.clock.today();
+    const parsed = parseRecurrence(text, today);
     if (parsed) {
-        const startDate = options.date || container.clock.today();
+        // The phrase's own "starting <date>" bound wins over the typed
+        // date; a Someday-typed routine starts today (USER-21).
+        const startDate = parsed.schedule.startDate ?? options.date ?? today;
         // Routines wear #tags too (USER-17: a project's routines carry the
         // project tag) -- the same inline-tag extraction the plain-task
         // path applies.
@@ -76,7 +79,10 @@ export async function createFromText(
                 interval: parsed.schedule.interval,
                 daysOfWeek: parsed.schedule.daysOfWeek,
                 dayOfMonth: parsed.schedule.dayOfMonth,
-                startTime: parsed.schedule.startTime,
+                monthWeekOrdinal: parsed.schedule.monthWeekOrdinal,
+                times: parsed.schedule.times,
+                endTime: parsed.schedule.endTime,
+                ...(parsed.schedule.endDate !== null ? { endDate: parsed.schedule.endDate } : {}),
                 startDate,
             },
             horizonEnd(startDate),
