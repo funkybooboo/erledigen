@@ -164,6 +164,10 @@ export class WebSocketService {
         }, delay);
     }
 
+    /** The 30s keepalive: the server treats ws:ping as a no-op (no
+     *  reply), but the BYTES matter -- the receive resets Bun's idle
+     *  timer and any proxy's, so the socket survives idle deployments.
+     *  Without this, long-idle connections drop. */
     private startPing(): void {
         this.stopPing();
         this.pingTimer = setInterval(() => {
