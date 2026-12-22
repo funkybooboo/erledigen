@@ -11,8 +11,8 @@
  * early through the HTTP API when the server ran in UTC-6).
  */
 
-import { addDays, daysBetween, splitKey, weekdayOf } from '../dates/date-keys';
-import type { Routine } from '../types/routine';
+import { addDays, daysBetween, monthLength, splitKey, weekdayOf } from '../dates/date-keys';
+import type { MonthWeekOrdinal, Routine } from '../types/routine';
 
 /**
  * Generate occurrence dates for a routine task within a date range (inclusive).
@@ -23,6 +23,9 @@ import type { Routine } from '../types/routine';
  *     listed weekdays -- null means any day.
  *   - `dayOfMonth` pins monthly schedules to that calendar day -- null keeps
  *     the start date's day-of-month.
+ *   - `monthWeekOrdinal` + a single-entry `daysOfWeek` pins monthly
+ *     schedules to that weekday of the ordinal week of each month
+ *     ("first friday of the month", USER-21).
  *
  * @param rt - The routine task template
  * @param startDate - Range start, ISO 8601 YYYY-MM-DD
@@ -104,6 +107,25 @@ function isOccurrence(rt: Routine, dateKey: string): boolean {
             const [dateY, dateM, dateD] = splitKey(dateKey);
             const monthsBetween = (dateY - startY) * 12 + (dateM - startM);
             if (monthsBetween % interval !== 0) return false;
+            // The ordinal-weekday rule ("first friday of the month"):
+            // the day matches the named weekday AND sits in the named
+            // week of its own month. Months whose last week has no such
+            // weekday simply have no occurrence that month.
+            const ordinal = rt.monthWeekOrdinal;
+            if (ordinal !== null && ordinal !== undefined) {
+                const days = rt.daysOfWeek;
+                if (!days || days.length !== 1) return false;
+                if (weekdayOf(dateKey) !== (days[0] ?? -1)) return false;
+                if (ordinal === 'last') return dateD + 7 > monthLength(dateKey);
+                const byName: Record<MonthWeekOrdinal, number> = {
+                    first: 1,
+                    second: 2,
+                    third: 3,
+                    fourth: 4,
+                    last: 5,
+                };
+                return Math.floor((dateD - 1) / 7) + 1 === byName[ordinal];
+            }
             // Months without the requested day (e.g. Feb 31) simply have no
             // occurrence that month.
             const dom = rt.dayOfMonth ?? splitKey(start)[2];

@@ -111,6 +111,60 @@ test.describe('routines -- create (POST /api/routines)', () => {
         expect(res.body.code).toBe('VALIDATION_ERROR');
     });
 
+    test('creates a multi-time routine and generates one instance per time (USER-21)', async ({
+        request,
+    }) => {
+        const start = localDate(0);
+        const res = await postRoutine(request, {
+            text: 'Meds twice a day',
+            frequency: 'daily',
+            startDate: start,
+            times: ['09:00', '21:00'],
+            endTime: null,
+        });
+        const rt = res.body.data;
+        expect(rt.times).toEqual(['09:00', '21:00']);
+
+        const gen = await post(request, `/api/routines/${rt.id}/generate`, {
+            startDate: start,
+            endDate: start,
+        });
+        expect(gen.status).toBe(200);
+        const instances = gen.body.data as Array<{ startTime: string | null }>;
+        expect(instances).toHaveLength(2);
+        expect(instances.map(t => t.startTime).sort()).toEqual(['09:00', '21:00']);
+
+        // Idempotent on date AND time: the same window adds nothing.
+        const again = await post(request, `/api/routines/${rt.id}/generate`, {
+            startDate: start,
+            endDate: start,
+        });
+        expect((again.body.data as unknown[]).length).toBe(0);
+    });
+
+    test('creates the first-friday-of-the-month rule (USER-21)', async ({ request }) => {
+        const res = await postRoutine(request, {
+            text: 'Bookkeeping',
+            frequency: 'monthly',
+            startDate: '2026-01-01',
+            daysOfWeek: [5],
+            monthWeekOrdinal: 'first',
+        });
+        expect(res.body.data.monthWeekOrdinal).toBe('first');
+    });
+
+    test('rejects a monthWeekOrdinal outside the vocabulary', async ({ request }) => {
+        const res = await post(request, '/api/routines', {
+            text: 'Bad ordinal',
+            frequency: 'monthly',
+            startDate: '2026-01-01',
+            daysOfWeek: [5],
+            monthWeekOrdinal: 'fifth',
+        });
+        expect(res.status).toBe(400);
+        expect(res.body.code).toBe('VALIDATION_ERROR');
+    });
+
     test('rejects daysOfWeek entries out of range (> 6)', async ({ request }) => {
         const res = await post(request, '/api/routines', {
             text: 'Bad dow',

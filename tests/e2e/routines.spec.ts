@@ -89,11 +89,43 @@ test.describe('natural-language routines from the inline input', () => {
         const routines = (await res.json()).data as Array<{
             text: string;
             daysOfWeek: number[] | null;
-            startTime: string | null;
+            times: string[];
         }>;
         const routine = routines.find(h => h.text === text);
         expect(routine?.daysOfWeek).toEqual([5]);
-        expect(routine?.startTime).toBe('16:00');
+        expect(routine?.times).toEqual(['16:00']);
+    });
+
+    test('tags and the phrase compose in either order (USER-21)', async ({ page, request }) => {
+        const before = uniq('RoutineE2E Order');
+        const after = uniq('RoutineE2E Order');
+        const input = await todayInput(page);
+
+        // Tags BEFORE the phrase -- the order users already type.
+        await input.fill(`${before} #home every mon and wed at 9am`);
+        await input.press('Enter');
+        await expect(page.getByText('Routine created --')).toBeVisible({ timeout: 3000 });
+
+        // Tags AFTER the phrase -- the order the grammar newly accepts.
+        await input.fill(`${after} every mon and wed #home`);
+        await input.press('Enter');
+        await expect(page.getByText('Routine created --')).toBeVisible({ timeout: 3000 });
+
+        const res = await request.get(`${SERVER_URL}/api/routines`);
+        const routines = (await res.json()).data as Array<{
+            text: string;
+            tags: string[];
+            daysOfWeek: number[] | null;
+            times: string[];
+        }>;
+        const a = routines.find(h => h.text === before);
+        const b = routines.find(h => h.text === after);
+        // One reading: both orders carry the same schedule and the tag.
+        // Tags store as bare words (the # is input syntax).
+        expect(a?.tags).toEqual(['home']);
+        expect(b?.tags).toEqual(['home']);
+        expect(a?.daysOfWeek).toEqual([1, 3]);
+        expect(b?.daysOfWeek).toEqual([1, 3]);
     });
 
     test('generate-all is idempotent -- no duplicate instances', async ({ request }) => {

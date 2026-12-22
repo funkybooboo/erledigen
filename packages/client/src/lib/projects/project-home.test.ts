@@ -140,7 +140,9 @@ describe('gatherProjectHome', () => {
             startDate: '2026-01-01',
             endDate: null,
             rolloverEnabled: true,
-            startTime: null,
+            times: [],
+            endTime: null,
+            monthWeekOrdinal: null,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
         };

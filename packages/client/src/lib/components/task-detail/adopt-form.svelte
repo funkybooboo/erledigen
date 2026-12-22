@@ -46,7 +46,8 @@
                 frequency === 'monthly' && dayOfMonth !== null
                     ? Math.min(31, Math.max(1, Number(dayOfMonth) || 1))
                     : null,
-            startTime: startTime || null,
+            times: startTime ? [startTime] : [],
+            endTime: null,
         });
 
         adopting = false;

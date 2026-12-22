@@ -15,11 +15,22 @@
  * backup silently violates the lossless contract.
  */
 
+import { ROUTINE_MAX_TIMES } from '../../recurrence/parse-recurrence';
 import type { DayNote } from '../../types/day-note';
 import type { ExportSnapshot } from '../../types/export';
 import type { Holiday } from '../../types/holiday';
 import type { Project } from '../../types/project';
-import type { Routine } from '../../types/routine';
+import type { MonthWeekOrdinal, Routine } from '../../types/routine';
+
+/** The monthWeekOrdinal wire vocabulary (validated, then trusted). */
+const MONTH_WEEK_ORDINALS: ReadonlySet<string> = new Set([
+    'first',
+    'second',
+    'third',
+    'fourth',
+    'last',
+]);
+
 import type { SomedayList } from '../../types/someday-list';
 import type { SomedayTab } from '../../types/someday-tab';
 import { DEFAULT_SOMEDAY_TAB_ID } from '../../types/someday-tab';
@@ -165,7 +176,9 @@ interface RoutineRow {
     startDate?: unknown;
     endDate?: unknown;
     rolloverEnabled?: unknown;
-    startTime?: unknown;
+    times?: unknown;
+    endTime?: unknown;
+    monthWeekOrdinal?: unknown;
     createdAt?: unknown;
     updatedAt?: unknown;
 }
@@ -480,13 +493,29 @@ function validateRoutine(rt: unknown, index: number): Routine {
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: rolloverEnabled must be a boolean`,
         );
-    if (
-        r.startTime !== null &&
-        r.startTime !== undefined &&
-        (typeof r.startTime !== 'string' || !TIME.test(r.startTime))
-    )
+    if (r['times'] !== undefined && !Array.isArray(r['times']))
         throw new ImportValidationError(
-            `Invalid snapshot: ${where}: startTime must be null or an HH:MM string`,
+            `Invalid snapshot: ${where}: times must be an array of HH:MM strings`,
+        );
+    if (Array.isArray(r['times'])) {
+        if (r['times'].length > ROUTINE_MAX_TIMES)
+            throw new ImportValidationError(
+                `Invalid snapshot: ${where}: times carries more than ${ROUTINE_MAX_TIMES} entries`,
+            );
+        for (const t of r['times']) {
+            if (typeof t !== 'string' || !TIME.test(t))
+                throw new ImportValidationError(
+                    `Invalid snapshot: ${where}: times must be HH:MM strings`,
+                );
+        }
+    }
+    if (r['endTime'] != null && (typeof r['endTime'] !== 'string' || !TIME.test(r['endTime'])))
+        throw new ImportValidationError(
+            `Invalid snapshot: ${where}: endTime must be null or an HH:MM string`,
+        );
+    if (r['monthWeekOrdinal'] != null && !MONTH_WEEK_ORDINALS.has(r['monthWeekOrdinal'] as string))
+        throw new ImportValidationError(
+            `Invalid snapshot: ${where}: monthWeekOrdinal must be first, second, third, fourth, last, or null`,
         );
     if (typeof r.createdAt !== 'string' || !ISO_TIMESTAMP.test(r.createdAt))
         throw new ImportValidationError(
@@ -508,7 +537,11 @@ function validateRoutine(rt: unknown, index: number): Routine {
         startDate: r.startDate,
         endDate: r.endDate ?? null,
         rolloverEnabled: r.rolloverEnabled,
-        startTime: r.startTime ?? null,
+        times: Array.isArray(r['times']) ? (r['times'] as string[]) : [],
+        endTime: typeof r['endTime'] === 'string' ? r['endTime'] : null,
+        monthWeekOrdinal: MONTH_WEEK_ORDINALS.has(r['monthWeekOrdinal'] as string)
+            ? (r['monthWeekOrdinal'] as MonthWeekOrdinal)
+            : null,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
     };
@@ -676,7 +709,11 @@ function mapV2Forward(doc: Parsed & { recurringTasks?: unknown }): Parsed {
     }
     return {
         ...doc,
-        routines: doc.recurringTasks,
+        routines: (doc.recurringTasks as unknown[]).map(row => {
+            const r = row as Record<string, unknown> & { startTime?: unknown };
+            const { startTime, ...rest } = r;
+            return { ...rest, times: typeof startTime === 'string' ? [startTime] : [] };
+        }),
         tasks: (Array.isArray(doc.tasks) ? doc.tasks : []).map(task => {
             const t = task as Record<string, unknown> & { recurringTaskId?: unknown };
             const { recurringTaskId, ...rest } = t;

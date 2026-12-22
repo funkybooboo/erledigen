@@ -69,6 +69,7 @@ describe('runMigrations', () => {
             '014_drop_project_is_active.sql',
             '015_project_hill_position.sql',
             '016_routines_rename.sql',
+            '017_routine_schedule_grammar.sql',
         ]);
     });
 

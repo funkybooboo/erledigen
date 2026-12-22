@@ -4,8 +4,8 @@ import type { ParsedRecurrence } from './parse-recurrence';
 import { parseRecurrence } from './parse-recurrence';
 
 /** Parse or fail the test with a readable message. */
-function mustParse(input: string): ParsedRecurrence {
-    const parsed = parseRecurrence(input);
+function mustParse(input: string, todayIso?: string): ParsedRecurrence {
+    const parsed = parseRecurrence(input, todayIso);
     if (parsed === null) throw new Error(`expected "${input}" to parse as a recurrence`);
     return parsed;
 }
@@ -135,11 +135,11 @@ describe('parseRecurrence', () => {
             ['Deploy every friday at 16:00', '16:00'],
             ['Standup every weekday at 9:30am', '09:30'],
             ['Gym every mon, wed, fri at 6am', '06:00'],
-        ])('%s -> startTime %s', (input, expected) => {
+        ])('%s -> time %s', (input, expected) => {
             if (expected === null) {
                 expect(parseRecurrence(input)).toBeNull();
             } else {
-                expect(mustParse(input).schedule.startTime).toBe(expected);
+                expect(mustParse(input).schedule.times).toEqual([expected]);
             }
         });
 
@@ -190,6 +190,149 @@ describe('parseRecurrence', () => {
     });
 });
 
+describe('the schedule grammar (USER-21)', () => {
+    describe('tags compose with the phrase in either order', () => {
+        it('produces one reading from both orders', () => {
+            const a = mustParse('water plants #home every mon and wed');
+            const b = mustParse('water plants every mon and wed #home');
+            expect(a.cleanText).toBe('water plants #home');
+            expect(b.cleanText).toBe('water plants #home');
+            expect(a.schedule).toEqual(b.schedule);
+        });
+
+        it('keeps multiple tags in their typed order', () => {
+            const parsed = mustParse('study japanese #langs #daily every day');
+            expect(parsed.cleanText).toBe('study japanese #langs #daily');
+        });
+    });
+
+    describe('bounds: starting and until', () => {
+        it('captures a starting date', () => {
+            const parsed = mustParse('gym every weekday starting 2027-01-04');
+            expect(parsed.schedule.startDate).toBe('2027-01-04');
+            expect(parsed.schedule.endDate).toBeNull();
+        });
+
+        it('captures an until date after a time', () => {
+            const parsed = mustParse('water plants daily at 8am until feb 1, 2027');
+            expect(parsed.schedule.times).toEqual(['08:00']);
+            expect(parsed.schedule.endDate).toBe('2027-02-01');
+        });
+
+        it('accepts both bounds in either order', () => {
+            const a = mustParse(
+                'stretch every day starting jan 5 until jan 31, 2027',
+                '2026-12-23',
+            );
+            const b = mustParse(
+                'stretch every day until jan 31, 2027 starting jan 5',
+                '2026-12-23',
+            );
+            expect(a.schedule.startDate).toBe('2027-01-05');
+            expect(a.schedule.endDate).toBe('2027-01-31');
+            expect(b.schedule).toEqual(a.schedule);
+        });
+
+        it('resolves a year-less date to the nearest future occurrence', () => {
+            // No clock, no resolution.
+            expect(parseRecurrence('read nightly until march 3')).toBeNull();
+            const parsed = mustParse('read daily until march 3', '2026-12-23');
+            expect(parsed.schedule.endDate).toBe('2027-03-03');
+            const soon = mustParse('water plants daily until dec 31', '2026-12-23');
+            expect(soon.schedule.endDate).toBe('2026-12-31');
+        });
+
+        it.each([
+            ['stretch every day until feb 31, 2027'],
+            ['stretch every day starting 2027-02-29'],
+            ['stretch every day until someday'],
+        ])('rejects an impossible bound: %s', input => {
+            expect(parseRecurrence(input, '2026-12-23')).toBeNull();
+        });
+    });
+
+    describe('multiple times a day', () => {
+        it('parses a time list into times[]', () => {
+            const parsed = mustParse('meds every day at 9am and 5pm');
+            expect(parsed.schedule.times).toEqual(['09:00', '17:00']);
+            expect(parsed.schedule.endTime).toBeNull();
+        });
+
+        it('parses comma and and-and lists', () => {
+            const parsed = mustParse('meds every day at 9am, 1pm, and 9pm');
+            expect(parsed.schedule.times).toEqual(['09:00', '13:00', '21:00']);
+        });
+
+        it('completes "twice a day" only with its times', () => {
+            const parsed = mustParse('meds twice a day at 9am and 5pm');
+            expect(parsed.schedule.frequency).toBe('daily');
+            expect(parsed.schedule.times).toEqual(['09:00', '17:00']);
+            expect(parseRecurrence('meds twice a day')).toBeNull();
+        });
+
+        it.each([['meds every day at 9am and 13pm'], ['meds every day at 9am and']])(
+            'rejects a broken list: %s',
+            input => {
+                expect(parseRecurrence(input)).toBeNull();
+            },
+        );
+    });
+
+    describe('time ranges', () => {
+        it('reads "at 4 to 5pm" as a range', () => {
+            const parsed = mustParse('focus block every weekday at 4 to 5pm');
+            expect(parsed.schedule.times).toEqual(['16:00']);
+            expect(parsed.schedule.endTime).toBe('17:00');
+        });
+
+        it('inherits the meridiem across the range', () => {
+            const parsed = mustParse('focus block every weekday at 9 to 11am');
+            expect(parsed.schedule.times).toEqual(['09:00']);
+            expect(parsed.schedule.endTime).toBe('11:00');
+        });
+
+        it('a range never hides inside a list', () => {
+            expect(parseRecurrence('focus every day at 9am and 4 to 5pm')).toBeNull();
+        });
+    });
+
+    describe('biweekly, quarterly, and ordinal months', () => {
+        it('reads biweekly and fortnightly as every 2 weeks', () => {
+            expect(mustParse('pay cleaner biweekly').schedule).toMatchObject({
+                frequency: 'weekly',
+                interval: 2,
+            });
+            expect(mustParse('pay cleaner fortnightly').schedule).toMatchObject({
+                frequency: 'weekly',
+                interval: 2,
+            });
+        });
+
+        it('reads quarterly as every 3 months', () => {
+            const parsed = mustParse('file taxes quarterly');
+            expect(parsed.schedule).toMatchObject({ frequency: 'monthly', interval: 3 });
+        });
+
+        it('reads the first friday of the month', () => {
+            const parsed = mustParse('bookkeeping the first friday of the month');
+            expect(parsed.schedule).toMatchObject({
+                frequency: 'monthly',
+                daysOfWeek: [5],
+                monthWeekOrdinal: 'first',
+            });
+        });
+
+        it('reads the last saturday of each month', () => {
+            const parsed = mustParse('chores the last saturday of each month');
+            expect(parsed.schedule).toMatchObject({
+                frequency: 'monthly',
+                daysOfWeek: [6],
+                monthWeekOrdinal: 'last',
+            });
+        });
+    });
+});
+
 describe('describeRecurrence', () => {
     it('describes schedules the parser produces', () => {
         expect(
@@ -198,7 +341,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: null,
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every day');
         expect(
@@ -207,7 +354,11 @@ describe('describeRecurrence', () => {
                 interval: 2,
                 daysOfWeek: null,
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every other day');
         expect(
@@ -216,7 +367,11 @@ describe('describeRecurrence', () => {
                 interval: 3,
                 daysOfWeek: null,
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every 3 days');
         expect(
@@ -225,7 +380,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: [5],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every Friday');
         expect(
@@ -234,7 +393,11 @@ describe('describeRecurrence', () => {
                 interval: 2,
                 daysOfWeek: [5],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every 2 weeks on Friday');
         expect(
@@ -243,7 +406,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: null,
                 dayOfMonth: 15,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Monthly on day 15');
         expect(
@@ -252,7 +419,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: null,
                 dayOfMonth: null,
-                startTime: '16:00',
+                monthWeekOrdinal: null,
+                times: ['16:00'],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every day at 4:00pm');
         expect(
@@ -261,7 +432,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: null,
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every year');
     });
@@ -273,7 +448,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: [1, 2, 3, 4, 5],
                 dayOfMonth: null,
-                startTime: '09:30',
+                monthWeekOrdinal: null,
+                times: ['09:30'],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Weekdays at 9:30am');
         expect(
@@ -282,7 +461,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: [0, 6],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Weekends');
         expect(
@@ -291,7 +474,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: [1, 3, 5],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Mon, Wed, Fri');
         expect(
@@ -300,7 +487,11 @@ describe('describeRecurrence', () => {
                 interval: 2,
                 daysOfWeek: [1, 3, 5],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every 2 weeks on Mon, Wed, Fri');
         expect(
@@ -309,7 +500,11 @@ describe('describeRecurrence', () => {
                 interval: 1,
                 daysOfWeek: [5],
                 dayOfMonth: null,
-                startTime: null,
+                monthWeekOrdinal: null,
+                times: [],
+                endTime: null,
+                startDate: null,
+                endDate: null,
             }),
         ).toBe('Every Friday');
     });
