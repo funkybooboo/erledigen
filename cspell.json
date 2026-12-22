@@ -179,6 +179,8 @@
         "onback",
         "oncreated",
         "ondeleted",
+        "onedit",
+        "onsaved",
         "oreilly",
         "overlayfs",
         "pacman",

@@ -8,7 +8,12 @@
  * time); see docs/dev/standards/i18n.md for the documented compromise.
  */
 
-import { ENGLISH_RECURRENCE_PHRASES, type RecurrencePhrases } from '@erledigen/shared';
+import {
+    describeRecurrence,
+    ENGLISH_RECURRENCE_PHRASES,
+    type RecurrencePhrases,
+    type RecurringTask,
+} from '@erledigen/shared';
 import { i18nStore } from './i18n-store.svelte';
 
 /** 2024-01-01..2024-01-07 (UTC) is Monday..Sunday: weekday index -> date
@@ -73,4 +78,19 @@ export function recurrencePhrases(): RecurrencePhrases {
         // its own phrases (the en file carries the ' at {time}' clause).
         timeLabel: ENGLISH_RECURRENCE_PHRASES.timeLabel,
     };
+}
+
+/** A habit's localized schedule sentence ("Every Friday at 9:00am"),
+ *  for the habit list rows and the detail view alike. */
+export function describeHabitSchedule(habit: RecurringTask): string {
+    return describeRecurrence(
+        {
+            frequency: habit.frequency,
+            interval: habit.interval,
+            daysOfWeek: habit.daysOfWeek,
+            dayOfMonth: habit.dayOfMonth,
+            startTime: habit.startTime,
+        },
+        recurrencePhrases(),
+    );
 }
