@@ -315,7 +315,7 @@ export class SqliteTaskRepository implements TaskRepository {
                 );
                 if (result.changes > 0) changedIds.push(change.id);
             }
-        });
+        })();
         // One query per changed row keeps the mapping honest (a tag
         // rewrite never touches enough rows for N reads to matter).
         const rows: Task[] = [];
