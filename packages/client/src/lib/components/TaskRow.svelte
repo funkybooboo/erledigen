@@ -21,8 +21,8 @@
         LuStickyNote,
         LuX,
     } from 'svelte-icons-pack/lu';
-    import { untrack } from 'svelte';
     import { createCompletionFlash } from '#lib/tasks/completion-flash.svelte.ts';
+    import RowEditor from '#lib/components/tasks/row-editor.svelte';
     import { tooltip } from '#lib/ui/tooltip.ts';
     import { tagChipStyle } from '#lib/tags/tag-colors.ts';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
@@ -57,13 +57,6 @@
     let isEditingDate = $derived(rowEditor?.kind === 'date');
     let isEditingTags = $derived(rowEditor?.kind === 'tags');
 
-    let editText = $state('');
-    let editInput = $state<HTMLInputElement | undefined>(undefined);
-    let dateValue = $state('');
-    let dateInput = $state<HTMLInputElement | undefined>(undefined);
-    let tagsValue = $state('');
-    let tagsInput = $state<HTMLInputElement | undefined>(undefined);
-
     // --- completion flash (USER-6): the extracted flip tracker
     // (tasks/completion-flash.svelte.ts) owns the previous-value seeding
     // and the motion-preference gate.
@@ -72,47 +65,6 @@
         () => preferencesStore.completionAnimation === 'flash',
     );
     let justCompleted = $derived(flash.flashing);
-
-    $effect(() => {
-        if (isEditing) {
-            editText = task.text;
-        }
-    });
-
-    // Seed and focus a sub-editor when the store request targets this
-    // row. The seed happens ONCE per editor request: the effect re-runs
-    // whenever the task prop is replaced (a slow update response or a WS
-    // ingest landing mid-edit), and re-seeding then would wipe the
-    // typing. Only the focus (idempotent) repeats on re-runs.
-    let seededEditor = $state<string | null>(null);
-
-    $effect(() => {
-        if (uiStore.rowEditor?.taskId === task.id && uiStore.rowEditor.kind === 'date') {
-            const seedKey = `${task.id}:date`;
-            if (seededEditor !== seedKey) {
-                seededEditor = seedKey;
-                dateValue = untrack(() => task.date ?? '');
-            }
-            dateInput?.focus();
-        }
-    });
-
-    $effect(() => {
-        if (uiStore.rowEditor?.taskId === task.id && uiStore.rowEditor.kind === 'tags') {
-            const seedKey = `${task.id}:tags`;
-            if (seededEditor !== seedKey) {
-                seededEditor = seedKey;
-                tagsValue = untrack(() => formatTags(task.tags));
-            }
-            tagsInput?.focus();
-        }
-    });
-
-    $effect(() => {
-        if (uiStore.editingTaskId === task.id && editInput) {
-            editInput.focus();
-        }
-    });
 
     // Acting on a row (checkbox, edit, delete, details) also makes it the
     // focused task so follow-up keyboard shortcuts (Space, d, 1-3, Enter)
@@ -131,43 +83,31 @@
         uiStore.startEditing(task.id);
     }
 
-    function commitEdit() {
-        if (editText.trim() && editText.trim() !== task.text) {
-            taskStore.update(task.id, { text: editText.trim() });
+    // The editors' shared machinery (seed/focus/keydown/blur) lives in
+    // tasks/row-editor.svelte; each surface keeps only its commit
+    // semantics, below.
+
+    function commitTextEdit(value: string) {
+        const text = value.trim();
+        if (text && text !== task.text) {
+            taskStore.update(task.id, { text });
         }
         uiStore.startEditing(null);
     }
 
-    function cancelEdit() {
-        uiStore.startEditing(null);
-        editText = task.text;
-    }
-
-    function handleEditKeydown(e: KeyboardEvent) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            commitEdit();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            cancelEdit();
-        }
-    }
-
-    // --- inline reschedule editor (r / m) ------------------------------
-
-    function commitDateEdit() {
-        const value = dateValue.trim();
+    // "someday" clears the date (Someday panel); anything else must
+    // parse as a date phrase ("tomorrow", "next monday", ...).
+    function commitDateEdit(value: string) {
+        const raw = value.trim();
         uiStore.closeRowEditor();
-        if (!value || value === (task.date ?? '')) return;
-        // "someday" clears the date (Someday panel); anything else must parse
-        // date phrase ("tomorrow", "next monday", "2026-10-15", ...).
-        if (value.toLowerCase() === 'someday') {
+        if (!raw || raw === (task.date ?? '')) return;
+        if (raw.toLowerCase() === 'someday') {
             void taskStore.update(task.id, { date: null });
             return;
         }
-        const date = resolveDatePhrase(value, container.clock.today());
+        const date = resolveDatePhrase(raw, container.clock.today());
         if (!date) {
-            notificationStore.push(i18nStore.t('task.dateParseError', { value }), {
+            notificationStore.push(i18nStore.t('task.dateParseError', { value: raw }), {
                 kind: 'error',
             });
             return;
@@ -175,34 +115,12 @@
         void taskStore.update(task.id, { date });
     }
 
-    function handleDateKeydown(e: KeyboardEvent) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            commitDateEdit();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            uiStore.closeRowEditor();
-        }
-    }
-
-    // --- inline tags editor (t) ----------------------------------------
-
-    function commitTagsEdit() {
-        const tags = parseTags(tagsValue);
+    function commitTagsEdit(value: string) {
+        const tags = parseTags(value);
         if (tags.join(',') !== task.tags.join(',')) {
             void taskStore.update(task.id, { tags });
         }
         uiStore.closeRowEditor();
-    }
-
-    function handleTagsKeydown(e: KeyboardEvent) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            commitTagsEdit();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            uiStore.closeRowEditor();
-        }
     }
 
     function openDetail() {
@@ -289,35 +207,30 @@
         {/if}
     </button>
 
-    {#if isEditing}
-        <input
-            bind:this={editInput}
-            bind:value={editText}
-            class="edit-input"
-            onkeydown={handleEditKeydown}
-            onblur={commitEdit}
+    {#if isEditing || isEditingDate || isEditingTags}
+        <RowEditor
+            active={isEditing}
+            seed={task.text}
             maxlength={TASK_CONSTRAINTS.MAX_TEXT_LENGTH}
-            aria-label={i18nStore.t('taskRow.editTextInput')}
+            ariaLabel={i18nStore.t('taskRow.editTextInput')}
+            commit={commitTextEdit}
+            close={() => uiStore.startEditing(null)}
         />
-    {:else if isEditingDate}
-        <input
-            bind:this={dateInput}
-            bind:value={dateValue}
-            class="edit-input"
+        <RowEditor
+            active={isEditingDate}
+            seed={task.date ?? ''}
             placeholder={i18nStore.t('taskRow.datePlaceholder')}
-            aria-label={i18nStore.t('taskRow.dateInput')}
-            onkeydown={handleDateKeydown}
-            onblur={commitDateEdit}
+            ariaLabel={i18nStore.t('taskRow.dateInput')}
+            commit={commitDateEdit}
+            close={() => uiStore.closeRowEditor()}
         />
-    {:else if isEditingTags}
-        <input
-            bind:this={tagsInput}
-            bind:value={tagsValue}
-            class="edit-input"
+        <RowEditor
+            active={isEditingTags}
+            seed={formatTags(task.tags)}
             placeholder={i18nStore.t('taskRow.tagsPlaceholder')}
-            aria-label={i18nStore.t('taskRow.tagsInput')}
-            onkeydown={handleTagsKeydown}
-            onblur={commitTagsEdit}
+            ariaLabel={i18nStore.t('taskRow.tagsInput')}
+            commit={commitTagsEdit}
+            close={() => uiStore.closeRowEditor()}
         />
     {:else}
         <button class="task-text" aria-label={task.text} onclick={startEdit} use:tooltip={'editTask'}>
@@ -536,17 +449,6 @@
         font-size: calc(var(--fs-body) + 0.5px);
         font-weight: 650;
         margin: 0;
-    }
-
-    .edit-input {
-        flex: 1;
-        font-size: var(--fs-body);
-        padding: 2px 4px;
-        border: 1px solid var(--color-accent);
-        border-radius: 6px;
-        outline: none;
-        background: var(--color-surface);
-        color: var(--color-text);
     }
 
     .time-badge {
