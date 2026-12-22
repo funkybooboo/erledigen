@@ -61,7 +61,7 @@ export class ExportService {
             dayNotes,
             userPreferences,
         ] = await Promise.all([
-            this.taskRepo.findAll(),
+            this.taskRepo.find(),
             this.taskRepo.findDeleted(),
             this.somedayTabRepo.findAll(),
             this.somedayListRepo.findAll(),

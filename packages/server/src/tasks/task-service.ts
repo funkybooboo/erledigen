@@ -1,4 +1,4 @@
-import type { CreateTaskInput, Logger, Task, UpdateTaskInput } from '@erledigen/shared';
+import type { CreateTaskInput, Logger, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
 import type { RecurringTaskService } from '../routines/recurring-task-service';
 import type { TaskRepository } from '../tasks/task-repository';
@@ -47,29 +47,22 @@ export class TaskService {
         someday?: string | undefined;
         includeDeleted?: boolean | undefined;
     }): Promise<Task[]> {
-        let tasks: Task[];
-        if (query.someday) {
-            tasks = await this.taskRepo.findSomeday();
-        } else if (query.somedayListId) {
-            tasks = await this.taskRepo.findBySomedayList(query.somedayListId);
-        } else if (query.tag) {
-            tasks = await this.taskRepo.findByTags([query.tag]);
-        } else if (query.date) {
-            tasks = await this.taskRepo.findByDate(query.date);
-        } else {
-            tasks = await this.taskRepo.findAll();
-        }
-
-        if (query.completed !== undefined) {
-            tasks = tasks.filter(t => t.completed === query.completed);
-        }
-
-        if (query.includeDeleted) {
-            const deleted = await this.taskRepo.findDeleted();
-            tasks = [...tasks, ...deleted];
-        }
-
-        return tasks;
+        // The selector precedence (someday > list > tag > date > all)
+        // mirrors the pre-filter contract: exactly one selector applies.
+        const selector: TaskFilter = query.someday
+            ? { someday: true }
+            : query.somedayListId
+              ? { somedayListId: query.somedayListId }
+              : query.tag
+                ? { tags: [query.tag] }
+                : query.date
+                  ? { date: query.date }
+                  : {};
+        return this.taskRepo.find({
+            ...selector,
+            ...(query.completed !== undefined ? { completed: query.completed } : {}),
+            ...(query.includeDeleted ? { includeDeleted: true } : {}),
+        });
     }
 
     /** Update a task; when the last child completes, complete the parent.

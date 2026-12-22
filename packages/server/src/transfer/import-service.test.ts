@@ -168,7 +168,7 @@ async function buildSnapshot(wiring: Wiring): Promise<ExportSnapshot> {
         format: 'erledigen-export',
         version: 2,
         exportedAt: clock.timestamp(),
-        tasks: [...(await wiring.taskRepo.findAll()), ...(await wiring.taskRepo.findDeleted())],
+        tasks: [...(await wiring.taskRepo.find()), ...(await wiring.taskRepo.findDeleted())],
         somedayTabs: [],
         somedayLists: [],
         projects: [],
@@ -197,7 +197,7 @@ for (const [name, makeWiring] of [
             expect(result.mode).toBe('restore');
             expect(result.restored?.tasks).toBe(snapshot.tasks.length);
             expect(result.restored?.preferences).toBe(true);
-            const texts = (await wiring.taskRepo.findAll()).map((t: Task) => t.text);
+            const texts = (await wiring.taskRepo.find()).map((t: Task) => t.text);
             expect(texts).not.toContain('Post-snapshot');
             expect(texts).toContain('Pre-restore task');
             expect(await wiring.taskRepo.findDeleted()).toHaveLength(1); // trash restored
@@ -362,7 +362,7 @@ for (const [name, makeWiring] of [
                     },
                 ]),
             );
-            const all = await wiring.taskRepo.findAll();
+            const all = await wiring.taskRepo.find();
             expect(all).toHaveLength(1);
             expect(all[0]?.deletedAt).toBeNull();
             expect(all[0]?.date).toBe('2026-02-02');
@@ -390,7 +390,7 @@ describe('ImportService (sqlite transaction atomicity)', () => {
             format: 'erledigen-export',
             version: 2,
             exportedAt: clock.timestamp(),
-            tasks: [...(await taskRepo.findAll()), ...(await taskRepo.findDeleted())],
+            tasks: [...(await taskRepo.find()), ...(await taskRepo.findDeleted())],
             somedayTabs: [],
             somedayLists: [],
             projects: [],
@@ -424,6 +424,6 @@ describe('ImportService (sqlite transaction atomicity)', () => {
         await expect(writer.writeAll(snapshot)).rejects.toThrow('disk full');
         // Nothing was wiped: the pre-restore state survived the failure.
         expect(await taskRepo.findById(keeper.id)).not.toBeNull();
-        expect((await taskRepo.findAll()).map(t => t.text)).toContain('Survivor');
+        expect((await taskRepo.find()).map(t => t.text)).toContain('Survivor');
     });
 });

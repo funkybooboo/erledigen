@@ -147,7 +147,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             const task = await repo.create({ text: 'Delete me', date: '2026-04-06' });
             expect(await repo.delete(task.id)).toBe(true);
             expect(await repo.findById(task.id)).toBeNull();
-            expect(await repo.findAll()).toEqual([]);
+            expect(await repo.find()).toEqual([]);
         });
 
         test('returns false when already deleted', async () => {
@@ -251,70 +251,82 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
         });
     });
 
-    describe('findAll', () => {
-        test('returns empty array when no tasks exist', async () => {
-            const repo = makeRepo();
-            expect(await repo.findAll()).toEqual([]);
-        });
-
-        test('sorts dated tasks before Someday (null-date) tasks', async () => {
+    describe('find (the one generic selector)', () => {
+        test('no filter returns every active task, dated before Someday, dates ascending', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'Someday task', date: null });
-            await repo.create({ text: 'Today task', date: '2026-04-06' });
-            const tasks = await repo.findAll();
-            expect(tasks[0]?.text).toBe('Today task');
-            expect(tasks[1]?.text).toBe('Someday task');
-        });
-
-        test('sorts dated tasks by date ascending', async () => {
-            const repo = makeRepo();
             await repo.create({ text: 'Tomorrow', date: '2026-04-07' });
             await repo.create({ text: 'Today', date: '2026-04-06' });
-            const tasks = await repo.findAll();
-            expect(tasks[0]?.text).toBe('Today');
-            expect(tasks[1]?.text).toBe('Tomorrow');
+            const tasks = await repo.find();
+            expect(tasks.map(t => t.text)).toEqual(['Today', 'Tomorrow', 'Someday task']);
         });
-    });
 
-    describe('findByDate', () => {
-        test('returns only tasks matching the given date', async () => {
+        test('empty repository returns empty array', async () => {
+            const repo = makeRepo();
+            expect(await repo.find()).toEqual([]);
+        });
+
+        test('date filter returns only that day, createdAt order', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'Today', date: '2026-04-06' });
+            await repo.create({ text: 'Second today', date: '2026-04-06' });
             await repo.create({ text: 'Tomorrow', date: '2026-04-07' });
             await repo.create({ text: 'Someday', date: null });
-            const results = await repo.findByDate('2026-04-06');
-            expect(results.length).toBe(1);
-            expect(results[0]?.text).toBe('Today');
+            const results = await repo.find({ date: '2026-04-06' });
+            expect(results.map(t => t.text)).toEqual(['Today', 'Second today']);
         });
-    });
 
-    describe('findSomeday', () => {
-        test('returns only tasks with date: null', async () => {
+        test('someday filter returns only parked (null-date) tasks', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'Scheduled', date: '2026-04-06' });
             await repo.create({ text: 'Unscheduled A', date: null });
             await repo.create({ text: 'Unscheduled B', date: null });
-            const results = await repo.findSomeday();
+            const results = await repo.find({ someday: true });
             expect(results.length).toBe(2);
             expect(results.every(t => t.date === null)).toBe(true);
         });
 
-        test('returns empty array when no Someday tasks exist', async () => {
-            const repo = makeRepo();
-            await repo.create({ text: 'Scheduled', date: '2026-04-06' });
-            expect(await repo.findSomeday()).toEqual([]);
-        });
-    });
-
-    describe('findBySomedayList', () => {
-        test('returns tasks belonging to a specific list', async () => {
+        test('somedayListId filter returns that list only', async () => {
             const repo = makeRepo();
             await repo.create({ text: 'In list', date: null, somedayListId: 'g1' });
             await repo.create({ text: 'Other list', date: null, somedayListId: 'g2' });
             await repo.create({ text: 'No list', date: null });
-            const results = await repo.findBySomedayList('g1');
+            const results = await repo.find({ somedayListId: 'g1' });
             expect(results.length).toBe(1);
             expect(results[0]?.text).toBe('In list');
+        });
+
+        test('tags filter uses OR semantics; empty array matches all', async () => {
+            const repo = makeRepo();
+            await repo.create({ text: 'Work task', date: '2026-04-06', tags: ['#work'] });
+            await repo.create({ text: 'Urgent task', date: '2026-04-06', tags: ['#urgent'] });
+            await repo.create({ text: 'Both', date: '2026-04-06', tags: ['#work', '#urgent'] });
+            await repo.create({ text: 'Other', date: '2026-04-06', tags: ['#personal'] });
+            const workOrUrgent = await repo.find({ tags: ['#work', '#urgent'] });
+            expect(workOrUrgent.length).toBe(3);
+            const all = await repo.find({ tags: [] });
+            expect(all.length).toBe(4);
+            expect(await repo.find({ tags: ['#nonexistent'] })).toEqual([]);
+        });
+
+        test('completed filter selects by completion state', async () => {
+            const repo = makeRepo();
+            const a = await repo.create({ text: 'Done', date: '2026-04-06' });
+            await repo.create({ text: 'Open', date: '2026-04-06' });
+            await repo.update(a.id, { completed: true });
+            const done = await repo.find({ completed: true });
+            expect(done.map(t => t.text)).toEqual(['Done']);
+            const open = await repo.find({ completed: false });
+            expect(open.map(t => t.text)).toEqual(['Open']);
+        });
+
+        test('includeDeleted appends the trash after the active set', async () => {
+            const repo = makeRepo();
+            await repo.create({ text: 'Active', date: '2026-04-06' });
+            const doomed = await repo.create({ text: 'Doomed', date: '2026-04-06' });
+            await repo.delete(doomed.id);
+            const results = await repo.find({ includeDeleted: true });
+            expect(results.map(t => t.text)).toEqual(['Active', 'Doomed']);
         });
     });
 
@@ -372,42 +384,6 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             await repo.delete(parent.id);
             const children = await repo.findChildren(parent.id);
             expect(children.length).toBe(1); // child still exists
-        });
-    });
-
-    describe('findByTags', () => {
-        test('returns all tasks when tags array is empty', async () => {
-            const repo = makeRepo();
-            await repo.create({ text: 'A', date: '2026-04-06', tags: ['#work'] });
-            await repo.create({ text: 'B', date: '2026-04-06', tags: [] });
-            const results = await repo.findByTags([]);
-            expect(results.length).toBe(2);
-        });
-
-        test('returns tasks containing the tag (single tag)', async () => {
-            const repo = makeRepo();
-            await repo.create({ text: 'Work task', date: '2026-04-06', tags: ['#work'] });
-            await repo.create({ text: 'Personal task', date: '2026-04-06', tags: ['#personal'] });
-            await repo.create({ text: 'Untagged', date: '2026-04-06', tags: [] });
-            const results = await repo.findByTags(['#work']);
-            expect(results.length).toBe(1);
-            expect(results[0]?.text).toBe('Work task');
-        });
-
-        test('uses OR semantics for multiple tags', async () => {
-            const repo = makeRepo();
-            await repo.create({ text: 'Work task', date: '2026-04-06', tags: ['#work'] });
-            await repo.create({ text: 'Urgent task', date: '2026-04-06', tags: ['#urgent'] });
-            await repo.create({ text: 'Both', date: '2026-04-06', tags: ['#work', '#urgent'] });
-            await repo.create({ text: 'Other', date: '2026-04-06', tags: ['#personal'] });
-            const results = await repo.findByTags(['#work', '#urgent']);
-            expect(results.length).toBe(3); // 'Work task', 'Urgent task', 'Both'
-        });
-
-        test('returns empty array when no tasks match', async () => {
-            const repo = makeRepo();
-            await repo.create({ text: 'Task', date: '2026-04-06', tags: ['#work'] });
-            expect(await repo.findByTags(['#nonexistent'])).toEqual([]);
         });
     });
 
@@ -529,8 +505,8 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
                     },
                 ]);
 
-                const all = await repo.findAll();
-                // findAll is the ACTIVE view: the soft-deleted '99' lives in the
+                const all = await repo.find();
+                // find() is the ACTIVE view: the soft-deleted '99' lives in the
                 // trash, which the next assertion checks.
                 expect(all.map(t => t.id)).toEqual([survivor.id]);
                 expect((await repo.findDeleted()).map(t => t.id)).toEqual(['99']);
@@ -575,7 +551,7 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
                 const repo = makeRepo();
                 await repo.create({ text: 'Doomed', date: '2026-04-06' });
                 await repo.replaceAll([]);
-                expect(await repo.findAll()).toEqual([]);
+                expect(await repo.find()).toEqual([]);
                 expect(await repo.findDeleted()).toEqual([]);
                 expect(await repo.count()).toBe(0);
             });

@@ -10,14 +10,17 @@
  * - Keep domain logic separate from data access
  */
 
-import type { CreateTaskInput, Task, UpdateTaskInput } from '@erledigen/shared';
+import type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 
 /**
  * Task repository interface
  */
 export interface TaskRepository {
-    findAll(): Promise<Task[]>;
-    findByDate(date: string): Promise<Task[]>;
+    /** The one generic selector (TaskFilter): active tasks ordered
+     *  date nulls-last, then date, then createdAt -- plus the trash
+     *  when includeDeleted. The rule-encoding finders stay named on
+     *  purpose (rollover candidates, instances-by-template, children). */
+    find(filter?: TaskFilter): Promise<Task[]>;
     findById(id: string): Promise<Task | null>;
     create(input: CreateTaskInput): Promise<Task>;
     /** Bulk create for additive imports: sequential ids, rows returned in
@@ -29,11 +32,8 @@ export interface TaskRepository {
     replaceAll(tasks: Task[]): Promise<void>;
     update(id: string, input: UpdateTaskInput): Promise<Task | null>;
     delete(id: string): Promise<boolean>;
-    findSomeday(): Promise<Task[]>;
-    findBySomedayList(listId: string): Promise<Task[]>;
     findByRecurringTaskId(recurringTaskId: string): Promise<Task[]>;
     findChildren(parentId: string): Promise<Task[]>;
-    findByTags(tags: string[]): Promise<Task[]>;
     forceDelete(id: string): Promise<boolean>;
     restore(id: string): Promise<Task | null>;
     findDeleted(maxAgeDays?: number): Promise<Task[]>;

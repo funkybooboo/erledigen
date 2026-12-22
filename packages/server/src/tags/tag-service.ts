@@ -15,12 +15,12 @@ export class TagService {
     constructor(private taskRepo: TaskRepository) {}
 
     async listTags(): Promise<string[]> {
-        const tasks = await this.taskRepo.findAll();
+        const tasks = await this.taskRepo.find();
         return [...new Set(tasks.flatMap(t => t.tags))].sort();
     }
 
     async listTagInfo(): Promise<TagInfoResult[]> {
-        const tasks = await this.taskRepo.findAll();
+        const tasks = await this.taskRepo.find();
         const counts = new Map<string, number>();
         for (const task of tasks) {
             for (const tag of task.tags) {
@@ -42,7 +42,7 @@ export class TagService {
     }
 
     async renameTag(from: string, to: string): Promise<number> {
-        const tasks = await this.taskRepo.findByTags([from]);
+        const tasks = await this.taskRepo.find({ tags: [from] });
         const changes = tasks.map(task => ({
             id: task.id,
             tags: task.tags.map(t => (t === from ? to : t)),
@@ -52,7 +52,7 @@ export class TagService {
 
     async mergeTags(sources: string[], target: string): Promise<number> {
         const sourceSet = new Set(sources);
-        const affected = await Promise.all(sources.map(s => this.taskRepo.findByTags([s])));
+        const affected = await Promise.all(sources.map(s => this.taskRepo.find({ tags: [s] })));
         const uniqueTasks = new Map(affected.flat().map(t => [t.id, t]));
 
         const changes: TagChange[] = [];
@@ -72,7 +72,7 @@ export class TagService {
      *  tags are derived from tasks, so deleting one means stripping it
      *  from all tasks -- there is no tag entity to destroy). */
     async deleteTag(name: string): Promise<number> {
-        const tasks = await this.taskRepo.findByTags([name]);
+        const tasks = await this.taskRepo.find({ tags: [name] });
         const changes = tasks.map(task => ({
             id: task.id,
             tags: task.tags.filter(t => t !== name),

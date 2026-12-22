@@ -7,7 +7,7 @@
  */
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
-import type { Clock, CreateTaskInput, Task, UpdateTaskInput } from '@erledigen/shared';
+import type { Clock, CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 import { PURGE_RETENTION_DAYS, TASK_DEFAULTS } from '@erledigen/shared';
 import { parseJsonColumn, toBoolean, toInteger } from '../platform/db/sqlite-mapping';
 import { SqlUpdate } from '../platform/db/sqlite-update';
@@ -78,14 +78,45 @@ export class SqliteTaskRepository implements TaskRepository {
         private readonly clock: Clock,
     ) {}
 
-    async findAll(): Promise<Task[]> {
-        return this.select(
-            'WHERE deleted_at IS NULL ORDER BY date IS NULL ASC, date ASC, created_at ASC',
-        );
-    }
-
-    async findByDate(date: string): Promise<Task[]> {
-        return this.select('WHERE deleted_at IS NULL AND date = ? ORDER BY created_at ASC', [date]);
+    /** The one generic selector (TaskFilter): one WHERE built from the
+     *  filter, the unified order (date nulls-last, date, createdAt). */
+    async find(filter?: TaskFilter): Promise<Task[]> {
+        const f = filter ?? {};
+        const where: string[] = ['deleted_at IS NULL'];
+        const params: SQLQueryBindings[] = [];
+        if (f.date !== undefined) {
+            where.push('date = ?');
+            params.push(f.date);
+        }
+        if (f.someday === true) where.push('date IS NULL');
+        if (f.somedayListId !== undefined) {
+            where.push('someday_list_id = ?');
+            params.push(f.somedayListId);
+        }
+        if (f.tags !== undefined && f.tags.length > 0) {
+            const placeholders = f.tags.map(() => '?').join(', ');
+            where.push(
+                `EXISTS (SELECT 1 FROM json_each(tasks.tags) WHERE json_each.value IN (${placeholders}))`,
+            );
+            params.push(...f.tags);
+        }
+        if (f.completed !== undefined) {
+            where.push('completed = ?');
+            params.push(toInteger(f.completed));
+        }
+        let sql = `WHERE ${where.join(' AND ')}`;
+        if (f.includeDeleted === true) {
+            // The trash rides along AFTER the active set (the old
+            // listTasks appended findDeleted's full result).
+            const active = this.select(
+                `${sql} ORDER BY date IS NULL ASC, date ASC, created_at ASC`,
+                params,
+            );
+            const deleted = await this.findDeleted();
+            return [...active, ...deleted];
+        }
+        sql += ' ORDER BY date IS NULL ASC, date ASC, created_at ASC';
+        return this.select(sql, params);
     }
 
     async findById(id: string): Promise<Task | null> {
@@ -374,17 +405,6 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.findById(id);
     }
 
-    async findSomeday(): Promise<Task[]> {
-        return this.select('WHERE deleted_at IS NULL AND date IS NULL ORDER BY created_at ASC');
-    }
-
-    async findBySomedayList(listId: string): Promise<Task[]> {
-        return this.select(
-            'WHERE deleted_at IS NULL AND someday_list_id = ? ORDER BY created_at ASC',
-            [listId],
-        );
-    }
-
     async findByRecurringTaskId(recurringTaskId: string): Promise<Task[]> {
         return this.select(
             'WHERE deleted_at IS NULL AND recurring_task_id = ? ORDER BY date ASC, created_at ASC',
@@ -396,21 +416,6 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.select('WHERE deleted_at IS NULL AND parent_id = ? ORDER BY created_at ASC', [
             parentId,
         ]);
-    }
-
-    async findByTags(tags: string[]): Promise<Task[]> {
-        if (tags.length === 0) return this.findAll();
-
-        const placeholders = tags.map(() => '?').join(', ');
-        return this.select(
-            `WHERE deleted_at IS NULL
-             AND EXISTS (
-                 SELECT 1 FROM json_each(tasks.tags)
-                 WHERE json_each.value IN (${placeholders})
-             )
-             ORDER BY created_at ASC`,
-            tags,
-        );
     }
 
     private select(where: string, params: SQLQueryBindings[] = []): Task[] {

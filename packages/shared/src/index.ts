@@ -190,7 +190,7 @@ export type {
     UpdateSomedayTabInput,
 } from './types/someday-tab';
 export { DEFAULT_SOMEDAY_TAB_ID } from './types/someday-tab';
-export type { CreateTaskInput, Task, UpdateTaskInput } from './types/task';
+export type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from './types/task';
 export {
     isValidTimeRange,
     isValidTimeString,
