@@ -343,7 +343,7 @@ test.describe('make routine (adopt from task detail)', () => {
         // state, and the disclosure disappears.
         await detail.getByRole('button', { name: 'Make routine' }).click();
         await expect(page.getByText('is now a routine')).toBeVisible({ timeout: 3000 });
-        await expect(detail.getByText('This is a routine task instance')).toBeVisible();
+        await expect(detail.getByText('This task belongs to a routine')).toBeVisible();
         await expect(detail.getByRole('button', { name: 'Make routine' })).toHaveCount(0);
 
         // The server holds the template (weekly, started today) and the

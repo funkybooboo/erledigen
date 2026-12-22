@@ -132,7 +132,7 @@ export class RoutineService {
             throw new NotFoundError(`Task with ID ${taskId} not found`);
         }
         if (task.routineId !== null) {
-            throw new ConflictError(`Task ${taskId} already belongs to a routine task`);
+            throw new ConflictError(`Task ${taskId} already belongs to a routine`);
         }
 
         // The schedule starts where the task already lives; a Someday

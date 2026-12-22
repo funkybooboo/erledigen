@@ -259,7 +259,7 @@ test.describe('the Notes modal -- a lens over every note', () => {
                 somedayTabs: [],
                 somedayLists: [],
                 projects: [],
-                routines: [],
+                recurringTasks: [],
                 userPreferences: prefs,
             }),
             headers: { 'Content-Type': 'text/plain' },
