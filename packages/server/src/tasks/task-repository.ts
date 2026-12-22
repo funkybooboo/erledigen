@@ -38,6 +38,11 @@ export interface TaskRepository {
     restore(id: string): Promise<Task | null>;
     findDeleted(maxAgeDays?: number): Promise<Task[]>;
     purgeDeleted(maxAgeDays?: number): Promise<number>;
+    /** Bulk tag rewrite (the TagService operations): one call applies
+     *  every change -- one transaction on SQLite, one pass in memory.
+     *  Rows that are missing or soft-deleted are skipped. Returns the
+     *  updated tasks, in input order. */
+    applyTagChanges(changes: Array<{ id: string; tags: string[] }>): Promise<Task[]>;
     /** Number of active (not soft-deleted) tasks. Used by the tasks_total
      *  gauge and the health endpoint (see ADR-005). */
     count(): Promise<number>;

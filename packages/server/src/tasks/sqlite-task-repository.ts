@@ -269,6 +269,32 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.findById(id);
     }
 
+    async applyTagChanges(changes: Array<{ id: string; tags: string[] }>): Promise<Task[]> {
+        if (changes.length === 0) return [];
+        const stmt = this.db.prepare(
+            'UPDATE tasks SET tags = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+        );
+        const changedIds: string[] = [];
+        this.db.transaction(() => {
+            for (const change of changes) {
+                const result = stmt.run(
+                    JSON.stringify(change.tags),
+                    this.clock.timestamp(),
+                    change.id,
+                );
+                if (result.changes > 0) changedIds.push(change.id);
+            }
+        });
+        // One query per changed row keeps the mapping honest (a tag
+        // rewrite never touches enough rows for N reads to matter).
+        const rows: Task[] = [];
+        for (const id of changedIds) {
+            const task = await this.findById(id);
+            if (task) rows.push(task);
+        }
+        return rows;
+    }
+
     async delete(id: string): Promise<boolean> {
         const now = this.clock.timestamp();
         const result = this.db

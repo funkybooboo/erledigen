@@ -130,6 +130,22 @@ export class InMemoryTaskRepository implements TaskRepository {
         return updated;
     }
 
+    async applyTagChanges(changes: Array<{ id: string; tags: string[] }>): Promise<Task[]> {
+        const updated: Task[] = [];
+        for (const change of changes) {
+            const existing = this.tasks.get(change.id);
+            if (!existing || existing.deletedAt !== null) continue;
+            const next: Task = {
+                ...existing,
+                tags: change.tags,
+                updatedAt: this.clock.timestamp(),
+            };
+            this.tasks.set(change.id, next);
+            updated.push(next);
+        }
+        return updated;
+    }
+
     async delete(id: string): Promise<boolean> {
         const existing = this.tasks.get(id);
         if (!existing) return false;

@@ -619,4 +619,47 @@ export function runTaskRepositoryContractTests(makeRepo: () => TaskRepository): 
             expect(await repo.rolloverTask('missing', '2026-09-05', '2026-09-04', 1)).toBeNull();
         });
     });
+
+    describe('applyTagChanges (the bulk tag rewrite)', () => {
+        test('rewrites tags on every listed task and returns them updated', async () => {
+            const repo = makeRepo();
+            const a = await repo.create({ text: 'A', date: '2026-09-01', tags: ['errand', 'p1'] });
+            const b = await repo.create({ text: 'B', date: '2026-09-02', tags: ['errand'] });
+            const untouched = await repo.create({ text: 'C', date: '2026-09-03', tags: ['keep'] });
+
+            const updated = await repo.applyTagChanges([
+                { id: a.id, tags: ['chore', 'p1'] },
+                { id: b.id, tags: ['chore'] },
+            ]);
+
+            expect(updated).toHaveLength(2);
+            expect((await repo.findById(a.id))?.tags).toEqual(['chore', 'p1']);
+            expect((await repo.findById(b.id))?.tags).toEqual(['chore']);
+            expect((await repo.findById(untouched.id))?.tags).toEqual(['keep']);
+        });
+
+        test('skips missing and soft-deleted rows', async () => {
+            const repo = makeRepo();
+            const active = await repo.create({ text: 'A', date: '2026-09-01', tags: ['x'] });
+            const deleted = await repo.create({ text: 'B', date: '2026-09-01', tags: ['x'] });
+            await repo.delete(deleted.id);
+
+            const updated = await repo.applyTagChanges([
+                { id: active.id, tags: ['y'] },
+                { id: deleted.id, tags: ['y'] },
+                { id: 'missing', tags: ['y'] },
+            ]);
+
+            expect(updated).toHaveLength(1);
+            expect(updated[0]?.tags).toEqual(['y']);
+            // The soft-deleted row keeps its old tags.
+            const stillDeleted = (await repo.findDeleted()).find(t => t.id === deleted.id);
+            expect(stillDeleted?.tags).toEqual(['x']);
+        });
+
+        test('an empty change list is a no-op', async () => {
+            const repo = makeRepo();
+            expect(await repo.applyTagChanges([])).toEqual([]);
+        });
+    });
 }
