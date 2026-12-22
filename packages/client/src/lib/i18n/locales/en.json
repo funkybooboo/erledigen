@@ -381,7 +381,18 @@
         "daysOfWeekAria": "Days of week",
         "anyDay": "any day",
         "onDayOfMonth": "On day of month",
-        "time": "Time"
+        "time": "Time",
+        "addTime": "Add a time",
+        "timesAria": "Times of day",
+        "until": "Until",
+        "onThe": "On the",
+        "ordinalFirst": "first",
+        "ordinalSecond": "second",
+        "ordinalThird": "third",
+        "ordinalFourth": "fourth",
+        "ordinalLast": "last",
+        "ordinalNone": "day of month",
+        "understood": "Understood schedule"
     },
     "heatmap": {
         "aria": "Completion heatmap: {count} completions in the last {weeks} weeks",
