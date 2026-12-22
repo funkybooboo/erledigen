@@ -12,6 +12,7 @@
     import { applyFilters } from '#lib/tasks/filters.ts';
     import { byPositionThenCreated, snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
     import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
+    import { startPanelResize } from '#lib/ui/panel-resize.ts';
     import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
     import TaskRow from './TaskRow.svelte';
     import InlineAddTask from './InlineAddTask.svelte';
@@ -70,45 +71,22 @@
 
     let isCollapsed = $derived(preferencesStore.someDayPanelWidth === 0);
 
-    // Drag-to-resize. Panel sits on the right edge of the layout, so dragging
-    // its left handle to the left grows the width (deltaX = startX - clientX).
-    const MIN_PANEL_WIDTH = 200;
-    const MAX_PANEL_WIDTH = 600;
-    const COLLAPSE_THRESHOLD = 120; // release below this -> snap shut
+    // Drag-to-resize: the extracted pointer machinery (ui/panel-resize.ts);
+    // the panel keeps only the width accessors it persists through.
     let isResizing = $state(false);
 
     function startResize(e: MouseEvent) {
-        e.preventDefault();
-        e.stopPropagation();
-        const startX = e.clientX;
-        const startWidth = preferencesStore.someDayPanelWidth;
         isResizing = true;
-        document.body.style.cursor = 'col-resize';
-        document.body.style.userSelect = 'none';
-
-        function onMouseMove(ev: MouseEvent) {
-            const deltaX = startX - ev.clientX;
-            const newWidth = Math.max(0, Math.min(MAX_PANEL_WIDTH, startWidth + deltaX));
-            // Live update only the local state; persist once on release.
-            preferencesStore.someDayPanelWidth = newWidth;
-        }
-
-        function onMouseUp() {
-            isResizing = false;
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-            const w = preferencesStore.someDayPanelWidth;
-            if (w < COLLAPSE_THRESHOLD) {
-                preferencesStore.setPanelWidth(0);
-            } else {
-                preferencesStore.setPanelWidth(Math.max(MIN_PANEL_WIDTH, w));
-            }
-        }
-
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
+        startPanelResize(e, {
+            getWidth: () => preferencesStore.someDayPanelWidth,
+            setLiveWidth: width => (preferencesStore.someDayPanelWidth = width),
+            // commitWidth runs exactly once, on release: the drag flag
+            // (the resizing CSS class) resets with it.
+            commitWidth: width => {
+                isResizing = false;
+                preferencesStore.setPanelWidth(width);
+            },
+        });
     }
 
     let filteredSomedayTasks = $derived(applyFilters(taskStore.somedayTasks, preferencesStore.activeFilters));
