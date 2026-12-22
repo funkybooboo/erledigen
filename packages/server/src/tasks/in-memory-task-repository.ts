@@ -1,4 +1,4 @@
-import type { Clock, CreateTaskInput, Task, UpdateTaskInput } from '@erledigen/shared';
+import type { Clock, CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 import { PURGE_RETENTION_DAYS, TASK_DEFAULTS } from '@erledigen/shared';
 import type { TaskRepository } from './task-repository';
 
@@ -6,10 +6,25 @@ export class InMemoryTaskRepository implements TaskRepository {
     private tasks: Map<string, Task> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
-    async findAll(): Promise<Task[]> {
-        return this.activeTasks().sort((a, b) => {
+    /** The one generic selector (TaskFilter) -- the unified order is
+     *  date nulls-last, then date, then createdAt (the previous
+     *  per-finder orders coincide with it on each finder's result). */
+    async find(filter?: TaskFilter): Promise<Task[]> {
+        const f = filter ?? {};
+        let tasks = this.activeTasks();
+        if (f.date !== undefined) tasks = tasks.filter(t => t.date === f.date);
+        if (f.someday === true) tasks = tasks.filter(t => t.date === null);
+        if (f.somedayListId !== undefined)
+            tasks = tasks.filter(t => t.somedayListId === f.somedayListId);
+        const wantedTags = f.tags;
+        if (wantedTags !== undefined && wantedTags.length > 0)
+            tasks = tasks.filter(t => wantedTags.some(tag => t.tags.includes(tag)));
+        if (f.completed !== undefined) tasks = tasks.filter(t => t.completed === f.completed);
+        if (f.includeDeleted === true) tasks = [...tasks, ...(await this.findDeleted())];
+
+        tasks.sort((a, b) => {
             if (a.date === null && b.date === null) return a.createdAt.localeCompare(b.createdAt);
             if (a.date === null) return 1;
             if (b.date === null) return -1;
@@ -17,40 +32,16 @@ export class InMemoryTaskRepository implements TaskRepository {
             if (dateCompare !== 0) return dateCompare;
             return a.createdAt.localeCompare(b.createdAt);
         });
-    }
-
-    async findByDate(date: string): Promise<Task[]> {
-        return this.activeTasks()
-            .filter(task => task.date === date)
-            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    }
-
-    async findSomeday(): Promise<Task[]> {
-        return this.activeTasks()
-            .filter(task => task.date === null)
-            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        return tasks;
     }
 
     async findByRecurringTaskId(recurringTaskId: string): Promise<Task[]> {
         return this.activeTasks().filter(task => task.recurringTaskId === recurringTaskId);
     }
 
-    async findBySomedayList(listId: string): Promise<Task[]> {
-        return this.activeTasks()
-            .filter(task => task.somedayListId === listId)
-            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    }
-
     async findChildren(parentId: string): Promise<Task[]> {
         return this.activeTasks()
             .filter(task => task.parentId === parentId)
-            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    }
-
-    async findByTags(tags: string[]): Promise<Task[]> {
-        if (tags.length === 0) return this.findAll();
-        return this.activeTasks()
-            .filter(task => tags.some(t => task.tags.includes(t)))
             .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     }
 
@@ -61,7 +52,7 @@ export class InMemoryTaskRepository implements TaskRepository {
     }
 
     async create(input: CreateTaskInput): Promise<Task> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = (++this.idCounter).toString();
 
         const task: Task = {
@@ -123,10 +114,26 @@ export class InMemoryTaskRepository implements TaskRepository {
         const updated: Task = {
             ...existing,
             ...input,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, updated);
+        return updated;
+    }
+
+    async applyTagChanges(changes: Array<{ id: string; tags: string[] }>): Promise<Task[]> {
+        const updated: Task[] = [];
+        for (const change of changes) {
+            const existing = this.tasks.get(change.id);
+            if (!existing || existing.deletedAt !== null) continue;
+            const next: Task = {
+                ...existing,
+                tags: change.tags,
+                updatedAt: this.clock.timestamp(),
+            };
+            this.tasks.set(change.id, next);
+            updated.push(next);
+        }
         return updated;
     }
 
@@ -137,8 +144,8 @@ export class InMemoryTaskRepository implements TaskRepository {
 
         const softDeleted: Task = {
             ...existing,
-            deletedAt: this.dateProvider.timestamp(),
-            updatedAt: this.dateProvider.timestamp(),
+            deletedAt: this.clock.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, softDeleted);
@@ -156,7 +163,7 @@ export class InMemoryTaskRepository implements TaskRepository {
         const restored: Task = {
             ...existing,
             deletedAt: null,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
 
         this.tasks.set(id, restored);
@@ -221,7 +228,7 @@ export class InMemoryTaskRepository implements TaskRepository {
             date: nextDate,
             originalScheduledDate,
             daysLate,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
         this.tasks.set(id, rolled);
         return { ...rolled };

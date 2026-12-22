@@ -1,5 +1,8 @@
 /**
- * UserPreferences API routes
+ * UserPreferences API routes -- the HTTP layer: parse, call the
+ * service, respond. No repository access (ADR-029). Preferences
+ * changes carry no WS event by design: each client applies its own
+ * saves locally; other clients pick changes up on their next read.
  */
 
 import type { Logger } from '@erledigen/shared';
@@ -12,20 +15,27 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
-import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
+import { parseBodyAs } from '../platform/http/validate';
+import type { UserPreferencesService } from '../preferences/user-preferences-service';
+
+/** Everything the preferences routes need, as one object (ADR-029). */
+export interface UserPreferencesRouteDeps {
+    preferencesService: UserPreferencesService;
+    logger: Logger;
+}
 
 export function registerUserPreferencesRoutes(
     server: HttpServer,
-    userPreferencesRepo: UserPreferencesRepository,
-    logger: Logger,
+    deps: UserPreferencesRouteDeps,
 ): void {
+    const { preferencesService, logger } = deps;
+
     // GET /api/preferences
     server.route(
         'GET',
         API_ROUTES.USER_PREFERENCES,
         withErrorHandling(async req => {
-            const prefs = await userPreferencesRepo.get();
+            const prefs = await preferencesService.get();
             return respondNegotiated(req, prefs, formatPreferencesAsText);
         }, logger),
     );
@@ -36,8 +46,8 @@ export function registerUserPreferencesRoutes(
         API_ROUTES.USER_PREFERENCES,
         withErrorHandling(async req => {
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateUserPreferencesSchema, raw) as UpdateUserPreferencesInput;
-            const prefs = await userPreferencesRepo.update(input);
+            const input: UpdateUserPreferencesInput = parseBodyAs(UpdateUserPreferencesSchema, raw);
+            const prefs = await preferencesService.update(input);
             return successResponse(prefs);
         }, logger),
     );

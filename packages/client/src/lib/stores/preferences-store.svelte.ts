@@ -19,7 +19,7 @@ import {
     normalizeActiveFilters,
     USER_PREFERENCES_DEFAULTS,
 } from '@erledigen/shared';
-import { PreferencesService } from '#lib/api/preferences-service.ts';
+
 import { container } from '#lib/app/container.ts';
 import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 import {
@@ -28,8 +28,6 @@ import {
     type ShortcutRegistry,
     sanitizeShortcutOverrides,
 } from '#lib/keyboard/keybindings.ts';
-
-const preferencesService = new PreferencesService(container.httpClient);
 
 /** The preference fields this store actually holds and can save or roll
  *  back: UserPreferences minus the fixed id/updatedAt and the vestigial
@@ -88,7 +86,7 @@ class PreferencesStore {
 
     get today(): string {
         void this.timezone;
-        return container.dateProvider.today();
+        return container.clock.today();
     }
 
     toggleTag(tag: string) {
@@ -122,7 +120,7 @@ class PreferencesStore {
 
     async load() {
         try {
-            const prefs = await preferencesService.get();
+            const prefs = await container.preferencesService.get();
             this.id = prefs.id;
             this.theme = prefs.theme;
             this.accent = prefs.accent ?? 'blue';
@@ -187,7 +185,7 @@ class PreferencesStore {
         Object.assign(this, partial);
 
         try {
-            const updated = await preferencesService.update(partial);
+            const updated = await container.preferencesService.update(partial);
             // The response carries every persisted field, including
             // someDayPanelCollapsed which this store does not hold; strip
             // it so only declared (reactive) fields are assigned.

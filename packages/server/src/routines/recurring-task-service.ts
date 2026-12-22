@@ -2,14 +2,18 @@ import type {
     AdoptTaskAsRecurringInput,
     AdoptTaskAsRecurringResult,
     Clock,
+    CreateRecurringTaskInput,
     CreateTaskInput,
+    RecurringTask,
     RecurringTaskStats,
     RecurringTaskStatsWithHistory,
     Task,
+    UpdateRecurringTaskInput,
 } from '@erledigen/shared';
 import {
     addDays,
     ConflictError,
+    GENERATE_HORIZON_DAYS,
     generateOccurrences,
     HABIT_HEATMAP_WINDOW_DAYS,
     NotFoundError,
@@ -23,12 +27,6 @@ export interface GeneratedForTemplate {
     recurringTaskId: string;
     tasks: Task[];
 }
-
-/** How far past the schedule start adopt generates instances. Matches
- *  the client's GENERATE_HORIZON_DAYS (recurringTaskStore) so the
- *  promote path materializes exactly as far as creating the habit
- *  through the Habits modal does; the day list extends beyond lazily. */
-const ADOPT_HORIZON_DAYS = 90;
 
 /** An occurrence with the fields streak math needs. */
 interface Occurrence {
@@ -46,8 +44,30 @@ export class RecurringTaskService {
     constructor(
         private recurringTaskRepo: RecurringTaskRepository,
         private taskRepo: TaskRepository,
-        private dateProvider: Clock,
+        private clock: Clock,
     ) {}
+
+    // -- plain CRUD (the uniform layering rule, ADR-029) --------
+
+    async listAll(): Promise<RecurringTask[]> {
+        return this.recurringTaskRepo.findAll();
+    }
+
+    async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
+        return this.recurringTaskRepo.create(input);
+    }
+
+    async getById(id: string): Promise<RecurringTask | null> {
+        return this.recurringTaskRepo.findById(id);
+    }
+
+    async update(id: string, input: UpdateRecurringTaskInput): Promise<RecurringTask | null> {
+        return this.recurringTaskRepo.update(id, input);
+    }
+
+    async delete(id: string): Promise<boolean> {
+        return this.recurringTaskRepo.delete(id);
+    }
 
     /**
      * Generate task instances for one template within a date range
@@ -117,7 +137,7 @@ export class RecurringTaskService {
 
         // The schedule starts where the task already lives; a Someday
         // task moves to today (it becomes today's instance).
-        const startDate = task.date ?? this.dateProvider.today();
+        const startDate = task.date ?? this.clock.today();
 
         // Conditional spreads, not direct assignment: with
         // exactOptionalPropertyTypes, `interval: input.interval` would
@@ -154,7 +174,7 @@ export class RecurringTaskService {
         const tasks = await this.generateInstances(
             rt.id,
             addDays(startDate, 1),
-            addDays(startDate, ADOPT_HORIZON_DAYS),
+            addDays(startDate, GENERATE_HORIZON_DAYS),
         );
 
         return { recurringTask: rt, task: stamped, tasks };
@@ -220,7 +240,7 @@ export class RecurringTaskService {
             .filter((o): o is Occurrence & { date: string } => o.date !== null)
             .sort((a, b) => a.date.localeCompare(b.date));
 
-        const today = this.dateProvider.today();
+        const today = this.clock.today();
         const past = occurrences.filter(o => o.date <= today);
 
         // Current streak: walk backward from the most recent occurrence on

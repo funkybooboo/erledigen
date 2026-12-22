@@ -27,3 +27,9 @@ export type UpdateSomedayTabInput = Partial<{
     position: number;
     projectTag: string | null;
 }>;
+
+/** The fixed id of the default Someday tab every install owns
+ *  (seeded by migration 013, undeletable). Dateless tasks with no
+ *  list render in it -- the "unlisted" bucket -- so parked work is
+ *  never invisible (USER-16). */
+export const DEFAULT_SOMEDAY_TAB_ID = 'default';

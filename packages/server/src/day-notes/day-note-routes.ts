@@ -1,9 +1,8 @@
 /**
  * DayNote API routes (v0.10.0): the paper calendar's margin.
  *
- * Plain upsert/delete-by-date persistence talks to the repository
- * directly -- there is no behavior beyond storage, so no service layer
- * (the HolidayService precedent only exists for its .ics parsing).
+ * The HTTP layer for day notes: parse, call the service, publish the
+ * event. No repository access (ADR-029).
  */
 
 import type { Logger } from '@erledigen/shared';
@@ -13,7 +12,7 @@ import {
     type UpsertDayNoteInput,
     type WsServerEventMap,
 } from '@erledigen/shared';
-import type { DayNoteRepository } from '../day-notes/day-note-repository';
+import type { DayNoteService } from '../day-notes/day-note-service';
 import { dayNoteDateParams, UpsertDayNoteSchema } from '../openapi/schemas/day-note';
 import type { EventBus } from '../platform/events/event-bus';
 import { notFoundError } from '../platform/http/error-handler';
@@ -26,20 +25,24 @@ import {
     withErrorHandling,
 } from '../platform/http/route-helpers';
 import type { HttpRequest } from '../platform/http/types';
-import { parseBody } from '../platform/http/validate';
+import { parseBodyAs } from '../platform/http/validate';
 
-export function registerDayNoteRoutes(
-    server: HttpServer,
-    dayNoteRepo: DayNoteRepository,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the day-note routes need, as one object (ADR-029). */
+export interface DayNoteRouteDeps {
+    dayNoteService: DayNoteService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerDayNoteRoutes(server: HttpServer, deps: DayNoteRouteDeps): void {
+    const { dayNoteService, eventBus, logger } = deps;
+
     // GET /api/day-notes -- every note, in date order
     server.route(
         'GET',
         API_ROUTES.DAY_NOTES,
         withErrorHandling(async req => {
-            const dayNotes = await dayNoteRepo.findAll();
+            const dayNotes = await dayNoteService.listAll();
             return respondNegotiated(req, dayNotes, formatDayNotesAsText);
         }, logger),
     );
@@ -50,7 +53,7 @@ export function registerDayNoteRoutes(
         API_ROUTES.DAY_NOTE_ROUTE_PATTERN,
         withErrorHandling(async req => {
             const date = requireDayNoteDate(req);
-            const dayNote = await dayNoteRepo.findByDate(date);
+            const dayNote = await dayNoteService.getByDate(date);
             if (!dayNote) throw notFoundError('Day note', date);
             return successResponse(dayNote);
         }, logger),
@@ -64,8 +67,8 @@ export function registerDayNoteRoutes(
             const date = requireDayNoteDate(req);
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpsertDayNoteSchema, raw) as UpsertDayNoteInput;
-            const { dayNote, created } = await dayNoteRepo.upsert(date, input);
+            const input: UpsertDayNoteInput = parseBodyAs(UpsertDayNoteSchema, raw);
+            const { dayNote, created } = await dayNoteService.upsert(date, input);
             eventBus.publish(
                 created ? 'dayNote:created' : 'dayNote:updated',
                 { dayNote },
@@ -82,7 +85,7 @@ export function registerDayNoteRoutes(
         withErrorHandling(async req => {
             const date = requireDayNoteDate(req);
             const originClientId = req.headers['x-client-id'];
-            const deleted = await dayNoteRepo.delete(date);
+            const deleted = await dayNoteService.delete(date);
             if (!deleted) throw notFoundError('Day note', date);
             eventBus.publish('dayNote:deleted', { date }, originClientId);
             return successResponse({ success: true });

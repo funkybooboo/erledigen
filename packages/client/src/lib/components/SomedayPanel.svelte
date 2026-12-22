@@ -12,8 +12,11 @@
     import { applyFilters } from '#lib/tasks/filters.ts';
     import { byPositionThenCreated, snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
     import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
+    import { startPanelResize } from '#lib/ui/panel-resize.ts';
+    import { createInlineNameForm } from '#lib/ui/inline-name-form.svelte.ts';
     import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
     import TaskRow from './TaskRow.svelte';
+    import TabStrip from '#lib/components/someday/tab-strip.svelte';
     import InlineAddTask from './InlineAddTask.svelte';
     import SectionHeader from './SectionHeader.svelte';
     import { Icon } from 'svelte-icons-pack';
@@ -40,16 +43,6 @@
         tabs.find(t => t.id === activeTabId) ?? tabs[0] ?? null,
     );
 
-    let showAddTabForm = $state(false);
-    let newTabName = $state('');
-    let newTabInput: HTMLInputElement | undefined = $state();
-    let editingTabId = $state<string | null>(null);
-    let editTabInput: HTMLInputElement | undefined = $state();
-
-    // With only the default tab, the tab strip shows no label: the area
-    // carries no title (the story's "no title shown").
-    let showTabLabels = $derived(tabs.length > 1 || tabs[0]?.id !== DEFAULT_SOMEDAY_TAB_ID);
-
     function switchTab(id: string): void {
         activeTabId = id;
     }
@@ -61,54 +54,29 @@
         activeTab ? lists.filter(l => l.tabId === activeTab.id) : [],
     );
 
-    let showAddListForm = $state(false);
-    let newListName = $state('');
-    let newListInput: HTMLInputElement | undefined = $state();
+    const newListForm = createInlineNameForm();
     let editingListId = $state<string | null>(null);
     let editListName = $state('');
     let editListInput: HTMLInputElement | undefined = $state();
 
     let isCollapsed = $derived(preferencesStore.someDayPanelWidth === 0);
 
-    // Drag-to-resize. Panel sits on the right edge of the layout, so dragging
-    // its left handle to the left grows the width (deltaX = startX - clientX).
-    const MIN_PANEL_WIDTH = 200;
-    const MAX_PANEL_WIDTH = 600;
-    const COLLAPSE_THRESHOLD = 120; // release below this -> snap shut
+    // Drag-to-resize: the extracted pointer machinery (ui/panel-resize.ts);
+    // the panel keeps only the width accessors it persists through.
     let isResizing = $state(false);
 
     function startResize(e: MouseEvent) {
-        e.preventDefault();
-        e.stopPropagation();
-        const startX = e.clientX;
-        const startWidth = preferencesStore.someDayPanelWidth;
         isResizing = true;
-        document.body.style.cursor = 'col-resize';
-        document.body.style.userSelect = 'none';
-
-        function onMouseMove(ev: MouseEvent) {
-            const deltaX = startX - ev.clientX;
-            const newWidth = Math.max(0, Math.min(MAX_PANEL_WIDTH, startWidth + deltaX));
-            // Live update only the local state; persist once on release.
-            preferencesStore.someDayPanelWidth = newWidth;
-        }
-
-        function onMouseUp() {
-            isResizing = false;
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-            const w = preferencesStore.someDayPanelWidth;
-            if (w < COLLAPSE_THRESHOLD) {
-                preferencesStore.setPanelWidth(0);
-            } else {
-                preferencesStore.setPanelWidth(Math.max(MIN_PANEL_WIDTH, w));
-            }
-        }
-
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
+        startPanelResize(e, {
+            getWidth: () => preferencesStore.someDayPanelWidth,
+            setLiveWidth: width => (preferencesStore.someDayPanelWidth = width),
+            // commitWidth runs exactly once, on release: the drag flag
+            // (the resizing CSS class) resets with it.
+            commitWidth: width => {
+                isResizing = false;
+                preferencesStore.setPanelWidth(width);
+            },
+        });
     }
 
     let filteredSomedayTasks = $derived(applyFilters(taskStore.somedayTasks, preferencesStore.activeFilters));
@@ -156,17 +124,6 @@
     // Newly created rows flash for 600ms (shared helper).
     let newlyCreated = createNewlyCreatedTracker();
 
-    $effect(() => {
-        if (showAddTabForm && newTabInput) newTabInput.focus();
-    });
-
-    $effect(() => {
-        if (showAddListForm && newListInput) newListInput.focus();
-    });
-
-    $effect(() => {
-        if (editingTabId && editTabInput) editTabInput.focus();
-    });
 
     $effect(() => {
         if (editingListId && editListInput) editListInput.focus();
@@ -206,59 +163,9 @@
 
     // --- tabs CRUD --------------------------------------------------------
 
-    async function submitNewTab() {
-        const name = newTabName.trim();
-        if (!name) return;
-        const created = await somedayTabStore.create({ name, position: tabs.length });
-        if (!created) {
-            // The form stays open; say why (USER-12: errors are announced).
-            notificationStore.push(i18nStore.t('someday.createTabFailed'), { kind: 'error' });
-            return;
-        }
-        newTabName = '';
-        showAddTabForm = false;
-        activeTabId = created.id;
-    }
-
-    function cancelNewTab() {
-        newTabName = '';
-        showAddTabForm = false;
-    }
-
-    function handleNewTabKeydown(e: KeyboardEvent) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            submitNewTab();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            cancelNewTab();
-        }
-    }
-
-    async function commitRenameTab(tab: SomedayTab, name: string) {
-        if (!name) return;
-        const updated = await somedayTabStore.update(tab.id, { name });
-        if (!updated) {
-            notificationStore.push(i18nStore.t('someday.renameFailed'), { kind: 'error' });
-            return; // keep the editor open with the text
-        }
-        editingTabId = null;
-    }
-
-    function cancelRenameTab() {
-        editingTabId = null;
-    }
-
-    function handleRenameTabKeydown(e: KeyboardEvent, tab: SomedayTab) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            void commitRenameTab(tab, (e.currentTarget as HTMLInputElement).value.trim());
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            cancelRenameTab();
-        }
-    }
-
+    /** The strip's delete affordance: confirm, then cascade the lists
+     *  and their tasks (the tasks and lists go one by one -- same debt
+     *  as list delete, N HTTP round-trips), then reset the selection. */
     async function handleDeleteTab(tab: SomedayTab) {
         const tabLists = lists.filter(l => l.tabId === tab.id);
         const taskCount = tabLists.reduce((sum, l) => sum + listTasks(l).length, 0);
@@ -272,8 +179,6 @@
                 : i18nStore.t('someday.deleteTabConfirmEmpty', { name: tab.name });
         if (!(await uiStore.confirm(msg))) return;
 
-        // KNOWN ROUGH EDGE (same debt as list delete): the tasks and
-        // lists go one by one, so a tab delete costs N HTTP round-trips.
         for (const list of tabLists) {
             for (const task of [...listTasks(list)]) {
                 await taskStore.remove(task.id);
@@ -286,35 +191,32 @@
 
     // --- lists CRUD -------------------------------------------------------
 
-    async function submitNewList() {
-        const name = newListName.trim();
-        if (!name || activeTab === null) return;
-        const created = await somedayListStore.create({
-            tabId: activeTab.id,
-            name,
-            position: lists.length,
-        });
-        if (!created) {
-            notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
-            return;
-        }
-        newListName = '';
-        showAddListForm = false;
-    }
-
-    function cancelNewList() {
-        newListName = '';
-        showAddListForm = false;
-    }
-
+    // The add-list form's keydown wiring (per-surface: the helper owns
+    // open/value/focus, the caller owns Enter/Escape).
     function handleNewListKeydown(e: KeyboardEvent) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            submitNewList();
+            void submitNewList();
         } else if (e.key === 'Escape') {
             e.preventDefault();
-            cancelNewList();
+            newListForm.cancel();
         }
+    }
+
+    async function submitNewList(): Promise<void> {
+        if (activeTab === null) return;
+        await newListForm.commit(async name => {
+            const created = await somedayListStore.create({
+                tabId: activeTab.id,
+                name,
+                position: lists.length,
+            });
+            if (!created) {
+                notificationStore.push(i18nStore.t('someday.createListFailed'), { kind: 'error' });
+                return false;
+            }
+            return true;
+        });
     }
 
     function startRenameList(list: SomedayList) {
@@ -419,23 +321,23 @@
         >
             <div class="panel-header">
                 <div class="panel-actions">
-                    {#if showAddListForm}
+                    {#if newListForm.open}
                         <div class="new-list-form">
                             <input
-                                bind:this={newListInput}
-                                bind:value={newListName}
+                                bind:this={newListForm.input}
+                                bind:value={newListForm.text}
                                 class="new-list-input"
                                 placeholder={i18nStore.t('someday.listNamePlaceholder')}
                                 aria-label={i18nStore.t('someday.newListName')}
                                 onkeydown={handleNewListKeydown}
-                                onblur={() => { if (!newListName.trim()) cancelNewList(); }}
+                                onblur={() => { if (!newListForm.value.trim()) newListForm.cancel(); }}
                             />
                             <button class="icon-btn" onclick={submitNewList} use:tooltip={{ label: i18nStore.t('someday.createList') }} aria-label={i18nStore.t('someday.createList')}>
                                 <Icon src={LuCheck} size={14} />
                             </button>
                         </div>
                     {:else}
-                        <button class="add-list-btn" onclick={() => (showAddListForm = true)} use:tooltip={{ label: i18nStore.t('someday.addList') }} aria-label={i18nStore.t('someday.addList')}>
+                        <button class="add-list-btn" onclick={() => newListForm.begin()} use:tooltip={{ label: i18nStore.t('someday.addList') }} aria-label={i18nStore.t('someday.addList')}>
                             {i18nStore.t('someday.addListVisible')}
                         </button>
                     {/if}
@@ -451,64 +353,12 @@
                 </div>
             </div>
 
-            <div class="tab-strip" role="group" aria-label={i18nStore.t('someday.tabsRegion')}>
-                {#each tabs as tab (tab.id)}
-                    {@const isActive = activeTab?.id === tab.id}
-                    {#if editingTabId === tab.id}
-                        <input
-                            bind:this={editTabInput}
-                            class="tab-rename-input"
-                            value={tab.name}
-                            aria-label={i18nStore.t('someday.renameTab')}
-                            onkeydown={(e) => handleRenameTabKeydown(e, tab)}
-                            onblur={() => cancelRenameTab()}
-                        />
-                    {:else}
-                        <div class="tab-chip" class:active={isActive}>
-                            <button
-                                class="tab-btn"
-                                class:hidden-label={!showTabLabels}
-                                aria-current={isActive ? 'page' : undefined}
-                                onclick={() => switchTab(tab.id)}
-                            >
-                                {tab.name}
-                            </button>
-                            {#if isActive}
-                                <div class="tab-actions">
-                                    <button class="icon-btn" onclick={() => (editingTabId = tab.id)} use:tooltip={{ label: i18nStore.t('someday.renameTab') }} aria-label={i18nStore.t('someday.renameTab')}>
-                                        <Icon src={LuPencil} size={11} />
-                                    </button>
-                                    {#if tab.id !== DEFAULT_SOMEDAY_TAB_ID}
-                                        <button class="icon-btn icon-btn-danger" onclick={() => handleDeleteTab(tab)} use:tooltip={{ label: i18nStore.t('someday.deleteTab') }} aria-label={i18nStore.t('someday.deleteTab')}>
-                                            <Icon src={LuTrash2} size={11} />
-                                        </button>
-                                    {/if}
-                                </div>
-                            {/if}
-                        </div>
-                    {/if}
-                {/each}
-                {#if showAddTabForm}
-                    <div class="new-tab-form">
-                        <input
-                            bind:this={newTabInput}
-                            bind:value={newTabName}
-                            class="new-tab-input"
-                            placeholder={i18nStore.t('someday.tabNamePlaceholder')}
-                            aria-label={i18nStore.t('someday.newTabName')}
-                            onkeydown={handleNewTabKeydown}
-                            onblur={() => { if (!newTabName.trim()) cancelNewTab(); }}
-                        />
-                        <button class="icon-btn" onclick={submitNewTab} use:tooltip={{ label: i18nStore.t('someday.createTab') }} aria-label={i18nStore.t('someday.createTab')}>
-                            <Icon src={LuCheck} size={12} />
-                        </button>
-                    </div>
-                {:else}
-                    <button class="add-tab-btn" onclick={() => (showAddTabForm = true)} use:tooltip={{ label: i18nStore.t('someday.addTab') }} aria-label={i18nStore.t('someday.addTab')}>
-                        +
-                    </button>
-                {/if}
-            </div>
+            <TabStrip
+                {activeTab}
+                onSelect={switchTab}
+                onTabCreated={tab => (activeTabId = tab.id)}
+                onDeleteTab={tab => void handleDeleteTab(tab)}
+            />
 
             <div class="groups-container" role="list" aria-label={i18nStore.t('someday.listsRegion')}>
                 {#each activeTabLists as list (list.id)}
@@ -782,105 +632,6 @@
 
     .new-list-input::placeholder {
         color: var(--color-text-muted);
-    }
-
-    /* Tabs: a quiet strip under the header row. */
-    .tab-strip {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 0 12px 8px;
-        border-bottom: 1px solid var(--color-border);
-        flex-wrap: wrap;
-    }
-
-    .tab-chip {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-    }
-
-    .tab-btn {
-        background: none;
-        border: none;
-        font-size: 12px;
-        color: var(--color-text-secondary);
-        cursor: pointer;
-        padding: 3px 8px;
-        border-radius: 4px;
-        transition: color 0.15s, background-color 0.15s;
-        white-space: nowrap;
-    }
-
-    .tab-btn:hover {
-        color: var(--color-text);
-        background: var(--color-surface-hover);
-    }
-
-    .tab-chip .tab-btn[aria-current='page'] {
-        color: var(--color-text);
-        background: color-mix(in oklab, var(--color-accent) 14%, transparent);
-        font-weight: 600;
-    }
-
-    /* The lone default tab carries no visible label (the area has no
-       title -- USER-16); the active state keeps it findable. */
-    .tab-btn.hidden-label {
-        font-size: 0;
-        padding-inline: 8px;
-    }
-
-    .tab-btn.hidden-label::before {
-        content: '\2022';
-        font-size: 14px;
-        line-height: 1;
-    }
-
-    .tab-actions {
-        display: flex;
-        align-items: center;
-        gap: 1px;
-        opacity: 0;
-        transition: opacity 0.15s;
-    }
-
-    .tab-chip:hover .tab-actions,
-    .tab-actions:focus-within {
-        opacity: 1;
-    }
-
-    .tab-rename-input,
-    .new-tab-input {
-        font-size: 12px;
-        padding: 2px 6px;
-        border: 1px solid var(--color-accent);
-        border-radius: 4px;
-        outline: none;
-        background: var(--color-surface);
-        color: var(--color-text);
-        width: 100px;
-    }
-
-    .new-tab-form {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-    }
-
-    .add-tab-btn {
-        background: none;
-        border: none;
-        font-size: 14px;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        padding: 1px 8px;
-        border-radius: 4px;
-        transition: color 0.15s, background-color 0.15s;
-    }
-
-    .add-tab-btn:hover {
-        color: var(--color-text);
-        background: var(--color-surface-hover);
     }
 
     .icon-btn {

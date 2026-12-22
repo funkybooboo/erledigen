@@ -96,6 +96,9 @@ export class BunHttpServer implements HttpServer {
 
     async start(port: number): Promise<void> {
         const cm = this.connectionManager;
+        // Captured for the Bun.serve websocket handlers: object-literal
+        // methods do not carry this instance's `this`.
+        const logger = this.logger;
 
         if (cm) {
             this.server = Bun.serve({
@@ -116,7 +119,25 @@ export class BunHttpServer implements HttpServer {
                         ws: Bun.ServerWebSocket<{ clientId: string }>,
                         message: string | Buffer,
                     ) {
-                        cm.handleMessage(ws.data.clientId, message);
+                        // Inbound client frames: parsed and classified at
+                        // the edge. The app's only client message is the
+                        // 30s keepalive -- the receive itself resets idle
+                        // timers (Bun's and any proxy's), and no reply is
+                        // expected; anything else is logged, never silently
+                        // swallowed (there are no server-reactive client
+                        // messages today -- mutations ride HTTP).
+                        try {
+                            const data = JSON.parse(String(message)) as { type?: unknown };
+                            if (data.type === 'ws:ping') return;
+                            logger?.debug('Unhandled WebSocket message', {
+                                clientId: ws.data.clientId,
+                                type: typeof data.type === 'string' ? data.type : 'malformed',
+                            });
+                        } catch {
+                            logger?.warn('Malformed WebSocket frame dropped', {
+                                clientId: ws.data.clientId,
+                            });
+                        }
                     },
                     close(ws: Bun.ServerWebSocket<{ clientId: string }>) {
                         cm.remove(ws.data.clientId);

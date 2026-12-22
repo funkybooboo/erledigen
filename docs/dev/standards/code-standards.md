@@ -75,6 +75,17 @@ function handleError(error: unknown): string {
 
 ## Svelte-Specific Standards
 
+### Component Decomposition
+
+**Rule**: A modal or panel owns the shell; each domain inside it is
+its own component (the DEV-13 pattern: the Settings modal is a shell
+rendering tags/holidays/transfer/shortcuts panels from
+`components/settings/`). Extracted machinery lives in named modules
+(`ui/panel-resize.ts`, `tasks/completion-flash.svelte.ts`) rather
+than inline script blocks. No hard line budget -- the split is the
+discipline: a new domain in a modal gets a new panel, not another
+hundred lines in the shell.
+
 ### Component Props Typing
 
 **Rule**: Component props must have explicit TypeScript types.

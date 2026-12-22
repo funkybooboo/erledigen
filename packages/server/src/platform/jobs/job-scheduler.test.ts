@@ -8,7 +8,7 @@ import { JobScheduler } from './job-scheduler';
 function makeScheduler() {
     const queue = new InMemoryJobQueue(new NativeClock());
     const prefs = new InMemoryUserPreferencesRepository(new NativeClock());
-    const dateProvider = new NativeClock();
+    const clock = new NativeClock();
     const lines: string[] = [];
     const logger = {
         debug: (m: string) => lines.push(m),
@@ -16,8 +16,8 @@ function makeScheduler() {
         warn: (m: string) => lines.push(m),
         error: (m: string) => lines.push(m),
     };
-    const scheduler = new JobScheduler(queue, prefs, dateProvider, logger);
-    return { queue, prefs, dateProvider, scheduler, logLines: lines };
+    const scheduler = new JobScheduler(queue, prefs, clock, logger);
+    return { queue, prefs, clock, scheduler, logLines: lines };
 }
 
 /** All queued (not yet due) jobs of a type. getPending() only returns jobs
@@ -49,8 +49,8 @@ describe('./', () => {
     });
 
     it('does not double-schedule when today already ran', async () => {
-        const { queue, scheduler, dateProvider } = makeScheduler();
-        const today = dateProvider.today();
+        const { queue, scheduler, clock } = makeScheduler();
+        const today = clock.today();
         const ran = await queue.schedule('rollover', { date: today }, new Date(Date.now() - 1000));
         await queue.markRunning(ran.id);
         await queue.markCompleted(ran.id);

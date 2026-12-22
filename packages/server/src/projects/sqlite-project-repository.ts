@@ -44,7 +44,7 @@ function mapProjectRow(row: ProjectRow): Project {
 export class SqliteProjectRepository implements ProjectRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<Project[]> {
@@ -75,7 +75,7 @@ export class SqliteProjectRepository implements ProjectRepository {
                 input.startDate ?? null,
                 input.dueDate ?? null,
                 input.hillPosition ?? 0,
-                this.dateProvider.timestamp(),
+                this.clock.timestamp(),
                 null,
             );
 

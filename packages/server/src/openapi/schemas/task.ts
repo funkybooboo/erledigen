@@ -2,10 +2,17 @@
  * Task entity schemas -- used for both OpenAPI documentation and request validation.
  */
 
+import type { Task } from '@erledigen/shared';
 import { TASK_CONSTRAINTS } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
 import { HhMmTime } from './common';
+import type { SchemaEquals } from './schema-parity';
+
+// Compile-time parity (schema-parity.ts): the schemas below must prove
+// their relation to the shared types -- entity output is exactly the
+// shared entity; public inputs cover every shared field. Drift fails
+// the build here, not a test run.
 
 const ReminderSchema = z
     .object({
@@ -47,9 +54,13 @@ export const TaskSchema = registry.register(
                 description: 'HH:MM format; null = all-day or open-ended',
             }),
             reminder: ReminderSchema.nullable(),
+            deletedAt: z.string().nullable(),
         })
         .openapi('Task'),
 );
+
+// Parity proof: the schema's output IS the shared Task type.
+export const _taskParity: SchemaEquals<typeof TaskSchema, Task> = true;
 
 export const CreateTaskSchema = registry.register(
     'CreateTaskInput',

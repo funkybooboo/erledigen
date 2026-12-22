@@ -15,12 +15,13 @@ import {
     describeRecurrence,
     extractDatePhrase,
     extractInlineTags,
+    GENERATE_HORIZON_DAYS,
     parseRecurrence,
 } from '@erledigen/shared';
 import { container } from '#lib/app/container.ts';
 import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
 import { recurrencePhrases } from '#lib/i18n/recurrence-phrases.ts';
-import { GENERATE_HORIZON_DAYS, recurringTaskStore, taskStore } from '#lib/stores/index.ts';
+import { recurringTaskStore, taskStore } from '#lib/stores/index.ts';
 
 interface CreateFromTextOptions {
     /** Schedule date for a plain task (empty string = Someday) and the
@@ -61,7 +62,7 @@ export async function createFromText(
 
     const parsed = parseRecurrence(text);
     if (parsed) {
-        const startDate = options.date || container.dateProvider.today();
+        const startDate = options.date || container.clock.today();
         // Habits wear #tags too (USER-17: a project's routines carry the
         // project tag) -- the same inline-tag extraction the plain-task
         // path applies.
@@ -94,7 +95,7 @@ export async function createFromText(
     // text "buy milk", date tomorrow, tags [work, p1]. The typed phrase wins
     // over the surface's default date (the user typed it deliberately);
     // a Someday input (date: "") with a phrase schedules the task.
-    const datePhrase = extractDatePhrase(text, container.dateProvider.today());
+    const datePhrase = extractDatePhrase(text, container.clock.today());
     const stripped = datePhrase ? datePhrase.rest : text;
     const inlineTags = extractInlineTags(stripped);
 

@@ -40,8 +40,8 @@ export function registerAllRoutes(server: HttpServer, container: Container): voi
     const statusDeps: ServerStatusDeps = {
         version: container.config.get('APP_VERSION', APP_VERSION),
         startedAt: container.startedAt,
-        storageAdapter: container.storageAdapter,
-        sqliteConnection: container.storageAdapter === 'sqlite' ? container.sqliteConnection : null,
+        storageBackend: container.storageBackend,
+        sqliteConnection: container.storageBackend === 'sqlite' ? container.sqliteConnection : null,
         connectionManager: container.connectionManager,
         taskRepository: container.taskRepository,
         jobQueue: container.jobQueue,
@@ -53,36 +53,56 @@ export function registerAllRoutes(server: HttpServer, container: Container): voi
     // The metrics endpoint only exists when collection is on; a disabled
     // endpoint 404s instead of serving an empty payload (see ADR-005).
     if (container.metricsEnabled) {
-        registerMetricsRoutes(server, container.metricsAdapter, statusDeps);
+        registerMetricsRoutes(server, container.metrics, statusDeps);
     }
-    registerTaskRoutes(
-        server,
-        container.taskRepository,
-        container.taskService,
-        container.eventBus,
+    registerTaskRoutes(server, {
+        taskService: container.taskService,
+        eventBus: container.eventBus,
         logger,
-        container.recurringTaskService,
-    );
-    registerSomedayTabRoutes(server, container.somedayTabRepository, container.eventBus, logger);
-    registerSomedayListRoutes(server, container.somedayListRepository, container.eventBus, logger);
-    registerHolidayRoutes(
-        server,
-        container.holidayRepository,
-        container.holidayService,
-        container.eventBus,
+    });
+    registerSomedayTabRoutes(server, {
+        somedayTabService: container.somedayTabService,
+        eventBus: container.eventBus,
         logger,
-    );
-    registerDayNoteRoutes(server, container.dayNoteRepository, container.eventBus, logger);
-    registerProjectRoutes(server, container.projectRepository, container.eventBus, logger);
-    registerRecurringTaskRoutes(
-        server,
-        container.recurringTaskRepository,
-        container.recurringTaskService,
-        container.eventBus,
+    });
+    registerSomedayListRoutes(server, {
+        somedayListService: container.somedayListService,
+        eventBus: container.eventBus,
         logger,
-    );
-    registerTagRoutes(server, container.tagService, container.eventBus, logger);
-    registerUserPreferencesRoutes(server, container.userPreferencesRepository, logger);
-    registerExportRoutes(server, container.exportService, logger);
-    registerImportRoutes(server, container.importService, container.eventBus, logger);
+    });
+    registerHolidayRoutes(server, {
+        holidayService: container.holidayService,
+        eventBus: container.eventBus,
+        logger,
+    });
+    registerDayNoteRoutes(server, {
+        dayNoteService: container.dayNoteService,
+        eventBus: container.eventBus,
+        logger,
+    });
+    registerProjectRoutes(server, {
+        projectService: container.projectService,
+        eventBus: container.eventBus,
+        logger,
+    });
+    registerRecurringTaskRoutes(server, {
+        recurringTaskService: container.recurringTaskService,
+        eventBus: container.eventBus,
+        logger,
+    });
+    registerTagRoutes(server, {
+        tagService: container.tagService,
+        eventBus: container.eventBus,
+        logger,
+    });
+    registerUserPreferencesRoutes(server, {
+        preferencesService: container.userPreferencesService,
+        logger,
+    });
+    registerExportRoutes(server, { exportService: container.exportService, logger });
+    registerImportRoutes(server, {
+        importService: container.importService,
+        eventBus: container.eventBus,
+        logger,
+    });
 }

@@ -3,9 +3,7 @@ import { container } from './container';
 import { createRateLimiterGuard } from './platform/http/rate-limiter';
 import { createSecurityHeadersMiddleware } from './platform/http/security-headers';
 import { registerJobHandlers } from './platform/jobs/job-handlers';
-import { JobScheduler } from './platform/jobs/job-scheduler';
 import { registerAllRoutes } from './routes';
-import { RolloverService } from './tasks/rollover-service';
 
 const PORT = container.config.getNumber('PORT', 4000);
 const NODE_ENV = container.config.get('NODE_ENV', 'production');
@@ -18,7 +16,7 @@ const logger = container.logger;
 // database and runs pending migrations (see ADR-003) so a schema failure
 // aborts startup instead of surfacing on the first request.
 container.initStorage();
-logger.info('Storage initialized', { adapter: container.storageAdapter });
+logger.info('Storage initialized', { adapter: container.storageBackend });
 
 // Wire up WebSocket support
 server.setConnectionManager(container.connectionManager);
@@ -37,22 +35,19 @@ registerAllRoutes(server, container);
 // Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
 // work (catching up runs missed while the server was down), then start the
 // poll loop.
-const rolloverService = new RolloverService(container.taskRepository, container.dateProvider);
-const jobScheduler = new JobScheduler(
-    container.jobQueue,
-    container.userPreferencesRepository,
-    container.dateProvider,
-    container.logger,
-);
+// Background jobs (v0.8.0, ADR-002): register handlers, schedule recurring
+// work (catching up runs missed while the server was down), then start
+// the poll loop. The scheduler and rollover service are container-born
+// (ADR-029); the bootstrap only orchestrates.
 registerJobHandlers(container.jobRunner, {
-    rolloverService,
+    rolloverService: container.rolloverService,
     taskRepository: container.taskRepository,
-    scheduler: jobScheduler,
-    dateProvider: container.dateProvider,
+    scheduler: container.jobScheduler,
+    clock: container.clock,
     logger: container.logger,
 });
-await jobScheduler.ensureRolloverScheduled();
-await jobScheduler.ensurePurgeScheduled();
+await container.jobScheduler.ensureRolloverScheduled();
+await container.jobScheduler.ensurePurgeScheduled();
 await container.jobRunner.start();
 
 await server.start(PORT);
@@ -75,7 +70,7 @@ async function shutdown(signal: NodeJS.Signals): Promise<void> {
     try {
         await container.jobRunner.stop(); // finish the in-flight job; start none
         await server.stop(); // stop accepting, drain, close WebSockets
-        if (container.storageAdapter === 'sqlite') {
+        if (container.storageBackend === 'sqlite') {
             container.sqliteConnection.close();
             logger.info('Storage closed');
         }

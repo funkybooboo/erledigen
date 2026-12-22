@@ -32,7 +32,7 @@ function mapHolidayRow(row: HolidayRow): Holiday {
 export class SqliteHolidayRepository implements HolidayRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async findAll(): Promise<Holiday[]> {
@@ -58,7 +58,7 @@ export class SqliteHolidayRepository implements HolidayRepository {
                 VALUES (?, ?, ?, ?)
                 `,
             )
-            .run(id, input.name, input.date, this.dateProvider.timestamp());
+            .run(id, input.name, input.date, this.clock.timestamp());
 
         const created = await this.findById(id);
         if (created === null) {

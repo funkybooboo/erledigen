@@ -18,15 +18,15 @@ import { InMemoryTaskRepository } from '../tasks/in-memory-task-repository';
 import { ExportService } from './export-service';
 
 function makeService() {
-    const dateProvider = new NativeClock();
-    const taskRepo = new InMemoryTaskRepository(dateProvider);
-    const somedayTabRepo = new InMemorySomedayTabRepository(dateProvider);
-    const somedayListRepo = new InMemorySomedayListRepository(dateProvider);
-    const projectRepo = new InMemoryProjectRepository(dateProvider);
-    const recurringTaskRepo = new InMemoryRecurringTaskRepository(dateProvider);
-    const holidayRepo = new InMemoryHolidayRepository(dateProvider);
-    const dayNoteRepo = new InMemoryDayNoteRepository(dateProvider);
-    const preferencesRepo = new InMemoryUserPreferencesRepository(dateProvider);
+    const clock = new NativeClock();
+    const taskRepo = new InMemoryTaskRepository(clock);
+    const somedayTabRepo = new InMemorySomedayTabRepository(clock);
+    const somedayListRepo = new InMemorySomedayListRepository(clock);
+    const projectRepo = new InMemoryProjectRepository(clock);
+    const recurringTaskRepo = new InMemoryRecurringTaskRepository(clock);
+    const holidayRepo = new InMemoryHolidayRepository(clock);
+    const dayNoteRepo = new InMemoryDayNoteRepository(clock);
+    const preferencesRepo = new InMemoryUserPreferencesRepository(clock);
     const service = new ExportService(
         taskRepo,
         somedayTabRepo,
@@ -36,7 +36,7 @@ function makeService() {
         holidayRepo,
         dayNoteRepo,
         preferencesRepo,
-        dateProvider,
+        clock,
     );
     return { service, taskRepo, somedayTabRepo, somedayListRepo, projectRepo, recurringTaskRepo };
 }

@@ -21,7 +21,7 @@ interface ExportDownload {
 export class ExportService {
     constructor(
         private readonly http: HttpClient,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
     async export(format: ExportFormat): Promise<ExportDownload> {
@@ -30,7 +30,7 @@ export class ExportService {
         return {
             text,
             contentType: meta.contentType,
-            filename: `erledigen-export-${this.dateProvider.today()}.${meta.extension}`,
+            filename: `erledigen-export-${this.clock.today()}.${meta.extension}`,
         };
     }
 }

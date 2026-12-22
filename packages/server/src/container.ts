@@ -1,14 +1,11 @@
 /**
- * Dependency injection container for server
+ * Dependency injection container for the server (ADR-029: all wiring
+ * is born here, exactly one place).
  *
- * This is where we wire up all our dependencies (adapters).
- * The container uses lazy initialization - dependencies are created
- * only when first accessed.
- *
- * This pattern makes it trivial to swap implementations:
- * - Change one line here to switch from Bun -> Express
- * - Change one line here to switch from process.env -> file config
- * - Business logic stays completely unchanged
+ * Every dependency is a lazy getter over a private nullable field --
+ * `return (this.#x ??= new ...)` -- created on first access and
+ * shared thereafter. Swapping an implementation is a one-line change
+ * in this file; business logic never changes.
  */
 
 import { dirname } from 'node:path';
@@ -28,6 +25,7 @@ import {
     type WsServerEventMap,
 } from '@erledigen/shared';
 import type { DayNoteRepository } from './day-notes/day-note-repository';
+import { DayNoteService } from './day-notes/day-note-service';
 import { InMemoryDayNoteRepository } from './day-notes/in-memory-day-note-repository';
 import { SqliteDayNoteRepository } from './day-notes/sqlite-day-note-repository';
 import type { HolidayRepository } from './holidays/holiday-repository';
@@ -49,6 +47,7 @@ import type { HttpServer } from './platform/http/http-server';
 import { InMemoryJobQueue } from './platform/jobs/in-memory-job-queue';
 import type { JobQueue } from './platform/jobs/job-queue';
 import { DEFAULT_JOB_RUNNER_CONFIG, JobRunner } from './platform/jobs/job-runner';
+import { JobScheduler } from './platform/jobs/job-scheduler';
 import { SqliteJobQueue } from './platform/jobs/sqlite-job-queue';
 import { BunWebSocketServer } from './platform/ws/bun-websocket-server';
 import { ConnectionManager } from './platform/ws/connection-manager';
@@ -57,8 +56,10 @@ import type { WebSocketServer } from './platform/ws/websocket-server';
 import { InMemoryUserPreferencesRepository } from './preferences/in-memory-user-preferences-repository';
 import { SqliteUserPreferencesRepository } from './preferences/sqlite-user-preferences-repository';
 import type { UserPreferencesRepository } from './preferences/user-preferences-repository';
+import { UserPreferencesService } from './preferences/user-preferences-service';
 import { InMemoryProjectRepository } from './projects/in-memory-project-repository';
 import type { ProjectRepository } from './projects/project-repository';
+import { ProjectService } from './projects/project-service';
 import { SqliteProjectRepository } from './projects/sqlite-project-repository';
 import { InMemoryRecurringTaskRepository } from './routines/in-memory-recurring-task-repository';
 import type { RecurringTaskRepository } from './routines/recurring-task-repository';
@@ -67,11 +68,14 @@ import { SqliteRecurringTaskRepository } from './routines/sqlite-recurring-task-
 import { InMemorySomedayListRepository } from './someday/in-memory-someday-list-repository';
 import { InMemorySomedayTabRepository } from './someday/in-memory-someday-tab-repository';
 import type { SomedayListRepository } from './someday/someday-list-repository';
+import { SomedayListService } from './someday/someday-list-service';
 import type { SomedayTabRepository } from './someday/someday-tab-repository';
+import { SomedayTabService } from './someday/someday-tab-service';
 import { SqliteSomedayListRepository } from './someday/sqlite-someday-list-repository';
 import { SqliteSomedayTabRepository } from './someday/sqlite-someday-tab-repository';
 import { TagService } from './tags/tag-service';
 import { InMemoryTaskRepository } from './tasks/in-memory-task-repository';
+import { RolloverService } from './tasks/rollover-service';
 import { SqliteTaskRepository } from './tasks/sqlite-task-repository';
 import type { TaskRepository } from './tasks/task-repository';
 import { TaskService } from './tasks/task-service';
@@ -79,61 +83,70 @@ import { ExportService } from './transfer/export-service';
 import { ImportService } from './transfer/import-service';
 import { APP_VERSION } from './version';
 
-/**
- * Dependency injection container
- */
 export class Container {
     /** Wall-clock instant of container construction -- the uptime origin for
      *  the health endpoint and uptime_seconds gauge (see ADR-005). */
     public readonly startedAt: number = Date.now();
 
-    private _config: ConfigSource | null = null;
-    private _httpServer: HttpServer | null = null;
-    private _httpClient: HttpClient | null = null;
-    private _taskRepository: TaskRepository | null = null;
-    private _somedayTabRepository: SomedayTabRepository | null = null;
-    private _somedayListRepository: SomedayListRepository | null = null;
-    private _holidayRepository: HolidayRepository | null = null;
-    private _dayNoteRepository: DayNoteRepository | null = null;
-    private _projectRepository: ProjectRepository | null = null;
-    private _recurringTaskRepository: RecurringTaskRepository | null = null;
-    private _userPreferencesRepository: UserPreferencesRepository | null = null;
-    private _sqliteConnection: SqliteConnection | null = null;
-    private _logger: Logger | null = null;
-    private _metricsAdapter: Metrics | null = null;
-    private _dateProvider: Clock | null = null;
-    private _taskService: TaskService | null = null;
-    private _tagService: TagService | null = null;
-    private _recurringTaskService: RecurringTaskService | null = null;
-    private _holidayService: HolidayService | null = null;
-    private _exportService: ExportService | null = null;
-    private _importService: ImportService | null = null;
+    // -- platform ------------------------------------------------------
 
-    /**
-     * Get the configuration provider
-     * Lazy-initializes on first access
-     */
+    #config: ConfigSource | null = null;
+
     get config(): ConfigSource {
-        if (!this._config) {
-            this._config = new EnvConfigSource();
-        }
-        return this._config;
+        return (this.#config ??= new EnvConfigSource());
     }
 
-    /**
-     * Get the HTTP server (for receiving requests)
-     * Lazy-initializes on first access with CORS settings from config
-     */
+    #clock: Clock | null = null;
+
+    get clock(): Clock {
+        return (this.#clock ??= new NativeClock());
+    }
+
+    #logger: Logger | null = null;
+
+    get logger(): Logger {
+        // LOG_LEVEL env var wins when it parses; otherwise default by
+        // environment (debug in development, info in production).
+        // LOG_FORMAT: explicit env var wins; otherwise JSON in production,
+        // human-readable text in development (see ADR-004).
+        if (this.#logger) return this.#logger;
+        const configured = this.config.get('LOG_LEVEL', '');
+        const parsed = (['debug', 'info', 'warn', 'error'] as const).find(
+            level => level === configured,
+        );
+        const env = this.config.get('NODE_ENV', 'development');
+        const logLevel =
+            parsed !== undefined
+                ? LogLevel[parsed.toUpperCase() as keyof typeof LogLevel]
+                : env === 'production'
+                  ? LogLevel.INFO
+                  : LogLevel.DEBUG;
+        const configuredFormat = this.config.get('LOG_FORMAT', '');
+        const format: LogFormat =
+            configuredFormat === 'json'
+                ? 'json'
+                : configuredFormat === 'text'
+                  ? 'text'
+                  : env === 'production'
+                    ? 'json'
+                    : 'text';
+        return (this.#logger = new ConsoleLogger(logLevel, undefined, format));
+    }
+
+    #httpServer: HttpServer | null = null;
+
     get httpServer(): HttpServer {
-        if (!this._httpServer) {
-            const corsOrigin = this.config.get('CORS_ORIGIN', '*');
-            this._httpServer = new BunHttpServer({
-                corsOrigin,
-                logger: this.logger,
-                metrics: this.metricsAdapter,
-            });
-        }
-        return this._httpServer;
+        return (this.#httpServer ??= new BunHttpServer({
+            corsOrigin: this.config.get('CORS_ORIGIN', '*'),
+            logger: this.logger,
+            metrics: this.metrics,
+        }));
+    }
+
+    #httpClient: HttpClient | null = null;
+
+    get httpClient(): HttpClient {
+        return (this.#httpClient ??= new FetchHttpClient());
     }
 
     /** Whether metrics collection is enabled (METRICS_ENABLED, default
@@ -143,57 +156,31 @@ export class Container {
         return this.config.getBoolean('METRICS_ENABLED', true);
     }
 
-    /**
-     * Get the metrics adapter (for request/job/application metrics).
-     * Lazy-initializes on first access: Prometheus adapter when metrics
-     * are enabled (carrying APP_VERSION for build_info), null adapter
-     * otherwise (see ADR-005).
-     */
-    get metricsAdapter(): Metrics {
-        if (!this._metricsAdapter) {
-            // APP_VERSION env var wins; the stamped fallback keeps the
-            // build_info label honest without any deployment config.
-            this._metricsAdapter = this.metricsEnabled
-                ? new PrometheusMetrics(this.config.get('APP_VERSION', APP_VERSION))
-                : new NullMetrics();
-        }
-        return this._metricsAdapter;
+    #metrics: Metrics | null = null;
+
+    /** Prometheus adapter when metrics are enabled (carrying APP_VERSION
+     *  for build_info), null adapter otherwise (see ADR-005). */
+    get metrics(): Metrics {
+        // APP_VERSION env var wins; the stamped fallback keeps the
+        // build_info label honest without any deployment config.
+        return (this.#metrics ??= this.metricsEnabled
+            ? new PrometheusMetrics(this.config.get('APP_VERSION', APP_VERSION))
+            : new NullMetrics());
     }
 
-    /**
-     * Get the HTTP client (for making outbound requests to external services)
-     * Lazy-initializes on first access
-     */
-    get httpClient(): HttpClient {
-        if (!this._httpClient) {
-            this._httpClient = new FetchHttpClient();
-        }
-        return this._httpClient;
+    #eventBus: EventBus<WsServerEventMap> | null = null;
+
+    get eventBus(): EventBus<WsServerEventMap> {
+        return (this.#eventBus ??= new EventBus<WsServerEventMap>());
     }
 
-    /**
-     * Get the task repository (for data persistence)
-     * Lazy-initializes on first access; implementation picked by the
-     * STORAGE_ADAPTER config (sqlite by default, memory for ephemeral runs)
-     */
-    get taskRepository(): TaskRepository {
-        if (!this._taskRepository) {
-            this._taskRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteTaskRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryTaskRepository(this.dateProvider);
-        }
-        return this._taskRepository;
-    }
+    // -- storage -------------------------------------------------------
 
-    /**
-     * Get the configured storage adapter (see ADR-001).
-     *
-     * STORAGE_ADAPTER=sqlite (default) persists to a single .db file via
-     * bun:sqlite; STORAGE_ADAPTER=memory keeps the ephemeral in-memory
-     * repositories (data is lost on restart).
-     */
-    get storageAdapter(): 'sqlite' | 'memory' {
+    /** The configured storage backend (see ADR-001). STORAGE_ADAPTER=sqlite
+     *  (default) persists to a single .db file via bun:sqlite;
+     *  STORAGE_ADAPTER=memory keeps the ephemeral in-memory repositories
+     *  (data is lost on restart). */
+    get storageBackend(): 'sqlite' | 'memory' {
         const value = this.config.get('STORAGE_ADAPTER', 'sqlite');
         if (value !== 'sqlite' && value !== 'memory') {
             throw new Error(`Invalid STORAGE_ADAPTER "${value}" -- expected "sqlite" or "memory"`);
@@ -201,192 +188,201 @@ export class Container {
         return value;
     }
 
-    /**
-     * Get the shared SQLite connection (sqlite adapter only).
-     * Lazy-initializes on first access: opens DB_PATH, enables WAL, and runs
-     * pending migrations (see ADR-003).
-     */
+    #sqliteConnection: SqliteConnection | null = null;
+
+    /** The shared SQLite connection (sqlite backend only): opens DB_PATH,
+     *  enables WAL, and runs pending migrations (see ADR-003). */
     get sqliteConnection(): SqliteConnection {
-        if (!this._sqliteConnection) {
-            const dbPath = this.config.get('DB_PATH', './data/erledigen.db');
-            this._sqliteConnection = new SqliteConnection(dbPath);
-        }
-        return this._sqliteConnection;
+        return (this.#sqliteConnection ??= new SqliteConnection(
+            this.config.get('DB_PATH', './data/erledigen.db'),
+        ));
     }
 
-    /**
-     * Initialize the storage layer at startup, before traffic is served.
-     * For the sqlite adapter this opens the database and runs pending
-     * migrations so a schema failure aborts boot (see ADR-003). No-op for
-     * the memory adapter.
-     */
+    /** Initialize the storage layer at startup, before traffic is served.
+     *  For the sqlite backend this opens the database and runs pending
+     *  migrations so a schema failure aborts boot (see ADR-003). No-op
+     *  for the memory backend. */
     initStorage(): void {
-        if (this.storageAdapter === 'sqlite') {
-            this._sqliteConnection ??= this.sqliteConnection;
-        }
+        if (this.storageBackend === 'sqlite') void this.sqliteConnection;
     }
 
-    /**
-     * Get the logger (for application logging)
-     * Lazy-initializes on first access with log level from config
-     */
-    get logger(): Logger {
-        if (!this._logger) {
-            // LOG_LEVEL env var wins when it parses; otherwise default by
-            // environment (debug in development, info in production).
-            const configured = this.config.get('LOG_LEVEL', '');
-            const parsed = (['debug', 'info', 'warn', 'error'] as const).find(
-                level => level === configured,
-            );
-            const env = this.config.get('NODE_ENV', 'development');
-            const logLevel =
-                parsed !== undefined
-                    ? LogLevel[parsed.toUpperCase() as keyof typeof LogLevel]
-                    : env === 'production'
-                      ? LogLevel.INFO
-                      : LogLevel.DEBUG;
-            // LOG_FORMAT: explicit env var wins; otherwise JSON in production,
-            // human-readable text in development (see ADR-004).
-            const configuredFormat = this.config.get('LOG_FORMAT', '');
-            const format: LogFormat =
-                configuredFormat === 'json'
-                    ? 'json'
-                    : configuredFormat === 'text'
-                      ? 'text'
-                      : env === 'production'
-                        ? 'json'
-                        : 'text';
-            this._logger = new ConsoleLogger(logLevel, undefined, format);
-        }
-        return this._logger;
+    /** The db handle every sqlite repository shares. */
+    private get db() {
+        return this.sqliteConnection.db;
     }
+
+    #taskRepository: TaskRepository | null = null;
+
+    get taskRepository(): TaskRepository {
+        if (this.#taskRepository) return this.#taskRepository;
+        return (this.#taskRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteTaskRepository(this.db, this.clock)
+                : new InMemoryTaskRepository(this.clock));
+    }
+
+    #somedayTabRepository: SomedayTabRepository | null = null;
 
     get somedayTabRepository(): SomedayTabRepository {
-        if (!this._somedayTabRepository) {
-            this._somedayTabRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteSomedayTabRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemorySomedayTabRepository(this.dateProvider);
-        }
-        return this._somedayTabRepository;
+        if (this.#somedayTabRepository) return this.#somedayTabRepository;
+        return (this.#somedayTabRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteSomedayTabRepository(this.db, this.clock)
+                : new InMemorySomedayTabRepository(this.clock));
     }
+
+    #somedayListRepository: SomedayListRepository | null = null;
 
     get somedayListRepository(): SomedayListRepository {
-        if (!this._somedayListRepository) {
-            this._somedayListRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteSomedayListRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemorySomedayListRepository(this.dateProvider);
-        }
-        return this._somedayListRepository;
+        if (this.#somedayListRepository) return this.#somedayListRepository;
+        return (this.#somedayListRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteSomedayListRepository(this.db, this.clock)
+                : new InMemorySomedayListRepository(this.clock));
     }
+
+    #holidayRepository: HolidayRepository | null = null;
 
     get holidayRepository(): HolidayRepository {
-        if (!this._holidayRepository) {
-            this._holidayRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteHolidayRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryHolidayRepository(this.dateProvider);
-        }
-        return this._holidayRepository;
+        if (this.#holidayRepository) return this.#holidayRepository;
+        return (this.#holidayRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteHolidayRepository(this.db, this.clock)
+                : new InMemoryHolidayRepository(this.clock));
     }
+
+    #dayNoteRepository: DayNoteRepository | null = null;
 
     get dayNoteRepository(): DayNoteRepository {
-        if (!this._dayNoteRepository) {
-            this._dayNoteRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteDayNoteRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryDayNoteRepository(this.dateProvider);
-        }
-        return this._dayNoteRepository;
+        if (this.#dayNoteRepository) return this.#dayNoteRepository;
+        return (this.#dayNoteRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteDayNoteRepository(this.db, this.clock)
+                : new InMemoryDayNoteRepository(this.clock));
     }
+
+    #projectRepository: ProjectRepository | null = null;
 
     get projectRepository(): ProjectRepository {
-        if (!this._projectRepository) {
-            this._projectRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteProjectRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryProjectRepository(this.dateProvider);
-        }
-        return this._projectRepository;
+        if (this.#projectRepository) return this.#projectRepository;
+        return (this.#projectRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteProjectRepository(this.db, this.clock)
+                : new InMemoryProjectRepository(this.clock));
     }
+
+    #recurringTaskRepository: RecurringTaskRepository | null = null;
 
     get recurringTaskRepository(): RecurringTaskRepository {
-        if (!this._recurringTaskRepository) {
-            this._recurringTaskRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteRecurringTaskRepository(this.sqliteConnection.db, this.dateProvider)
-                    : new InMemoryRecurringTaskRepository(this.dateProvider);
-        }
-        return this._recurringTaskRepository;
+        if (this.#recurringTaskRepository) return this.#recurringTaskRepository;
+        return (this.#recurringTaskRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteRecurringTaskRepository(this.db, this.clock)
+                : new InMemoryRecurringTaskRepository(this.clock));
     }
+
+    #userPreferencesRepository: UserPreferencesRepository | null = null;
 
     get userPreferencesRepository(): UserPreferencesRepository {
-        if (!this._userPreferencesRepository) {
-            this._userPreferencesRepository =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteUserPreferencesRepository(
-                          this.sqliteConnection.db,
-                          this.dateProvider,
-                      )
-                    : new InMemoryUserPreferencesRepository(this.dateProvider);
-        }
-        return this._userPreferencesRepository;
+        if (this.#userPreferencesRepository) return this.#userPreferencesRepository;
+        return (this.#userPreferencesRepository =
+            this.storageBackend === 'sqlite'
+                ? new SqliteUserPreferencesRepository(this.db, this.clock)
+                : new InMemoryUserPreferencesRepository(this.clock));
     }
+
+    // -- services (ADR-029: the routes' only partners) -----------------
+
+    #taskService: TaskService | null = null;
 
     get taskService(): TaskService {
-        if (!this._taskService) {
-            this._taskService = new TaskService(
-                this.taskRepository,
-                this.userPreferencesRepository,
-            );
-        }
-        return this._taskService;
+        return (this.#taskService ??= new TaskService(
+            this.taskRepository,
+            this.userPreferencesRepository,
+            this.recurringTaskService,
+            this.logger,
+        ));
     }
+
+    #tagService: TagService | null = null;
 
     get tagService(): TagService {
-        if (!this._tagService) {
-            this._tagService = new TagService(this.taskRepository);
-        }
-        return this._tagService;
+        return (this.#tagService ??= new TagService(this.taskRepository));
     }
+
+    #recurringTaskService: RecurringTaskService | null = null;
 
     get recurringTaskService(): RecurringTaskService {
-        if (!this._recurringTaskService) {
-            this._recurringTaskService = new RecurringTaskService(
-                this.recurringTaskRepository,
-                this.taskRepository,
-                this.dateProvider,
-            );
-        }
-        return this._recurringTaskService;
+        return (this.#recurringTaskService ??= new RecurringTaskService(
+            this.recurringTaskRepository,
+            this.taskRepository,
+            this.clock,
+        ));
     }
 
-    /** Holiday .ics import (v0.9.0): parsing + duplicate suppression
-     *  beyond plain CRUD (see HolidayService). */
-    get holidayService(): HolidayService {
-        if (!this._holidayService) {
-            this._holidayService = new HolidayService(this.holidayRepository);
-        }
-        return this._holidayService;
+    /** Task rollover (ADR-002): the daily job's target. */
+    #rolloverService: RolloverService | null = null;
+
+    get rolloverService(): RolloverService {
+        return (this.#rolloverService ??= new RolloverService(this.taskRepository, this.clock));
     }
+
+    /** Holiday .ics import (v0.9.0) plus plain CRUD. */
+    #holidayService: HolidayService | null = null;
+
+    get holidayService(): HolidayService {
+        return (this.#holidayService ??= new HolidayService(this.holidayRepository));
+    }
+
+    #dayNoteService: DayNoteService | null = null;
+
+    get dayNoteService(): DayNoteService {
+        return (this.#dayNoteService ??= new DayNoteService(this.dayNoteRepository));
+    }
+
+    #projectService: ProjectService | null = null;
+
+    get projectService(): ProjectService {
+        return (this.#projectService ??= new ProjectService(this.projectRepository));
+    }
+
+    #somedayTabService: SomedayTabService | null = null;
+
+    get somedayTabService(): SomedayTabService {
+        return (this.#somedayTabService ??= new SomedayTabService(this.somedayTabRepository));
+    }
+
+    #somedayListService: SomedayListService | null = null;
+
+    get somedayListService(): SomedayListService {
+        return (this.#somedayListService ??= new SomedayListService(this.somedayListRepository));
+    }
+
+    #userPreferencesService: UserPreferencesService | null = null;
+
+    get userPreferencesService(): UserPreferencesService {
+        return (this.#userPreferencesService ??= new UserPreferencesService(
+            this.userPreferencesRepository,
+        ));
+    }
+
+    // -- transfer (ADR-008/009) -----------------------------------------
 
     /** Export service (see ADR-008): snapshot assembly + format dispatch. */
+    #exportService: ExportService | null = null;
+
     get exportService(): ExportService {
-        if (!this._exportService) {
-            this._exportService = new ExportService(
-                this.taskRepository,
-                this.somedayTabRepository,
-                this.somedayListRepository,
-                this.projectRepository,
-                this.recurringTaskRepository,
-                this.holidayRepository,
-                this.dayNoteRepository,
-                this.userPreferencesRepository,
-                this.dateProvider,
-            );
-        }
-        return this._exportService;
+        return (this.#exportService ??= new ExportService(
+            this.taskRepository,
+            this.somedayTabRepository,
+            this.somedayListRepository,
+            this.projectRepository,
+            this.recurringTaskRepository,
+            this.holidayRepository,
+            this.dayNoteRepository,
+            this.userPreferencesRepository,
+            this.clock,
+        ));
     }
 
     /** Import service (see ADR-009): destructive JSON restore + additive
@@ -394,159 +390,123 @@ export class Container {
      *  (file-backed storage only) and replaces every table through the
      *  storage-specific SnapshotRestoreWriter (one transaction on
      *  SQLite; sequential writes on memory). */
+    #importService: ImportService | null = null;
+
     get importService(): ImportService {
-        if (!this._importService) {
-            const restoreWriter: SnapshotRestoreWriter =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteSnapshotRestoreWriter(
-                          this.sqliteConnection,
-                          new SqliteTaskRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteSomedayTabRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteSomedayListRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteProjectRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteRecurringTaskRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                          new SqliteHolidayRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteDayNoteRepository(this.sqliteConnection.db, this.dateProvider),
-                          new SqliteUserPreferencesRepository(
-                              this.sqliteConnection.db,
-                              this.dateProvider,
-                          ),
-                      )
-                    : new InMemorySnapshotRestoreWriter(
-                          this.taskRepository,
-                          this.somedayTabRepository,
-                          this.somedayListRepository,
-                          this.projectRepository,
-                          this.recurringTaskRepository,
-                          this.holidayRepository,
-                          this.dayNoteRepository,
-                          this.userPreferencesRepository,
-                      );
-            this._importService = new ImportService(
-                this.taskRepository,
-                this.exportService,
-                restoreWriter,
-                this.storageAdapter === 'sqlite'
-                    ? new FilePreRestoreBackupWriter(
-                          dirname(this.config.get('DB_PATH', './data/erledigen.db')),
-                      )
-                    : new NullPreRestoreBackupWriter(),
-            );
-        }
-        return this._importService;
+        if (this.#importService) return this.#importService;
+        const restoreWriter: SnapshotRestoreWriter =
+            this.storageBackend === 'sqlite'
+                ? new SqliteSnapshotRestoreWriter(
+                      this.sqliteConnection,
+                      new SqliteTaskRepository(this.db, this.clock),
+                      new SqliteSomedayTabRepository(this.db, this.clock),
+                      new SqliteSomedayListRepository(this.db, this.clock),
+                      new SqliteProjectRepository(this.db, this.clock),
+                      new SqliteRecurringTaskRepository(this.db, this.clock),
+                      new SqliteHolidayRepository(this.db, this.clock),
+                      new SqliteDayNoteRepository(this.db, this.clock),
+                      new SqliteUserPreferencesRepository(this.db, this.clock),
+                  )
+                : new InMemorySnapshotRestoreWriter(
+                      this.taskRepository,
+                      this.somedayTabRepository,
+                      this.somedayListRepository,
+                      this.projectRepository,
+                      this.recurringTaskRepository,
+                      this.holidayRepository,
+                      this.dayNoteRepository,
+                      this.userPreferencesRepository,
+                  );
+        return (this.#importService = new ImportService(
+            this.taskRepository,
+            this.exportService,
+            restoreWriter,
+            this.storageBackend === 'sqlite'
+                ? new FilePreRestoreBackupWriter(
+                      dirname(this.config.get('DB_PATH', './data/erledigen.db')),
+                  )
+                : new NullPreRestoreBackupWriter(),
+        ));
     }
 
-    private _eventBus: EventBus<WsServerEventMap> | null = null;
-    private _connectionManager: ConnectionManager | null = null;
-    private _wsManager: WebSocketManager | null = null;
-    private _wsServer: WebSocketServer | null = null;
-    private _jobQueue: JobQueue | null = null;
-    private _jobRunner: JobRunner | null = null;
+    // -- WebSocket ------------------------------------------------------
 
-    get eventBus(): EventBus<WsServerEventMap> {
-        if (!this._eventBus) {
-            this._eventBus = new EventBus<WsServerEventMap>();
-        }
-        return this._eventBus;
-    }
+    #connectionManager: ConnectionManager | null = null;
 
     get connectionManager(): ConnectionManager {
-        if (!this._connectionManager) {
-            this._connectionManager = new ConnectionManager(this.logger);
-        }
-        return this._connectionManager;
+        return (this.#connectionManager ??= new ConnectionManager(this.logger));
     }
 
-    get wsManager(): WebSocketManager {
-        if (!this._wsManager) {
-            this._wsServer = new BunWebSocketServer(this.connectionManager);
-            this._wsManager = new WebSocketManager(
-                this._wsServer,
-                this.eventBus,
-                this.connectionManager,
-            );
-        }
-        return this._wsManager;
-    }
+    #wsServer: WebSocketServer | null = null;
 
     get wsServer(): WebSocketServer {
-        if (!this._wsServer) {
-            this._wsServer = new BunWebSocketServer(this.connectionManager);
-            this._wsManager = new WebSocketManager(
-                this._wsServer,
-                this.eventBus,
-                this.connectionManager,
-            );
-        }
-        return this._wsServer;
+        return (this.#wsServer ??= new BunWebSocketServer(this.connectionManager));
     }
 
-    /**
-     * Get the persistent job queue (ADR-002). Implementation follows the
-     * storage adapter: SQLite table in the application database (jobs
-     * survive restarts), or the ephemeral in-memory queue for
-     * STORAGE_ADAPTER=memory runs.
-     */
+    #wsManager: WebSocketManager | null = null;
+
+    get wsManager(): WebSocketManager {
+        return (this.#wsManager ??= new WebSocketManager(
+            this.wsServer,
+            this.eventBus,
+            this.connectionManager,
+        ));
+    }
+
+    // -- jobs (ADR-002) --------------------------------------------------
+
+    /** The persistent job queue. Implementation follows the storage
+     *  backend: SQLite table in the application database (jobs survive
+     *  restarts), or the ephemeral in-memory queue for
+     *  STORAGE_ADAPTER=memory runs. */
+    #jobQueue: JobQueue | null = null;
+
     get jobQueue(): JobQueue {
-        if (!this._jobQueue) {
-            const maxAttempts = this.config.getNumber('JOB_MAX_ATTEMPTS', 3);
-            this._jobQueue =
-                this.storageAdapter === 'sqlite'
-                    ? new SqliteJobQueue(this.sqliteConnection.db, this.dateProvider, maxAttempts)
-                    : new InMemoryJobQueue(this.dateProvider, maxAttempts);
-        }
-        return this._jobQueue;
+        if (this.#jobQueue) return this.#jobQueue;
+        const maxAttempts = this.config.getNumber('JOB_MAX_ATTEMPTS', 3);
+        return (this.#jobQueue =
+            this.storageBackend === 'sqlite'
+                ? new SqliteJobQueue(this.db, this.clock, maxAttempts)
+                : new InMemoryJobQueue(this.clock, maxAttempts));
     }
 
-    /**
-     * Get the job runner: polls the queue every JOB_POLL_INTERVAL_MS and
-     * executes registered handlers with retry/backoff/timeout (ADR-002).
-     * Handlers register before start(); index.ts starts the runner once
-     * handlers exist.
-     */
+    /** The job runner: polls the queue every JOB_POLL_INTERVAL_MS and
+     *  executes registered handlers with retry/backoff/timeout
+     *  (ADR-002). Handlers register before start(); index.ts starts
+     *  the runner once handlers exist. */
+    #jobRunner: JobRunner | null = null;
+
     get jobRunner(): JobRunner {
-        if (!this._jobRunner) {
-            this._jobRunner = new JobRunner(this.jobQueue, this.logger, this.metricsAdapter, {
-                pollIntervalMs: this.config.getNumber(
-                    'JOB_POLL_INTERVAL_MS',
-                    DEFAULT_JOB_RUNNER_CONFIG.pollIntervalMs,
-                ),
-                retryBaseDelayMs: this.config.getNumber(
-                    'JOB_RETRY_BASE_DELAY_MS',
-                    DEFAULT_JOB_RUNNER_CONFIG.retryBaseDelayMs,
-                ),
-                timeoutMs: this.config.getNumber(
-                    'JOB_TIMEOUT_MS',
-                    DEFAULT_JOB_RUNNER_CONFIG.timeoutMs,
-                ),
-            });
-        }
-        return this._jobRunner;
+        if (this.#jobRunner) return this.#jobRunner;
+        return (this.#jobRunner = new JobRunner(this.jobQueue, this.logger, this.metrics, {
+            pollIntervalMs: this.config.getNumber(
+                'JOB_POLL_INTERVAL_MS',
+                DEFAULT_JOB_RUNNER_CONFIG.pollIntervalMs,
+            ),
+            retryBaseDelayMs: this.config.getNumber(
+                'JOB_RETRY_BASE_DELAY_MS',
+                DEFAULT_JOB_RUNNER_CONFIG.retryBaseDelayMs,
+            ),
+            timeoutMs: this.config.getNumber('JOB_TIMEOUT_MS', DEFAULT_JOB_RUNNER_CONFIG.timeoutMs),
+        }));
     }
 
-    /**
-     * Get the date provider (for date/time operations)
-     * Lazy-initializes on first access
-     */
-    get dateProvider(): Clock {
-        if (!this._dateProvider) {
-            this._dateProvider = new NativeClock();
-        }
-        return this._dateProvider;
+    /** The recurring-job scheduler: chain-schedules rollover and purge
+     *  from the user's preferences (ADR-002). */
+    #jobScheduler: JobScheduler | null = null;
+
+    get jobScheduler(): JobScheduler {
+        return (this.#jobScheduler ??= new JobScheduler(
+            this.jobQueue,
+            this.userPreferencesRepository,
+            this.clock,
+            this.logger,
+        ));
     }
 }
 
 /**
- * Singleton instance of the container
- * Import this in your application code to access dependencies
+ * Singleton instance of the container.
+ * Import this in your application code to access dependencies.
  */
 export const container = new Container();

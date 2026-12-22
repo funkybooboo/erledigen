@@ -97,7 +97,7 @@
     async function markComplete(): Promise<void> {
         if (!selectedProject) return;
         const updated = await projectStore.update(selectedProject.id, {
-            completedAt: container.dateProvider.timestamp(),
+            completedAt: container.clock.timestamp(),
         });
         if (!updated) {
             notificationStore.push(i18nStore.t('projects.markCompleteFailed'), { kind: 'error' });
@@ -378,7 +378,7 @@
                         <h4 id="project-scheduled-heading" class="modal-section-heading">{i18nStore.t('projects.scheduledHeading')}</h4>
                         {#each home.scheduled as day (day.date)}
                             <div class="home-group">
-                                <div class="home-group-title">{container.dateProvider.formatDate(day.date, 'full')}</div>
+                                <div class="home-group-title">{container.clock.formatDate(day.date, 'full')}</div>
                                 <div class="home-tasks">
                                     {#each day.tasks as task (task.id)}
                                         <TaskRow {task} dragEnabled={false} />

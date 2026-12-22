@@ -26,6 +26,26 @@ export interface Task {
     deletedAt: string | null;
 }
 
+/** The task selector vocabulary -- the repository's one generic
+ *  query (the rule-encoding finders stay named: rollover candidates,
+ *  instances-by-template, children). Absent fields select nothing.
+ *  Result: active tasks (plus the trash when includeDeleted), ordered
+ *  date nulls-last, then date, then createdAt. */
+export interface TaskFilter {
+    /** Exact date (yyyy-MM-dd). */
+    date?: string;
+    /** Tasks carrying ANY of these tags. */
+    tags?: string[];
+    /** Tasks parked under this Someday list. */
+    somedayListId?: string;
+    /** Only tasks with date === null (the parked). */
+    someday?: boolean;
+    /** Completion state. */
+    completed?: boolean;
+    /** Append soft-deleted rows (the trash). */
+    includeDeleted?: boolean;
+}
+
 /**
  * Input for creating a new task.
  *

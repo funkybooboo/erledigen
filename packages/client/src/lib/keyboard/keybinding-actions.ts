@@ -165,7 +165,7 @@ const keyboardActions: Record<ShortcutId, KeyboardAction> = {
     jumpPrevSection: { run: () => jumpSection(-1) },
     addTask: {
         run: () => {
-            uiStore.requestAddInputFocus(container.dateProvider.today());
+            uiStore.requestAddInputFocus(container.clock.today());
             return true;
         },
     },
@@ -210,7 +210,7 @@ const keyboardActions: Record<ShortcutId, KeyboardAction> = {
     clearPriority: { run: () => setPriorityTag(null) },
     goToday: {
         run: () => {
-            dateViewStore.requestScroll(container.dateProvider.today(), true);
+            dateViewStore.requestScroll(container.clock.today(), true);
             return true;
         },
     },

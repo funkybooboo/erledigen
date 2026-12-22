@@ -1,17 +1,18 @@
+import type { ConnectionStatus, Logger } from '@erledigen/shared';
 import {
-    type ConnectionStatus,
     WS_PING_INTERVAL_MS,
     WS_RECONNECT_BASE_MS,
     WS_RECONNECT_MAX_MS,
     type WsClientMessage,
     type WsServerMessage,
 } from '@erledigen/shared';
-import { resolveApiBaseUrl } from '#lib/app/api-base-url.ts';
-import { container } from '#lib/app/container.ts';
 
 type MessageHandler = (message: WsServerMessage) => void;
 
-class WebSocketServiceImpl {
+/** The WebSocket client: constructed by the app container with its
+ *  resolved URL and logger (the container owns all wiring; this module
+ *  imports nothing from it). */
+export class WebSocketService {
     private ws: WebSocket | null = null;
     private url: string;
     private clientId: string | null = null;
@@ -22,16 +23,13 @@ class WebSocketServiceImpl {
     private messageHandlers: Set<MessageHandler> = new Set();
     private statusHandlers: Set<(status: ConnectionStatus) => void> = new Set();
     private intentionalDisconnect = false;
-    private logger = container.logger;
+    private logger: Logger;
 
-    constructor() {
-        const configured = container.config.get('VITE_API_URL', 'http://localhost:4000');
-        // Empty string = same-origin deployment (reverse-proxied prod
-        // stack); see lib/apiBaseUrl.ts.
-        const url = new URL(resolveApiBaseUrl(configured));
-        url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-        url.pathname = '/ws';
-        this.url = url.toString();
+    /** `url` is the resolved ws(s):// endpoint; the container derives it
+     *  from the same base-URL resolution the http client uses. */
+    constructor(url: string, logger: Logger) {
+        this.url = url;
+        this.logger = logger;
     }
 
     connect(): void {
@@ -166,6 +164,10 @@ class WebSocketServiceImpl {
         }, delay);
     }
 
+    /** The 30s keepalive: the server treats ws:ping as a no-op (no
+     *  reply), but the BYTES matter -- the receive resets Bun's idle
+     *  timer and any proxy's, so the socket survives idle deployments.
+     *  Without this, long-idle connections drop. */
     private startPing(): void {
         this.stopPing();
         this.pingTimer = setInterval(() => {
@@ -195,5 +197,3 @@ class WebSocketServiceImpl {
         }
     }
 }
-
-export const websocketService = new WebSocketServiceImpl();

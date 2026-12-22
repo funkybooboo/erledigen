@@ -6,12 +6,15 @@
  * (ADR-008) so /openapi.json is the format's reference.
  */
 
+import type { ExportSnapshot } from '@erledigen/shared';
 import { DEFAULT_CSV_COLUMNS, EXPORT_FORMATS } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import { DayNoteSchema } from './day-note';
 import { HolidaySchema } from './holiday';
 import { ProjectSchema } from './project';
 import { RecurringTaskSchema } from './recurring-task';
+import type { SchemaEquals } from './schema-parity';
 import { SomedayListSchema } from './someday-list';
 import { SomedayTabSchema } from './someday-tab';
 import { TaskSchema } from './task';
@@ -34,9 +37,17 @@ export const ExportSnapshotSchema = registry.register(
             .describe(
                 'Named calendar dates (v0.9.0); absent in snapshots exported before the entity existed',
             ),
+        dayNotes: z
+            .array(DayNoteSchema)
+            .describe(
+                'Day notes (v0.10.0); absent in snapshots exported before the entity existed',
+            ),
         userPreferences: UserPreferencesSchema,
     }),
 );
+
+// Parity proof: the schema's output IS the shared ExportSnapshot type.
+export const _parity: SchemaEquals<typeof ExportSnapshotSchema, ExportSnapshot> = true;
 
 export const ExportQuerySchema = z.object({
     format: z

@@ -2,8 +2,10 @@
  * SomedayList entity schemas (USER-16, ADR-011).
  */
 
+import type { SomedayList } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import type { SchemaEquals } from './schema-parity';
 
 export const SomedayListSchema = registry.register(
     'SomedayList',
@@ -17,6 +19,9 @@ export const SomedayListSchema = registry.register(
         })
         .openapi('SomedayList'),
 );
+
+// Parity proof: the schema's output IS the shared SomedayList type.
+export const _parity: SchemaEquals<typeof SomedayListSchema, SomedayList> = true;
 
 export const CreateSomedayListSchema = registry.register(
     'CreateSomedayListInput',

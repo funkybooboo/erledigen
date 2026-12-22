@@ -31,7 +31,7 @@ export function registerMetricsRoutes(
         metrics.setGauge(UPTIME_SECONDS, {}, Math.max(0, (Date.now() - deps.startedAt) / 1000));
         metrics.setGauge(TASKS_TOTAL, {}, await deps.taskRepository.count());
         metrics.setGauge(WS_CONNECTIONS_ACTIVE, {}, deps.connectionManager.size());
-        if (deps.storageAdapter === 'sqlite') {
+        if (deps.storageBackend === 'sqlite') {
             const sqlite = deps.sqliteConnection;
             const sizeBytes = sqlite ? sqlite.sizeBytes() : null;
             if (sizeBytes !== null) metrics.setGauge(DB_SIZE_BYTES, {}, sizeBytes);

@@ -13,10 +13,10 @@ import { ImportValidationError, NativeClock } from '@erledigen/shared';
 import { InMemoryHolidayRepository } from '../holidays/in-memory-holiday-repository';
 import { HolidayService } from './holiday-service';
 
-const dateProvider = new NativeClock();
+const clock = new NativeClock();
 
 function makeService(fetchText?: (url: string) => Promise<string>) {
-    const repo = new InMemoryHolidayRepository(dateProvider);
+    const repo = new InMemoryHolidayRepository(clock);
     const service = new HolidayService(repo, fetchText);
     return { repo, service };
 }

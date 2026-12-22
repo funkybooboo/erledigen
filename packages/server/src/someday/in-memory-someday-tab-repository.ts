@@ -17,13 +17,13 @@ export class InMemorySomedayTabRepository implements SomedayTabRepository {
     private tabs: Map<string, SomedayTab> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {
+    constructor(private clock: Clock) {
         this.tabs.set(DEFAULT_SOMEDAY_TAB_ID, {
             id: DEFAULT_SOMEDAY_TAB_ID,
             name: 'Someday',
             position: 0,
             projectTag: null,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         });
     }
 
@@ -46,7 +46,7 @@ export class InMemorySomedayTabRepository implements SomedayTabRepository {
             name: input.name,
             position: input.position,
             projectTag: input.projectTag ?? null,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         };
         this.tabs.set(id, tab);
         return tab;
@@ -83,7 +83,7 @@ export class InMemorySomedayTabRepository implements SomedayTabRepository {
             name: 'Someday',
             position: 0,
             projectTag: null,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         });
     }
 

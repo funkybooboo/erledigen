@@ -9,6 +9,16 @@ trail lives in plans/history/.
 ## [Unreleased]
 
 ### Changed
+- Developer tooling: the code finishes its sentences (DEV-13) --
+  shared types are the API source with compile-time schema parity
+  (three real OpenAPI drifts fell out on first compile and were
+  fixed); every domain has a service, routes take one registration
+  shape, and all wiring is born in the container; the five generic
+  task finders collapse into one TaskFilter; tag operations run as
+  one bulk transaction; the constants drawer dissolves into domain
+  homes; the Settings modal becomes a shell with four domain panels
+  and the client's services are container-born. No behavior change
+  intended; all unit suites green, e2e green in CI.
 - Developer tooling: the codebase reads one way (DEV-12) -- no
   `adapters/` or `utils/` drawers in any package; ports are plain
   role nouns (Clock, ConfigSource, Exporter, Importer, Translator,

@@ -1,19 +1,24 @@
 /**
- * HolidayService -- .ics import for holidays (v0.9.0).
- *
- * Routes talk to the repository directly for plain CRUD (see
- * architecture.md: no pass-through services); this service exists only
- * because an .ics import adds behavior beyond persistence: parsing,
+ * HolidayService -- holidays (v0.9.0): plain CRUD plus the .ics
+ * import, which adds behavior beyond persistence: parsing,
  * date-less-event skipping, and duplicate suppression against the
  * existing calendar (re-importing the same feed must be idempotent).
  *
  * The VEVENT parsing itself is reused from the ADR-009 IcalImporter
  * -- a holiday calendar is just a calendar, and the adapter already
  * handles folding, VALUE=DATE, TZID conversion, and recurring-event
- * first-occurrence warnings.
+ * first-occurrence warnings. Routes speak only to this service
+ * (ADR-029).
  */
 
-import { type Holiday, IcalImporter, type ImportIssue, ValidationError } from '@erledigen/shared';
+import {
+    type CreateHolidayInput,
+    type Holiday,
+    IcalImporter,
+    type ImportIssue,
+    type UpdateHolidayInput,
+    ValidationError,
+} from '@erledigen/shared';
 import type { HolidayRepository } from '../holidays/holiday-repository';
 
 /** Created holidays plus the import's skip/warning bookkeeping. */
@@ -103,6 +108,28 @@ export class HolidayService {
      *  for the protocol/status/size guarantees). */
     async importFromUrl(url: string): Promise<HolidayImportOutcome> {
         return this.importFromIcs(await this.fetchText(url));
+    }
+
+    // -- plain CRUD (the uniform layering rule, ADR-029) ------------
+
+    async listAll(): Promise<Holiday[]> {
+        return this.holidayRepo.findAll();
+    }
+
+    async create(input: CreateHolidayInput): Promise<Holiday> {
+        return this.holidayRepo.create(input);
+    }
+
+    async getById(id: string): Promise<Holiday | null> {
+        return this.holidayRepo.findById(id);
+    }
+
+    async update(id: string, input: UpdateHolidayInput): Promise<Holiday | null> {
+        return this.holidayRepo.update(id, input);
+    }
+
+    async delete(id: string): Promise<boolean> {
+        return this.holidayRepo.delete(id);
     }
 }
 

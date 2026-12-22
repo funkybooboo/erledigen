@@ -9,7 +9,8 @@
  * field validation are skipped with a warning; the rest import.
  */
 
-import { PRIORITY_TAGS, TASK_CONSTRAINTS } from '../../constants';
+import { PRIORITY_TAGS } from '../../tags/tag-palette';
+import { TASK_CONSTRAINTS } from '../../tasks/task-constraints';
 import type {
     CsvColumnMapping,
     CsvImportField,

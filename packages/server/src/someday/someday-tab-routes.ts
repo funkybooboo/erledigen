@@ -22,21 +22,25 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
-import type { SomedayTabRepository } from '../someday/someday-tab-repository';
+import { parseBodyAs } from '../platform/http/validate';
+import type { SomedayTabService } from '../someday/someday-tab-service';
 
-export function registerSomedayTabRoutes(
-    server: HttpServer,
-    somedayTabRepo: SomedayTabRepository,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the Someday-tab routes need, as one object (ADR-029). */
+export interface SomedayTabRouteDeps {
+    somedayTabService: SomedayTabService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerSomedayTabRoutes(server: HttpServer, deps: SomedayTabRouteDeps): void {
+    const { somedayTabService, eventBus, logger } = deps;
+
     // GET /api/someday-tabs
     server.route(
         'GET',
         API_ROUTES.SOMEDAY_TABS,
         withErrorHandling(async req => {
-            const tabs = await somedayTabRepo.findAll();
+            const tabs = await somedayTabService.listAll();
             return respondNegotiated(req, tabs, formatTabsAsText);
         }, logger),
     );
@@ -48,8 +52,8 @@ export function registerSomedayTabRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateSomedayTabSchema, raw) as CreateSomedayTabInput;
-            const tab = await somedayTabRepo.create(input);
+            const input: CreateSomedayTabInput = parseBodyAs(CreateSomedayTabSchema, raw);
+            const tab = await somedayTabService.create(input);
             eventBus.publish('somedayTab:created', { tab }, originClientId);
             return successResponse(tab, 201);
         }, logger),
@@ -61,7 +65,7 @@ export function registerSomedayTabRoutes(
         API_ROUTES.SOMEDAY_TAB_ROUTE_PATTERN,
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_TAB_ROUTE_PATTERN, 'tab');
-            const tab = await somedayTabRepo.findById(id);
+            const tab = await somedayTabService.getById(id);
             if (!tab) throw notFoundError('SomedayTab', id);
             return successResponse(tab);
         }, logger),
@@ -75,8 +79,8 @@ export function registerSomedayTabRoutes(
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_TAB_ROUTE_PATTERN, 'tab');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateSomedayTabSchema, raw) as UpdateSomedayTabInput;
-            const tab = await somedayTabRepo.update(id, input);
+            const input: UpdateSomedayTabInput = parseBodyAs(UpdateSomedayTabSchema, raw);
+            const tab = await somedayTabService.update(id, input);
             if (!tab) throw notFoundError('SomedayTab', id);
             eventBus.publish('somedayTab:updated', { tab }, originClientId);
             return successResponse(tab);
@@ -95,7 +99,7 @@ export function registerSomedayTabRoutes(
                 throw new BadRequestError('The default Someday tab cannot be deleted');
             }
             const originClientId = req.headers['x-client-id'];
-            const deleted = await somedayTabRepo.delete(id);
+            const deleted = await somedayTabService.delete(id);
             if (!deleted) throw notFoundError('SomedayTab', id);
             eventBus.publish('somedayTab:deleted', { id }, originClientId);
             return successResponse({ success: true });

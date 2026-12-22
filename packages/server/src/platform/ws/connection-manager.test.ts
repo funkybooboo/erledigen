@@ -55,21 +55,6 @@ describe('connection-manager', () => {
         expect(disconnected).toEqual(['client1']);
     });
 
-    it('calls onMessage callback when handleMessage invoked', () => {
-        const cm = new ConnectionManager();
-        const messages: Array<{ clientId: string; message: unknown }> = [];
-
-        cm.onMessage((clientId, message) => {
-            messages.push({ clientId, message });
-        });
-        cm.add('client1', {} as WebSocket);
-        cm.handleMessage('client1', { type: 'ping' });
-
-        expect(messages.length).toBe(1);
-        expect(messages[0]?.clientId).toBe('client1');
-        expect(messages[0]?.message).toEqual({ type: 'ping' });
-    });
-
     it('tracks multiple clients', () => {
         const cm = new ConnectionManager();
         cm.add('c1', {} as WebSocket);

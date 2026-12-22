@@ -39,12 +39,12 @@ function parsePayload(raw: string): unknown {
 export class SqliteJobQueue implements JobQueue {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
         private readonly defaultMaxAttempts = 3,
     ) {}
 
     async schedule(type: string, payload: unknown, scheduledAt: Date): Promise<Job> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = crypto.randomUUID();
         this.db
             .prepare(
@@ -87,7 +87,7 @@ export class SqliteJobQueue implements JobQueue {
             .prepare(
                 "UPDATE jobs SET status = 'running', started_at = ?, updated_at = ? WHERE id = ?",
             )
-            .run(this.dateProvider.timestamp(), this.dateProvider.timestamp(), jobId);
+            .run(this.clock.timestamp(), this.clock.timestamp(), jobId);
     }
 
     async markCompleted(jobId: string): Promise<void> {
@@ -95,7 +95,7 @@ export class SqliteJobQueue implements JobQueue {
             .prepare(
                 "UPDATE jobs SET status = 'completed', completed_at = ?, updated_at = ? WHERE id = ?",
             )
-            .run(this.dateProvider.timestamp(), this.dateProvider.timestamp(), jobId);
+            .run(this.clock.timestamp(), this.clock.timestamp(), jobId);
     }
 
     async markFailed(jobId: string, error: string, retryAt: Date): Promise<void> {
@@ -104,7 +104,7 @@ export class SqliteJobQueue implements JobQueue {
                 `UPDATE jobs SET status = 'failed', attempts = attempts + 1,
                  last_error = ?, scheduled_at = ?, updated_at = ? WHERE id = ?`,
             )
-            .run(error, retryAt.toISOString(), this.dateProvider.timestamp(), jobId);
+            .run(error, retryAt.toISOString(), this.clock.timestamp(), jobId);
     }
 
     async markDead(jobId: string, error: string): Promise<void> {
@@ -113,13 +113,13 @@ export class SqliteJobQueue implements JobQueue {
                 `UPDATE jobs SET status = 'dead', attempts = attempts + 1,
                  last_error = ?, updated_at = ? WHERE id = ?`,
             )
-            .run(error, this.dateProvider.timestamp(), jobId);
+            .run(error, this.clock.timestamp(), jobId);
     }
 
     async recoverStuckJobs(): Promise<number> {
         const result = this.db
             .prepare("UPDATE jobs SET status = 'pending', updated_at = ? WHERE status = 'running'")
-            .run(this.dateProvider.timestamp());
+            .run(this.clock.timestamp());
         return result.changes;
     }
 

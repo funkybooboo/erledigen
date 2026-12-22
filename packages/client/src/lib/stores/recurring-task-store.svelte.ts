@@ -8,17 +8,8 @@ import type {
     UpdateRecurringTaskInput,
 } from '@erledigen/shared';
 import { SvelteMap } from 'svelte/reactivity';
-import { RecurringTaskService } from '#lib/api/recurring-task-service.ts';
 import { container } from '#lib/app/container.ts';
 import { EntityStore } from './entity-store.svelte';
-
-/**
- * How far past today instances are materialized when a habit is created.
- * The day list extends this lazily as the user scrolls (see DayList).
- */
-export const GENERATE_HORIZON_DAYS = 90;
-
-const recurringTaskService = new RecurringTaskService(container.httpClient);
 
 class RecurringTaskStore extends EntityStore<
     RecurringTask,
@@ -26,7 +17,7 @@ class RecurringTaskStore extends EntityStore<
     UpdateRecurringTaskInput
 > {
     constructor() {
-        super(recurringTaskService);
+        super(container.recurringTaskService);
     }
 
     get habits(): RecurringTask[] {
@@ -55,7 +46,7 @@ class RecurringTaskStore extends EntityStore<
         await Promise.all(
             ids.map(async id => {
                 try {
-                    const stats = await recurringTaskService.getStats(id);
+                    const stats = await container.recurringTaskService.getStats(id);
                     this.stats.set(id, stats);
                 } catch (error) {
                     // keep whatever we already have for this id
@@ -75,7 +66,7 @@ class RecurringTaskStore extends EntityStore<
      */
     async adopt(input: AdoptTaskAsRecurringInput): Promise<AdoptTaskAsRecurringResult | null> {
         try {
-            const result = await recurringTaskService.adopt(input);
+            const result = await container.recurringTaskService.adopt(input);
             this.items = [...this.items, result.recurringTask];
             return result;
         } catch (error) {
@@ -99,7 +90,11 @@ class RecurringTaskStore extends EntityStore<
 
         let tasks: Task[] = [];
         try {
-            tasks = await recurringTaskService.generate(habit.id, habit.startDate, endDate);
+            tasks = await container.recurringTaskService.generate(
+                habit.id,
+                habit.startDate,
+                endDate,
+            );
         } catch (error) {
             // Creation succeeded; generation can be retried by scrolling.
             this.logFailure('generate', error);
@@ -113,7 +108,7 @@ class RecurringTaskStore extends EntityStore<
      */
     async ensureInstances(startDate: string, endDate: string): Promise<Task[]> {
         try {
-            const generated = await recurringTaskService.generateAll(startDate, endDate);
+            const generated = await container.recurringTaskService.generateAll(startDate, endDate);
             return generated.flatMap(g => g.tasks);
         } catch (error) {
             this.logFailure('generateAll', error);

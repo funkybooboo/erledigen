@@ -42,7 +42,7 @@ export class JobScheduler {
     constructor(
         private readonly jobQueue: JobQueue,
         private readonly preferencesRepository: UserPreferencesRepository,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
         private readonly logger: Logger,
     ) {}
 
@@ -65,7 +65,7 @@ export class JobScheduler {
             return;
         }
 
-        const today = this.dateProvider.today();
+        const today = this.clock.today();
         const ranForToday = recent.some(
             job => job.status === 'completed' && isRolloverFor(job, today),
         );
@@ -91,7 +91,7 @@ export class JobScheduler {
 
         const triggerHour = prefs.rolloverTriggerTime === '9am' ? 9 : 0;
         const nextRun = this.nextDailyOccurrence(triggerHour);
-        const nextDate = this.dateProvider.dateFromTimestamp(nextRun.toISOString());
+        const nextDate = this.clock.dateFromTimestamp(nextRun.toISOString());
         if (!active.some(job => isRolloverFor(job, nextDate))) {
             await this.jobQueue.schedule('rollover', { date: nextDate }, nextRun);
         }

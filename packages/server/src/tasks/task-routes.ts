@@ -1,5 +1,7 @@
 /**
- * Task API routes
+ * Task API routes -- the HTTP layer for the task domain: parse, call
+ * the service, publish the event. No repository access (ADR-029);
+ * every mutation's stats orchestration lives in TaskService.
  */
 
 import type { Logger } from '@erledigen/shared';
@@ -20,27 +22,19 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody, parseQuery } from '../platform/http/validate';
-import type { RecurringTaskService } from '../routines/recurring-task-service';
-import type { TaskRepository } from '../tasks/task-repository';
-import type { TaskService } from '../tasks/task-service';
+import { parseBodyAs, parseQuery } from '../platform/http/validate';
+import type { TaskService } from './task-service';
 
-export function registerTaskRoutes(
-    server: HttpServer,
-    taskRepo: TaskRepository,
-    taskService: TaskService,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-    recurringTaskService: RecurringTaskService,
-): void {
-    /** Refresh habit streak stats for a task's template. Stats failures
-     *  must never break the task mutation that triggered them. */
-    const refreshStats = (recurringTaskId: string | null): void => {
-        if (!recurringTaskId) return;
-        recurringTaskService.computeStats(recurringTaskId).catch(error => {
-            logger.warn('Failed to refresh recurring task stats', { error, recurringTaskId });
-        });
-    };
+/** Everything the task routes need, as one object (the uniform
+ *  registration signature -- ADR-029). */
+export interface TaskRouteDeps {
+    taskService: TaskService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerTaskRoutes(server: HttpServer, deps: TaskRouteDeps): void {
+    const { taskService, eventBus, logger } = deps;
 
     // GET /api/tasks
     server.route(
@@ -60,7 +54,7 @@ export function registerTaskRoutes(
         withErrorHandling(async req => {
             const raw = await req.json<unknown>();
             const originClientId = req.headers['x-client-id'];
-            const input = parseBody(CreateTaskSchema, raw) as CreateTaskInput;
+            const input: CreateTaskInput = parseBodyAs(CreateTaskSchema, raw);
             const task = await taskService.createTask(input);
             eventBus.publish('task:created', { task }, originClientId);
             return successResponse(task, 201);
@@ -72,17 +66,7 @@ export function registerTaskRoutes(
         'DELETE',
         API_ROUTES.TASK_PURGE,
         withErrorHandling(async _req => {
-            // Collect affected templates BEFORE the purge empties the trash:
-            // purged instances no longer count for streaks, so their stats
-            // must refresh -- same as the single-delete route below.
-            const trashed = await taskRepo.findDeleted();
-            const affected = [
-                ...new Set(trashed.flatMap(t => (t.recurringTaskId ? [t.recurringTaskId] : []))),
-            ];
             const purged = await taskService.purge();
-            for (const recurringTaskId of affected) {
-                refreshStats(recurringTaskId);
-            }
             return successResponse({ purged });
         }, logger),
     );
@@ -104,9 +88,8 @@ export function registerTaskRoutes(
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.TASK_RESTORE_PATTERN, 'task');
             const originClientId = req.headers['x-client-id'];
-            const task = await taskRepo.restore(id);
+            const task = await taskService.restoreTask(id);
             if (!task) throw notFoundError('Task', id);
-            refreshStats(task.recurringTaskId);
             eventBus.publish('task:restored', { task }, originClientId);
             return successResponse(task);
         }, logger),
@@ -118,7 +101,7 @@ export function registerTaskRoutes(
         API_ROUTES.TASK_ROUTE_PATTERN,
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.TASK_ROUTE_PATTERN, 'task');
-            const task = await taskRepo.findById(id);
+            const task = await taskService.getTask(id);
             if (!task) throw notFoundError('Task', id);
             return successResponse(task);
         }, logger),
@@ -132,10 +115,9 @@ export function registerTaskRoutes(
             const id = requirePathParam(req, API_ROUTES.TASK_ROUTE_PATTERN, 'task');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateTaskSchema, raw) as UpdateTaskInput;
+            const input: UpdateTaskInput = parseBodyAs(UpdateTaskSchema, raw);
             const task = await taskService.updateTask(id, input);
             if (!task) throw notFoundError('Task', id);
-            refreshStats(task.recurringTaskId);
             eventBus.publish('task:updated', { task }, originClientId);
             return successResponse(task);
         }, logger),
@@ -148,12 +130,8 @@ export function registerTaskRoutes(
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.TASK_ROUTE_PATTERN, 'task');
             const originClientId = req.headers['x-client-id'];
-            // Capture the template link before the instance disappears from
-            // the active set (deleted instances no longer count for streaks).
-            const existing = await taskRepo.findById(id);
-            const deleted = await taskRepo.delete(id);
+            const deleted = await taskService.deleteTask(id);
             if (!deleted) throw notFoundError('Task', id);
-            refreshStats(existing?.recurringTaskId ?? null);
             eventBus.publish('task:deleted', { id }, originClientId);
             return successResponse({ success: true });
         }, logger),

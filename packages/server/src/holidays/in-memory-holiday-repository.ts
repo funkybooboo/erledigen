@@ -5,7 +5,7 @@ export class InMemoryHolidayRepository implements HolidayRepository {
     private holidays: Map<string, Holiday> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
     /** Calendar order: date, then name -- the order banners and the
      *  Summary modal read them in. */
@@ -33,7 +33,7 @@ export class InMemoryHolidayRepository implements HolidayRepository {
             id,
             name: input.name,
             date: input.date,
-            createdAt: this.dateProvider.timestamp(),
+            createdAt: this.clock.timestamp(),
         };
         this.holidays.set(id, holiday);
         return holiday;

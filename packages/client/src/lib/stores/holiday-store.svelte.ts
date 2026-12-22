@@ -4,15 +4,12 @@ import type {
     UpdateHolidayInput,
     WsServerMessage,
 } from '@erledigen/shared';
-import { HolidayService } from '#lib/api/holiday-service.ts';
 import { container } from '#lib/app/container.ts';
 import { EntityStore } from './entity-store.svelte';
 
-const holidayService = new HolidayService(container.httpClient);
-
 class HolidayStore extends EntityStore<Holiday, CreateHolidayInput, UpdateHolidayInput> {
     constructor() {
-        super(holidayService);
+        super(container.holidayService);
     }
 
     /** Holidays in calendar order (the repository already sorts; the

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { TAG_COLORS } from '../constants';
 import type { TagColorId } from '../types/user-preferences';
 import { leastUsedTagColor } from './tag-kinds';
+import { TAG_COLORS } from './tag-palette';
 
 /** USER-4 auto-assignment policy: every new tag takes the palette color
  *  used by the fewest tags, ties breaking by palette order. */

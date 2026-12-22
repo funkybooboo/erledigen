@@ -13,7 +13,7 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
     private stats: Map<string, RecurringTaskStats> = new Map();
     private idCounter = 0;
 
-    constructor(private dateProvider: Clock) {}
+    constructor(private clock: Clock) {}
 
     async findAll(): Promise<RecurringTask[]> {
         return Array.from(this.tasks.values()).sort((a, b) =>
@@ -26,7 +26,7 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
     }
 
     async create(input: CreateRecurringTaskInput): Promise<RecurringTask> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = (++this.idCounter).toString();
         const task: RecurringTask = {
             id,
@@ -54,7 +54,7 @@ export class InMemoryRecurringTaskRepository implements RecurringTaskRepository 
         const updated: RecurringTask = {
             ...existing,
             ...input,
-            updatedAt: this.dateProvider.timestamp(),
+            updatedAt: this.clock.timestamp(),
         };
         this.tasks.set(id, updated);
         return updated;

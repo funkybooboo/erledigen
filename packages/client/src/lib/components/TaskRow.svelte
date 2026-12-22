@@ -21,7 +21,8 @@
         LuStickyNote,
         LuX,
     } from 'svelte-icons-pack/lu';
-    import { onDestroy, untrack } from 'svelte';
+    import { untrack } from 'svelte';
+    import { createCompletionFlash } from '#lib/tasks/completion-flash.svelte.ts';
     import { tooltip } from '#lib/ui/tooltip.ts';
     import { tagChipStyle } from '#lib/tags/tag-colors.ts';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
@@ -63,37 +64,14 @@
     let tagsValue = $state('');
     let tagsInput = $state<HTMLInputElement | undefined>(undefined);
 
-    // --- completion flash (USER-6) ----------------------------------------
-    // A brief success-tinted pulse when this row's completed flag flips
-    // false -> true: the visual acknowledgment of finishing something.
-    // Plain (non-$state) previous value: the effect tracks task.completed,
-    // compares against what it saw last run, and re-arms per flip.
-    // Seeding with the INITIAL prop value is the point.
-    // svelte-ignore state_referenced_locally
-    let previousCompleted = task.completed;
-    let justCompleted = $state(false);
-    let completedTimer: ReturnType<typeof setTimeout> | null = null;
-    $effect(() => {
-        // The user's motion preference gates the pulse (USER-7): reading it
-        // here makes the effect re-run on preference changes, which is a
-        // no-op for the flip tracking (now === before then).
-        void preferencesStore.completionAnimation;
-        const now = task.completed;
-        const before = previousCompleted;
-        previousCompleted = now;
-        if (now && !before && preferencesStore.completionAnimation === 'flash') {
-            justCompleted = true;
-            if (completedTimer) clearTimeout(completedTimer);
-            completedTimer = setTimeout(() => {
-                justCompleted = false;
-                completedTimer = null;
-            }, 600);
-        }
-    });
-
-    onDestroy(() => {
-        if (completedTimer) clearTimeout(completedTimer);
-    });
+    // --- completion flash (USER-6): the extracted flip tracker
+    // (tasks/completion-flash.svelte.ts) owns the previous-value seeding
+    // and the motion-preference gate.
+    const flash = createCompletionFlash(
+        () => task.completed,
+        () => preferencesStore.completionAnimation === 'flash',
+    );
+    let justCompleted = $derived(flash.flashing);
 
     $effect(() => {
         if (isEditing) {
@@ -187,7 +165,7 @@
             void taskStore.update(task.id, { date: null });
             return;
         }
-        const date = resolveDatePhrase(value, container.dateProvider.today());
+        const date = resolveDatePhrase(value, container.clock.today());
         if (!date) {
             notificationStore.push(i18nStore.t('task.dateParseError', { value }), {
                 kind: 'error',

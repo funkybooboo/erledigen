@@ -105,7 +105,7 @@
     /** Resolved date shown next to "/go <date>". */
     let goDate = $derived(
         activeCommand?.id === 'go' && commandArgs
-            ? resolveDatePhrase(commandArgs, container.dateProvider.today())
+            ? resolveDatePhrase(commandArgs, container.clock.today())
             : null,
     );
 
@@ -113,7 +113,7 @@
     let moveDate = $derived.by(() => {
         if (activeCommand?.id !== 'move' || !commandArgs) return null;
         const parts = parseMoveArgs(commandArgs);
-        return parts ? resolveDatePhrase(parts.date, container.dateProvider.today()) : null;
+        return parts ? resolveDatePhrase(parts.date, container.clock.today()) : null;
     });
 
     let running = $state(false);
@@ -150,7 +150,7 @@
     /** Run one command with its typed argument. Returns whether the
      *  palette should close (failures keep the query for a retry). */
     async function dispatch(command: PaletteCommand, args: string): Promise<boolean> {
-        const today = container.dateProvider.today();
+        const today = container.clock.today();
         switch (command.id) {
             case 'add': {
                 const result = await createFromText(args, { date: today });

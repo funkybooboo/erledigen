@@ -13,7 +13,6 @@ import {
     type UpdateHolidayInput,
     type WsServerEventMap,
 } from '@erledigen/shared';
-import type { HolidayRepository } from '../holidays/holiday-repository';
 import type { HolidayService } from '../holidays/holiday-service';
 import {
     CreateHolidaySchema,
@@ -30,15 +29,17 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
+import { parseBody, parseBodyAs } from '../platform/http/validate';
 
-export function registerHolidayRoutes(
-    server: HttpServer,
-    holidayRepo: HolidayRepository,
-    holidayService: HolidayService,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the holiday routes need, as one object (ADR-029). */
+export interface HolidayRouteDeps {
+    holidayService: HolidayService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerHolidayRoutes(server: HttpServer, deps: HolidayRouteDeps): void {
+    const { holidayService, eventBus, logger } = deps;
     // Literal before :id -- /api/holidays/import must not parse as an id
     // (see architecture.md route-order note).
 
@@ -79,7 +80,7 @@ export function registerHolidayRoutes(
         'GET',
         API_ROUTES.HOLIDAYS,
         withErrorHandling(async req => {
-            const holidays = await holidayRepo.findAll();
+            const holidays = await holidayService.listAll();
             return respondNegotiated(req, holidays, formatHolidaysAsText);
         }, logger),
     );
@@ -91,8 +92,8 @@ export function registerHolidayRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateHolidaySchema, raw) as CreateHolidayInput;
-            const holiday = await holidayRepo.create(input);
+            const input: CreateHolidayInput = parseBodyAs(CreateHolidaySchema, raw);
+            const holiday = await holidayService.create(input);
             eventBus.publish('holiday:created', { holiday }, originClientId);
             return successResponse(holiday, 201);
         }, logger),
@@ -104,7 +105,7 @@ export function registerHolidayRoutes(
         API_ROUTES.HOLIDAY_ROUTE_PATTERN,
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.HOLIDAY_ROUTE_PATTERN, 'id');
-            const holiday = await holidayRepo.findById(id);
+            const holiday = await holidayService.getById(id);
             if (!holiday) throw notFoundError('Holiday', id);
             return successResponse(holiday);
         }, logger),
@@ -118,8 +119,8 @@ export function registerHolidayRoutes(
             const id = requirePathParam(req, API_ROUTES.HOLIDAY_ROUTE_PATTERN, 'id');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateHolidaySchema, raw) as UpdateHolidayInput;
-            const holiday = await holidayRepo.update(id, input);
+            const input: UpdateHolidayInput = parseBodyAs(UpdateHolidaySchema, raw);
+            const holiday = await holidayService.update(id, input);
             if (!holiday) throw notFoundError('Holiday', id);
             eventBus.publish('holiday:updated', { holiday }, originClientId);
             return successResponse(holiday);
@@ -133,7 +134,7 @@ export function registerHolidayRoutes(
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.HOLIDAY_ROUTE_PATTERN, 'id');
             const originClientId = req.headers['x-client-id'];
-            const deleted = await holidayRepo.delete(id);
+            const deleted = await holidayService.delete(id);
             if (!deleted) throw notFoundError('Holiday', id);
             eventBus.publish('holiday:deleted', { id }, originClientId);
             return successResponse({ success: true });

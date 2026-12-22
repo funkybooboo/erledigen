@@ -25,3 +25,8 @@ export type UpdateSomedayListInput = Partial<{
     name: string;
     position: number;
 }>;
+
+/** The fixed id of the default list the migration seeds under the
+ *  default tab (both named "Someday" -- the story's default tab +
+ *  list). Unlike the tab, the list is deletable like any other. */
+export const DEFAULT_SOMEDAY_LIST_ID = 'default-list';

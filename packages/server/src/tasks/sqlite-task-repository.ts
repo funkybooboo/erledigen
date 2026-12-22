@@ -7,7 +7,7 @@
  */
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
-import type { Clock, CreateTaskInput, Task, UpdateTaskInput } from '@erledigen/shared';
+import type { Clock, CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
 import { PURGE_RETENTION_DAYS, TASK_DEFAULTS } from '@erledigen/shared';
 import { parseJsonColumn, toBoolean, toInteger } from '../platform/db/sqlite-mapping';
 import { SqlUpdate } from '../platform/db/sqlite-update';
@@ -75,17 +75,48 @@ function mapTaskRow(row: TaskRow): Task {
 export class SqliteTaskRepository implements TaskRepository {
     constructor(
         private readonly db: Database,
-        private readonly dateProvider: Clock,
+        private readonly clock: Clock,
     ) {}
 
-    async findAll(): Promise<Task[]> {
-        return this.select(
-            'WHERE deleted_at IS NULL ORDER BY date IS NULL ASC, date ASC, created_at ASC',
-        );
-    }
-
-    async findByDate(date: string): Promise<Task[]> {
-        return this.select('WHERE deleted_at IS NULL AND date = ? ORDER BY created_at ASC', [date]);
+    /** The one generic selector (TaskFilter): one WHERE built from the
+     *  filter, the unified order (date nulls-last, date, createdAt). */
+    async find(filter?: TaskFilter): Promise<Task[]> {
+        const f = filter ?? {};
+        const where: string[] = ['deleted_at IS NULL'];
+        const params: SQLQueryBindings[] = [];
+        if (f.date !== undefined) {
+            where.push('date = ?');
+            params.push(f.date);
+        }
+        if (f.someday === true) where.push('date IS NULL');
+        if (f.somedayListId !== undefined) {
+            where.push('someday_list_id = ?');
+            params.push(f.somedayListId);
+        }
+        if (f.tags !== undefined && f.tags.length > 0) {
+            const placeholders = f.tags.map(() => '?').join(', ');
+            where.push(
+                `EXISTS (SELECT 1 FROM json_each(tasks.tags) WHERE json_each.value IN (${placeholders}))`,
+            );
+            params.push(...f.tags);
+        }
+        if (f.completed !== undefined) {
+            where.push('completed = ?');
+            params.push(toInteger(f.completed));
+        }
+        let sql = `WHERE ${where.join(' AND ')}`;
+        if (f.includeDeleted === true) {
+            // The trash rides along AFTER the active set (the old
+            // listTasks appended findDeleted's full result).
+            const active = this.select(
+                `${sql} ORDER BY date IS NULL ASC, date ASC, created_at ASC`,
+                params,
+            );
+            const deleted = await this.findDeleted();
+            return [...active, ...deleted];
+        }
+        sql += ' ORDER BY date IS NULL ASC, date ASC, created_at ASC';
+        return this.select(sql, params);
     }
 
     async findById(id: string): Promise<Task | null> {
@@ -94,7 +125,7 @@ export class SqliteTaskRepository implements TaskRepository {
     }
 
     async create(input: CreateTaskInput): Promise<Task> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const id = this.nextId();
 
         this.db
@@ -147,7 +178,7 @@ export class SqliteTaskRepository implements TaskRepository {
         const ids: string[] = [];
         this.db.transaction(() => {
             for (const input of inputs) {
-                const now = this.dateProvider.timestamp();
+                const now = this.clock.timestamp();
                 const id = this.nextId();
                 ids.push(id);
                 insert.run(
@@ -259,7 +290,7 @@ export class SqliteTaskRepository implements TaskRepository {
 
         // updatedAt always refreshes, even when no other field is provided
         // (matches InMemoryTaskRepository spread semantics).
-        patch.assign('updated_at', this.dateProvider.timestamp());
+        patch.assign('updated_at', this.clock.timestamp());
 
         const result = this.db
             .prepare(`UPDATE tasks SET ${patch.assignments} WHERE id = ? AND deleted_at IS NULL`)
@@ -269,8 +300,34 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.findById(id);
     }
 
+    async applyTagChanges(changes: Array<{ id: string; tags: string[] }>): Promise<Task[]> {
+        if (changes.length === 0) return [];
+        const stmt = this.db.prepare(
+            'UPDATE tasks SET tags = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+        );
+        const changedIds: string[] = [];
+        this.db.transaction(() => {
+            for (const change of changes) {
+                const result = stmt.run(
+                    JSON.stringify(change.tags),
+                    this.clock.timestamp(),
+                    change.id,
+                );
+                if (result.changes > 0) changedIds.push(change.id);
+            }
+        })();
+        // One query per changed row keeps the mapping honest (a tag
+        // rewrite never touches enough rows for N reads to matter).
+        const rows: Task[] = [];
+        for (const id of changedIds) {
+            const task = await this.findById(id);
+            if (task) rows.push(task);
+        }
+        return rows;
+    }
+
     async delete(id: string): Promise<boolean> {
-        const now = this.dateProvider.timestamp();
+        const now = this.clock.timestamp();
         const result = this.db
             .prepare(
                 'UPDATE tasks SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
@@ -289,7 +346,7 @@ export class SqliteTaskRepository implements TaskRepository {
             .prepare(
                 'UPDATE tasks SET deleted_at = NULL, updated_at = ? WHERE id = ? AND deleted_at IS NOT NULL',
             )
-            .run(this.dateProvider.timestamp(), id);
+            .run(this.clock.timestamp(), id);
 
         if (result.changes === 0) return null;
         return this.findById(id);
@@ -343,20 +400,9 @@ export class SqliteTaskRepository implements TaskRepository {
                 `UPDATE tasks SET date = ?, original_scheduled_date = ?, days_late = ?,
                  updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
             )
-            .run(nextDate, originalScheduledDate, daysLate, this.dateProvider.timestamp(), id);
+            .run(nextDate, originalScheduledDate, daysLate, this.clock.timestamp(), id);
         if (result.changes === 0) return null;
         return this.findById(id);
-    }
-
-    async findSomeday(): Promise<Task[]> {
-        return this.select('WHERE deleted_at IS NULL AND date IS NULL ORDER BY created_at ASC');
-    }
-
-    async findBySomedayList(listId: string): Promise<Task[]> {
-        return this.select(
-            'WHERE deleted_at IS NULL AND someday_list_id = ? ORDER BY created_at ASC',
-            [listId],
-        );
     }
 
     async findByRecurringTaskId(recurringTaskId: string): Promise<Task[]> {
@@ -370,21 +416,6 @@ export class SqliteTaskRepository implements TaskRepository {
         return this.select('WHERE deleted_at IS NULL AND parent_id = ? ORDER BY created_at ASC', [
             parentId,
         ]);
-    }
-
-    async findByTags(tags: string[]): Promise<Task[]> {
-        if (tags.length === 0) return this.findAll();
-
-        const placeholders = tags.map(() => '?').join(', ');
-        return this.select(
-            `WHERE deleted_at IS NULL
-             AND EXISTS (
-                 SELECT 1 FROM json_each(tasks.tags)
-                 WHERE json_each.value IN (${placeholders})
-             )
-             ORDER BY created_at ASC`,
-            tags,
-        );
     }
 
     private select(where: string, params: SQLQueryBindings[] = []): Task[] {

@@ -20,21 +20,25 @@ import {
     successResponse,
     withErrorHandling,
 } from '../platform/http/route-helpers';
-import { parseBody } from '../platform/http/validate';
-import type { SomedayListRepository } from '../someday/someday-list-repository';
+import { parseBodyAs } from '../platform/http/validate';
+import type { SomedayListService } from '../someday/someday-list-service';
 
-export function registerSomedayListRoutes(
-    server: HttpServer,
-    somedayListRepo: SomedayListRepository,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the Someday-list routes need, as one object (ADR-029). */
+export interface SomedayListRouteDeps {
+    somedayListService: SomedayListService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerSomedayListRoutes(server: HttpServer, deps: SomedayListRouteDeps): void {
+    const { somedayListService, eventBus, logger } = deps;
+
     // GET /api/someday-lists
     server.route(
         'GET',
         API_ROUTES.SOMEDAY_LISTS,
         withErrorHandling(async req => {
-            const lists = await somedayListRepo.findAll();
+            const lists = await somedayListService.listAll();
             return respondNegotiated(req, lists, formatListsAsText);
         }, logger),
     );
@@ -46,8 +50,8 @@ export function registerSomedayListRoutes(
         withErrorHandling(async req => {
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(CreateSomedayListSchema, raw) as CreateSomedayListInput;
-            const list = await somedayListRepo.create(input);
+            const input: CreateSomedayListInput = parseBodyAs(CreateSomedayListSchema, raw);
+            const list = await somedayListService.create(input);
             eventBus.publish('somedayList:created', { list }, originClientId);
             return successResponse(list, 201);
         }, logger),
@@ -59,7 +63,7 @@ export function registerSomedayListRoutes(
         API_ROUTES.SOMEDAY_LIST_ROUTE_PATTERN,
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_LIST_ROUTE_PATTERN, 'list');
-            const list = await somedayListRepo.findById(id);
+            const list = await somedayListService.getById(id);
             if (!list) throw notFoundError('SomedayList', id);
             return successResponse(list);
         }, logger),
@@ -73,8 +77,8 @@ export function registerSomedayListRoutes(
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_LIST_ROUTE_PATTERN, 'list');
             const originClientId = req.headers['x-client-id'];
             const raw = await req.json<unknown>();
-            const input = parseBody(UpdateSomedayListSchema, raw) as UpdateSomedayListInput;
-            const list = await somedayListRepo.update(id, input);
+            const input: UpdateSomedayListInput = parseBodyAs(UpdateSomedayListSchema, raw);
+            const list = await somedayListService.update(id, input);
             if (!list) throw notFoundError('SomedayList', id);
             eventBus.publish('somedayList:updated', { list }, originClientId);
             return successResponse(list);
@@ -88,7 +92,7 @@ export function registerSomedayListRoutes(
         withErrorHandling(async req => {
             const id = requirePathParam(req, API_ROUTES.SOMEDAY_LIST_ROUTE_PATTERN, 'list');
             const originClientId = req.headers['x-client-id'];
-            const deleted = await somedayListRepo.delete(id);
+            const deleted = await somedayListService.delete(id);
             if (!deleted) throw notFoundError('SomedayList', id);
             eventBus.publish('somedayList:deleted', { id }, originClientId);
             return successResponse({ success: true });

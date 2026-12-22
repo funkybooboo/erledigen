@@ -1,3 +1,4 @@
+import { DEFAULT_TAG_KIND_MAP, DEFAULT_TAG_KINDS } from '../tags/tag-palette';
 export type ThemeType = 'light' | 'dark' | 'system';
 export type DeleteConfirmationType = 'instant' | 'confirm';
 export type TimeFormatType = '12h' | '24h';
@@ -120,3 +121,48 @@ export interface UserPreferences {
 }
 
 export type UpdateUserPreferencesInput = Partial<Omit<UserPreferences, 'id' | 'updatedAt'>>;
+
+/** The selectable accent schemes (USER-3): each is a full accent palette
+ *  drawn from the logo's pill colors -- blue is the Fizzy link blue the
+ *  app has always shipped (sibling of the logo's blue pill), coral takes
+ *  the red pill's hue, amber the yellow pill's. The ids are the API
+ *  values and the CSS [data-accent] keys; `label` is what the Theme
+ *  modal shows. */
+export const ACCENT_SCHEMES: ReadonlyArray<{
+    id: AccentSchemeId;
+    label: string;
+}> = [
+    { id: 'blue', label: 'Blue' },
+    { id: 'coral', label: 'Coral' },
+    { id: 'amber', label: 'Amber' },
+];
+
+export const USER_PREFERENCES_DEFAULTS = {
+    theme: 'system' as const,
+    accent: 'blue' as const,
+    locale: 'en',
+    someDayPanelWidth: 280,
+    someDayPanelCollapsed: false,
+    someDayPanelLastOpenWidth: 280,
+    rolloverEnabled: true,
+    rolloverTriggerTime: 'midnight' as const,
+    showEmptyDays: true,
+    deleteConfirmation: 'instant' as const,
+    activeFilters: {
+        tags: [] as string[],
+        showCompleted: true,
+        sortMode: 'manual' as const,
+        dateFrom: null as string | null,
+        dateTo: null as string | null,
+    },
+    tagKinds: DEFAULT_TAG_KINDS,
+    tagKindMap: { ...DEFAULT_TAG_KIND_MAP },
+    tagColors: {} as Record<string, TagColorId>,
+    timeFormat: '12h' as const,
+    timezone: null as string | null,
+    fontSize: 'medium' as const,
+    rowDensity: 'comfortable' as const,
+    completionAnimation: 'flash' as const,
+    persistActiveFilters: true,
+    shortcutOverrides: {} as Record<string, string[]>,
+} as const;

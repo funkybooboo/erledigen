@@ -18,12 +18,15 @@ import {
 import { parseBody } from '../platform/http/validate';
 import type { TagService } from '../tags/tag-service';
 
-export function registerTagRoutes(
-    server: HttpServer,
-    tagService: TagService,
-    eventBus: EventBus<WsServerEventMap>,
-    logger: Logger,
-): void {
+/** Everything the tag routes need, as one object (ADR-029). */
+export interface TagRouteDeps {
+    tagService: TagService;
+    eventBus: EventBus<WsServerEventMap>;
+    logger: Logger;
+}
+
+export function registerTagRoutes(server: HttpServer, deps: TagRouteDeps): void {
+    const { tagService, eventBus, logger } = deps;
     // GET /api/tags
     server.route(
         'GET',

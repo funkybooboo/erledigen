@@ -2,8 +2,10 @@
  * Project entity schemas.
  */
 
+import type { Project } from '@erledigen/shared';
 import { z } from 'zod';
 import { registry } from '../registry';
+import type { SchemaEquals } from './schema-parity';
 
 export const ProjectSchema = registry.register(
     'Project',
@@ -27,6 +29,9 @@ export const ProjectSchema = registry.register(
         })
         .openapi('Project'),
 );
+
+// Parity proof: the schema's output IS the shared Project type.
+export const _parity: SchemaEquals<typeof ProjectSchema, Project> = true;
 
 export const CreateProjectSchema = registry.register(
     'CreateProjectInput',

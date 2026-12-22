@@ -18,7 +18,7 @@ describe('in-memory-task-repository', () => {
             await repo.create({ text: 'A', date: '2026-04-06' });
             await repo.create({ text: 'B', date: '2026-04-07' });
             await repo.deleteAll();
-            expect(await repo.findAll()).toEqual([]);
+            expect(await repo.find()).toEqual([]);
         });
     });
 });

@@ -10,7 +10,6 @@ export class ConnectionManager {
     private clientData: Map<string, ClientData> = new Map();
     private onConnectCallback?: (clientId: string) => void;
     private onDisconnectCallback?: (clientId: string) => void;
-    private onMessageCallback?: (clientId: string, message: unknown) => void;
     private logger: Logger | null;
 
     constructor(logger?: Logger) {
@@ -77,13 +76,5 @@ export class ConnectionManager {
 
     onDisconnect(callback: (clientId: string) => void): void {
         this.onDisconnectCallback = callback;
-    }
-
-    onMessage(callback: (clientId: string, message: unknown) => void): void {
-        this.onMessageCallback = callback;
-    }
-
-    handleMessage(clientId: string, message: unknown): void {
-        this.onMessageCallback?.(clientId, message);
     }
 }
