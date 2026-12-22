@@ -25,7 +25,7 @@ import type { SomedayTab } from '../../types/someday-tab';
 import { DEFAULT_SOMEDAY_TAB_ID } from '../../types/someday-tab';
 import type { Task } from '../../types/task';
 import type { ActiveFilters, UserPreferences } from '../../types/user-preferences';
-import { normalizeActiveFilters } from '../../types/user-preferences';
+import { normalizeActiveFilters, USER_PREFERENCES_DEFAULTS } from '../../types/user-preferences';
 import { ImportValidationError } from './import-validation-error';
 import type { Importer } from './importer';
 
@@ -43,8 +43,28 @@ function isStringArray(value: unknown): value is string[] {
     return Array.isArray(value) && value.every(v => typeof v === 'string');
 }
 
-function optionalString(value: unknown): boolean {
+function optionalString(value: unknown): value is string | null {
     return value === null || typeof value === 'string';
+}
+
+/** A recurring template's frequency field. */
+function isRecurringFrequency(value: unknown): value is RecurringTask['frequency'] {
+    return value === 'daily' || value === 'weekly' || value === 'monthly' || value === 'yearly';
+}
+
+/** A Task's state field. */
+function isTaskState(value: unknown): value is Task['state'] {
+    return value === 'ready' || value === 'scheduled' || value === 'done';
+}
+
+/** A Task's reminder stub: HH:MM time and push/email channels. */
+function isReminder(value: unknown): value is Task['reminder'] {
+    if (!isRecord(value)) return false;
+    if (typeof value['time'] !== 'string' || !TIME.test(value['time'])) return false;
+    return (
+        Array.isArray(value['channels']) &&
+        value['channels'].every(c => c === 'push' || c === 'email')
+    );
 }
 
 /** Snapshot rows are validated with every key OPTIONAL and typed
@@ -169,28 +189,33 @@ interface DayNoteRow {
 
 function validateHoliday(holiday: unknown, index: number): Holiday {
     const where = `holidays[${index}]`;
-    const fail = (msg: string): never => {
+    const fail: (msg: string) => never = (msg: string) => {
         throw new ImportValidationError(`Invalid snapshot: ${where}: ${msg}`);
     };
     if (!isRecord(holiday)) fail('expected a holiday object');
     const h = holiday as HolidayRow;
-    if (typeof h.id !== 'string' || h.id === '') fail('id must be a non-empty string');
-    if (typeof h.name !== 'string' || h.name === '') fail('name must be a non-empty string');
+    if (typeof h.id !== 'string') fail('id must be a non-empty string');
+    if (h.id === '') fail('id must be a non-empty string');
+    if (typeof h.name !== 'string') fail('name must be a non-empty string');
+    if (h.name === '') fail('name must be a non-empty string');
     if (typeof h.date !== 'string' || !ISO_DATE.test(h.date))
         fail('date must be a yyyy-MM-dd string');
     if (typeof h.createdAt !== 'string' || !ISO_TIMESTAMP.test(h.createdAt))
         fail('createdAt must be an ISO 8601 timestamp');
-    return holiday as Holiday;
+    // Built from the narrowed fields (no cast on the input): only
+    // validated values flow into the restored row.
+    return { id: h.id, name: h.name, date: h.date, createdAt: h.createdAt };
 }
 
 function validateDayNote(dayNote: unknown, index: number): DayNote {
     const where = `dayNotes[${index}]`;
-    const fail = (msg: string): never => {
+    const fail: (msg: string) => never = (msg: string) => {
         throw new ImportValidationError(`Invalid snapshot: ${where}: ${msg}`);
     };
     if (!isRecord(dayNote)) fail('expected a day note object');
     const n = dayNote as DayNoteRow;
-    if (typeof n.id !== 'string' || n.id === '') fail('id must be a non-empty string');
+    if (typeof n.id !== 'string') fail('id must be a non-empty string');
+    if (n.id === '') fail('id must be a non-empty string');
     if (typeof n.date !== 'string' || !ISO_DATE.test(n.date))
         fail('date must be a yyyy-MM-dd string');
     if (typeof n.notes !== 'string') fail('notes must be a string');
@@ -198,19 +223,27 @@ function validateDayNote(dayNote: unknown, index: number): DayNote {
         fail('createdAt must be an ISO 8601 timestamp');
     if (typeof n.updatedAt !== 'string' || !ISO_TIMESTAMP.test(n.updatedAt))
         fail('updatedAt must be an ISO 8601 timestamp');
-    return dayNote as DayNote;
+    return {
+        id: n.id,
+        date: n.date,
+        notes: n.notes,
+        createdAt: n.createdAt,
+        updatedAt: n.updatedAt,
+    };
 }
 
 function validateTask(task: unknown, index: number): Task {
     const where = `tasks[${index}]`;
-    const fail = (msg: string): never => {
+    const fail: (msg: string) => never = (msg: string) => {
         throw new ImportValidationError(`Invalid snapshot: ${where}: ${msg}`);
     };
     if (!isRecord(task)) fail('expected a task object');
     const t = task as TaskRow;
 
-    if (typeof t.id !== 'string' || t.id === '') fail('id must be a non-empty string');
-    if (typeof t.text !== 'string' || t.text === '') fail('text must be a non-empty string');
+    if (typeof t.id !== 'string') fail('id must be a non-empty string');
+    if (t.id === '') fail('id must be a non-empty string');
+    if (typeof t.text !== 'string') fail('text must be a non-empty string');
+    if (t.text === '') fail('text must be a non-empty string');
     if (typeof t.completed !== 'boolean') fail('completed must be a boolean');
     if (t.date != null && (typeof t.date !== 'string' || !ISO_DATE.test(t.date)))
         fail('date must be null or a yyyy-MM-dd string');
@@ -231,7 +264,7 @@ function validateTask(task: unknown, index: number): Task {
     if (typeof t.daysLate !== 'number') fail('daysLate must be a number');
     if (t.position != null && typeof t.position !== 'number')
         fail('position must be null or a number');
-    if (t.state != null && !['ready', 'scheduled', 'done'].includes(t.state as string))
+    if (t.state != null && !isTaskState(t.state))
         fail("state must be null, 'ready', 'scheduled', or 'done'");
     if (t.startTime != null && (typeof t.startTime !== 'string' || !TIME.test(t.startTime)))
         fail('startTime must be null or an HH:MM string');
@@ -242,65 +275,82 @@ function validateTask(task: unknown, index: number): Task {
         (typeof t.deletedAt !== 'string' || !ISO_TIMESTAMP.test(t.deletedAt))
     )
         fail('deletedAt must be null or an ISO 8601 timestamp');
-    if (t.reminder != null) {
-        if (!isRecord(t.reminder)) fail('reminder must be null or an object');
-        const r = t.reminder as { time?: unknown; channels?: unknown };
-        if (typeof r.time !== 'string' || !TIME.test(r.time))
-            fail('reminder.time must be an HH:MM string');
-        if (!Array.isArray(r.channels) || !r.channels.every(c => c === 'push' || c === 'email'))
-            fail("reminder.channels must only contain 'push' or 'email'");
-    }
+    if (t.reminder != null && !isReminder(t.reminder))
+        fail('reminder must be null or { time, channels } with valid values');
 
-    // Normalize the optional shape: missing optional keys read as null
-    // (forward-compatible with additive snapshot changes per ADR-008).
+    // Built from the narrowed fields (the old form spread the RAW input
+    // and overrode: unvalidated extra keys rode into restored rows).
+    // Missing optional keys read as null -- forward-compatible with
+    // additive snapshot changes per ADR-008.
+    const state = t.state;
+    const reminder = t.reminder;
     return {
-        ...(task as Task),
-        notes: (t.notes as string | null) ?? null,
-        parentId: (t.parentId as string | null) ?? null,
-        somedayListId: (t.somedayListId as string | null) ?? null,
-        recurringTaskId: (t.recurringTaskId as string | null) ?? null,
-        instanceDate: (t.instanceDate as string | null) ?? null,
-        originalScheduledDate: (t.originalScheduledDate as string | null) ?? null,
-        dependsOn: (t.dependsOn as string | null) ?? null,
-        position: (t.position as number | null) ?? null,
-        state: (t.state as Task['state']) ?? null,
-        startTime: (t.startTime as string | null) ?? null,
-        endTime: (t.endTime as string | null) ?? null,
-        reminder: (t.reminder as Task['reminder']) ?? null,
-        deletedAt: (t.deletedAt as string | null) ?? null,
+        id: t.id,
+        text: t.text,
+        notes: t.notes ?? null,
+        completed: t.completed,
+        date: t.date ?? null,
+        createdAt: t.createdAt,
+        updatedAt: t.updatedAt,
+        tags: t.tags,
+        parentId: t.parentId ?? null,
+        rolloverEnabled: t.rolloverEnabled,
+        somedayListId: t.somedayListId ?? null,
+        position: t.position ?? null,
+        state: isTaskState(state) ? state : null,
+        recurringTaskId: t.recurringTaskId ?? null,
+        instanceDate: t.instanceDate ?? null,
+        originalScheduledDate: t.originalScheduledDate ?? null,
+        daysLate: t.daysLate,
+        dependsOn: t.dependsOn ?? null,
+        startTime: t.startTime ?? null,
+        endTime: t.endTime ?? null,
+        reminder: isReminder(reminder) ? reminder : null,
+        deletedAt: t.deletedAt ?? null,
     };
 }
 
 function validateSomedayTab(tab: unknown, index: number): SomedayTab {
     const where = `somedayTabs[${index}]`;
-    const fail = (msg: string): never => {
+    const fail: (msg: string) => never = (msg: string) => {
         throw new ImportValidationError(`Invalid snapshot: ${where}: ${msg}`);
     };
     if (!isRecord(tab)) fail('expected a tab object');
     const t = tab as SomedayTabRow;
-    if (typeof t.id !== 'string' || t.id === '') fail('id must be a non-empty string');
-    if (typeof t.name !== 'string' || t.name === '') fail('name must be a non-empty string');
+    if (typeof t.id !== 'string') fail('id must be a non-empty string');
+    if (t.id === '') fail('id must be a non-empty string');
+    if (typeof t.name !== 'string') fail('name must be a non-empty string');
+    if (t.name === '') fail('name must be a non-empty string');
     if (typeof t.position !== 'number') fail('position must be a number');
     if (!optionalString(t.projectTag)) fail('projectTag must be null or a string');
     if (typeof t.createdAt !== 'string' || !ISO_TIMESTAMP.test(t.createdAt))
         fail('createdAt must be an ISO 8601 timestamp');
-    return tab as unknown as SomedayTab;
+    return {
+        id: t.id,
+        name: t.name,
+        position: t.position,
+        projectTag: t.projectTag ?? null,
+        createdAt: t.createdAt,
+    };
 }
 
 function validateSomedayList(list: unknown, index: number): SomedayList {
     const where = `somedayLists[${index}]`;
-    const fail = (msg: string): never => {
+    const fail: (msg: string) => never = (msg: string) => {
         throw new ImportValidationError(`Invalid snapshot: ${where}: ${msg}`);
     };
     if (!isRecord(list)) fail('expected a list object');
     const l = list as SomedayListRow;
-    if (typeof l.id !== 'string' || l.id === '') fail('id must be a non-empty string');
-    if (typeof l.tabId !== 'string' || l.tabId === '') fail('tabId must be a non-empty string');
-    if (typeof l.name !== 'string' || l.name === '') fail('name must be a non-empty string');
+    if (typeof l.id !== 'string') fail('id must be a non-empty string');
+    if (l.id === '') fail('id must be a non-empty string');
+    if (typeof l.tabId !== 'string') fail('tabId must be a non-empty string');
+    if (l.tabId === '') fail('tabId must be a non-empty string');
+    if (typeof l.name !== 'string') fail('name must be a non-empty string');
+    if (l.name === '') fail('name must be a non-empty string');
     if (typeof l.position !== 'number') fail('position must be a number');
     if (typeof l.createdAt !== 'string' || !ISO_TIMESTAMP.test(l.createdAt))
         fail('createdAt must be an ISO 8601 timestamp');
-    return list as unknown as SomedayList;
+    return { id: l.id, tabId: l.tabId, name: l.name, position: l.position, createdAt: l.createdAt };
 }
 
 function validateProject(project: unknown, index: number): Project {
@@ -344,8 +394,19 @@ function validateProject(project: unknown, index: number): Project {
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: hillPosition must be an integer between 0 and 100`,
         );
-    // Normalize the additive shape: a snapshot without the hill reads 0.
-    return { ...(project as object), hillPosition: p.hillPosition ?? 0 } as Project;
+    // Built from narrowed fields; the additive shape normalizes: a
+    // snapshot without the hill reads 0.
+    return {
+        id: p.id,
+        name: p.name,
+        tag: p.tag,
+        description: p.description ?? null,
+        startDate: p.startDate ?? null,
+        dueDate: p.dueDate ?? null,
+        completedAt: p.completedAt ?? null,
+        hillPosition: p.hillPosition ?? 0,
+        createdAt: p.createdAt,
+    };
 }
 
 function validateRecurringTask(rt: unknown, index: number): RecurringTask {
@@ -368,15 +429,25 @@ function validateRecurringTask(rt: unknown, index: number): RecurringTask {
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: tags must be an array of strings`,
         );
-    if (typeof r.frequency !== 'string')
-        throw new ImportValidationError(`Invalid snapshot: ${where}: frequency must be a string`);
+    if (!isRecurringFrequency(r.frequency))
+        throw new ImportValidationError(
+            `Invalid snapshot: ${where}: frequency must be one of the recurring frequencies`,
+        );
     if (typeof r.interval !== 'number' || !Number.isInteger(r.interval) || r.interval < 1)
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: interval must be a positive integer`,
         );
-    if (r.daysOfWeek !== null && r.daysOfWeek !== undefined && !Array.isArray(r.daysOfWeek))
+    if (
+        r.daysOfWeek != null &&
+        (!Array.isArray(r.daysOfWeek) ||
+            !r.daysOfWeek.every(d => typeof d === 'number' && d >= 0 && d <= 6))
+    )
         throw new ImportValidationError(
-            `Invalid snapshot: ${where}: daysOfWeek must be null or an array`,
+            `Invalid snapshot: ${where}: daysOfWeek must be null or weekday numbers 0-6`,
+        );
+    if (!optionalString(r.notes))
+        throw new ImportValidationError(
+            `Invalid snapshot: ${where}: notes must be null or a string`,
         );
     if (r.dayOfMonth !== null && r.dayOfMonth !== undefined && typeof r.dayOfMonth !== 'number')
         throw new ImportValidationError(
@@ -410,7 +481,56 @@ function validateRecurringTask(rt: unknown, index: number): RecurringTask {
         throw new ImportValidationError(
             `Invalid snapshot: ${where}: updatedAt must be an ISO 8601 timestamp`,
         );
-    return rt as unknown as RecurringTask;
+    return {
+        id: r.id,
+        text: r.text,
+        notes: r.notes ?? null,
+        tags: r.tags,
+        frequency: r.frequency,
+        interval: r.interval,
+        daysOfWeek: r.daysOfWeek ?? null,
+        dayOfMonth: r.dayOfMonth ?? null,
+        startDate: r.startDate,
+        endDate: r.endDate ?? null,
+        rolloverEnabled: r.rolloverEnabled,
+        startTime: r.startTime ?? null,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+    };
+}
+
+/** The preference union guards: a value outside the union reads the
+ *  shipped default instead of typing as something it is not. */
+function isTheme(value: unknown): value is UserPreferences['theme'] {
+    return value === 'light' || value === 'dark' || value === 'system';
+}
+
+function isAccent(value: unknown): value is UserPreferences['accent'] {
+    return value === 'blue' || value === 'coral' || value === 'amber';
+}
+
+function isRolloverTrigger(value: unknown): value is UserPreferences['rolloverTriggerTime'] {
+    return value === 'midnight' || value === '9am' || value === 'manual';
+}
+
+function isDeleteConfirmation(value: unknown): value is UserPreferences['deleteConfirmation'] {
+    return value === 'instant' || value === 'confirm';
+}
+
+function isTimeFormat(value: unknown): value is UserPreferences['timeFormat'] {
+    return value === '12h' || value === '24h';
+}
+
+function isFontSize(value: unknown): value is UserPreferences['fontSize'] {
+    return value === 'small' || value === 'medium' || value === 'large';
+}
+
+function isRowDensity(value: unknown): value is UserPreferences['rowDensity'] {
+    return value === 'compact' || value === 'comfortable' || value === 'spacious';
+}
+
+function isCompletionAnimation(value: unknown): value is UserPreferences['completionAnimation'] {
+    return value === 'flash' || value === 'none';
 }
 
 function validateUserPreferences(prefs: unknown): UserPreferences {
@@ -418,35 +538,103 @@ function validateUserPreferences(prefs: unknown): UserPreferences {
         throw new ImportValidationError('Invalid snapshot: userPreferences must be an object');
     }
     const p = prefs as PreferencesRow;
-    const required = [
-        'theme',
-        'locale',
-        'someDayPanelWidth',
-        'someDayPanelCollapsed',
-        'someDayPanelLastOpenWidth',
-        'rolloverEnabled',
-        'rolloverTriggerTime',
-        'showEmptyDays',
-        'deleteConfirmation',
-        'activeFilters',
-        'tagKinds',
-        'tagKindMap',
-        'timeFormat',
-        'updatedAt',
-    ];
-    const missing = required.filter(key => !(key in p));
-    if (missing.length > 0) {
-        throw new ImportValidationError(
-            `Invalid snapshot: userPreferences is missing: ${missing.join(', ')}`,
-        );
-    }
+    // The record view for dynamic reads (PreferencesRow's named keys
+    // cannot take a string index).
+    const row: Record<string, unknown> = prefs;
+    const d = USER_PREFERENCES_DEFAULTS;
+    const fail: (msg: string) => never = (msg: string) => {
+        throw new ImportValidationError(`Invalid snapshot: userPreferences: ${msg}`);
+    };
+
+    // Checked reads: every captured local is narrowed by its guard, so
+    // the constructed row carries only validated values -- no casts.
+    // Wrong types are fatal (ADR-009: a restore rewrites the row; a
+    // lie must not survive it).
+    const str = (key: string): string => {
+        const v = row[key];
+        if (typeof v !== 'string') fail(`${key} must be a string`);
+        return v;
+    };
+    const num = (key: string): number => {
+        const v = row[key];
+        if (typeof v !== 'number') fail(`${key} must be a number`);
+        return v;
+    };
+    const bool = (key: string): boolean => {
+        const v = row[key];
+        if (typeof v !== 'boolean') fail(`${key} must be a boolean`);
+        return v;
+    };
+    const obj = (key: string): Record<string, unknown> => {
+        const v = row[key];
+        if (!isRecord(v)) fail(`${key} must be an object`);
+        return v;
+    };
+    const arr = (key: string): unknown[] => {
+        const v = row[key];
+        if (!Array.isArray(v)) fail(`${key} must be an array`);
+        return v;
+    };
+
+    // Fields NEWER than some released snapshots: absent reads the
+    // shipped default (an old backup keeps restoring on newer servers,
+    // the same spirit as the activeFilters normalization); a present
+    // value still passes through its guard.
+    const orDefault = <T>(v: unknown, guard: (x: unknown) => x is T, fallback: T): T =>
+        guard(v) ? v : fallback;
+
     // Snapshots exported before activeFilters grew sortMode/dateFrom/dateTo
     // restore with those fields defaulted (the same normalization the
     // repos apply), so an old backup keeps restoring on newer servers.
-    (p as { activeFilters: unknown }).activeFilters = normalizeActiveFilters(
-        (p as { activeFilters: Partial<ActiveFilters> }).activeFilters,
-    );
-    return prefs as unknown as UserPreferences;
+    const activeFilters = normalizeActiveFilters(obj('activeFilters') as Partial<ActiveFilters>);
+
+    return {
+        id: 'default',
+        theme: orDefault(str('theme'), isTheme, d.theme),
+        accent: orDefault('accent' in p ? p['accent'] : undefined, isAccent, d.accent),
+        locale: str('locale'),
+        someDayPanelWidth: num('someDayPanelWidth'),
+        someDayPanelCollapsed: bool('someDayPanelCollapsed'),
+        someDayPanelLastOpenWidth: num('someDayPanelLastOpenWidth'),
+        rolloverEnabled: bool('rolloverEnabled'),
+        rolloverTriggerTime: orDefault(
+            str('rolloverTriggerTime'),
+            isRolloverTrigger,
+            d.rolloverTriggerTime,
+        ),
+        showEmptyDays: bool('showEmptyDays'),
+        deleteConfirmation: orDefault(
+            str('deleteConfirmation'),
+            isDeleteConfirmation,
+            d.deleteConfirmation,
+        ),
+        activeFilters,
+        tagKinds: arr('tagKinds') as UserPreferences['tagKinds'],
+        tagKindMap: obj('tagKindMap') as UserPreferences['tagKindMap'],
+        tagColors: orDefault('tagColors' in p ? obj('tagColors') : undefined, isRecord, {
+            ...d.tagColors,
+        }) as UserPreferences['tagColors'],
+        timeFormat: orDefault(str('timeFormat'), isTimeFormat, d.timeFormat),
+        timezone: 'timezone' in p ? orDefault(p['timezone'], optionalString, null) : null,
+        fontSize: orDefault('fontSize' in p ? p['fontSize'] : undefined, isFontSize, d.fontSize),
+        rowDensity: orDefault(
+            'rowDensity' in p ? p['rowDensity'] : undefined,
+            isRowDensity,
+            d.rowDensity,
+        ),
+        completionAnimation: orDefault(
+            'completionAnimation' in p ? p['completionAnimation'] : undefined,
+            isCompletionAnimation,
+            d.completionAnimation,
+        ),
+        persistActiveFilters: 'persistActiveFilters' in p ? bool('persistActiveFilters') : true,
+        shortcutOverrides: orDefault(
+            'shortcutOverrides' in p ? obj('shortcutOverrides') : undefined,
+            isRecord,
+            {},
+        ) as UserPreferences['shortcutOverrides'],
+        updatedAt: str('updatedAt'),
+    };
 }
 
 /** Cross-entity references must resolve WITHIN the snapshot: after a
