@@ -10,7 +10,7 @@
 
 import type { Database } from 'bun:sqlite';
 import type { Clock, UpdateUserPreferencesInput, UserPreferences } from '@erledigen/shared';
-import { normalizeActiveFilters } from '@erledigen/shared';
+import { sanitizeUserPreferences } from '@erledigen/shared';
 import { defaultPreferences } from '../platform/db/preferences-defaults';
 import { parseJsonColumn, toBoolean, toInteger } from '../platform/db/sqlite-mapping';
 import type { UserPreferencesRepository } from './user-preferences-repository';
@@ -42,39 +42,38 @@ interface PreferencesRow {
 }
 
 function mapPreferencesRow(row: PreferencesRow): UserPreferences {
-    return {
-        id: 'default',
-        theme: row.theme as UserPreferences['theme'],
-        accent: row.accent as UserPreferences['accent'],
-        locale: row.locale,
-        someDayPanelWidth: row.some_day_panel_width,
-        someDayPanelCollapsed: toBoolean(row.some_day_panel_collapsed),
-        someDayPanelLastOpenWidth: row.some_day_panel_last_open_width,
-        rolloverEnabled: toBoolean(row.rollover_enabled),
-        rolloverTriggerTime: row.rollover_trigger_time as UserPreferences['rolloverTriggerTime'],
-        showEmptyDays: toBoolean(row.show_empty_days),
-        deleteConfirmation: row.delete_confirmation as UserPreferences['deleteConfirmation'],
-        activeFilters: normalizeActiveFilters(
-            parseJsonColumn<UserPreferences['activeFilters']>(
-                row.active_filters,
-                normalizeActiveFilters(null),
-            ),
-        ),
-        tagKinds: parseJsonColumn<UserPreferences['tagKinds']>(row.tag_kinds, []),
-        tagKindMap: parseJsonColumn<UserPreferences['tagKindMap']>(row.tag_kind_map, {}),
-        tagColors: parseJsonColumn<UserPreferences['tagColors']>(row.tag_colors, {}),
-        timeFormat: row.time_format as UserPreferences['timeFormat'],
-        fontSize: row.font_size as UserPreferences['fontSize'],
-        rowDensity: row.row_density as UserPreferences['rowDensity'],
-        completionAnimation: row.completion_animation as UserPreferences['completionAnimation'],
-        persistActiveFilters: toBoolean(row.persist_active_filters),
-        shortcutOverrides: parseJsonColumn<UserPreferences['shortcutOverrides']>(
-            row.shortcut_overrides,
-            {},
-        ),
-        timezone: row.timezone,
-        updatedAt: row.updated_at,
-    };
+    // The row's enum strings and JSON columns are untrusted -- a
+    // hand-edited DB or an older schema can hold anything (ADR-030).
+    // Sanitize rather than cast: junk reads back as the shipped
+    // defaults, never as a typed lie. The columns themselves are the
+    // repo platform's standard typed-row pattern (same as every other
+    // SQLite repo); the VALUES are what this edge validates.
+    return sanitizeUserPreferences(
+        {
+            theme: row.theme,
+            accent: row.accent,
+            locale: row.locale,
+            someDayPanelWidth: row.some_day_panel_width,
+            someDayPanelCollapsed: toBoolean(row.some_day_panel_collapsed),
+            someDayPanelLastOpenWidth: row.some_day_panel_last_open_width,
+            rolloverEnabled: toBoolean(row.rollover_enabled),
+            rolloverTriggerTime: row.rollover_trigger_time,
+            showEmptyDays: toBoolean(row.show_empty_days),
+            deleteConfirmation: row.delete_confirmation,
+            activeFilters: parseJsonColumn(row.active_filters, null),
+            tagKinds: parseJsonColumn(row.tag_kinds, null),
+            tagKindMap: parseJsonColumn(row.tag_kind_map, null),
+            tagColors: parseJsonColumn(row.tag_colors, null),
+            timeFormat: row.time_format,
+            fontSize: row.font_size,
+            rowDensity: row.row_density,
+            completionAnimation: row.completion_animation,
+            persistActiveFilters: toBoolean(row.persist_active_filters),
+            shortcutOverrides: parseJsonColumn(row.shortcut_overrides, null),
+            timezone: row.timezone,
+        },
+        row.updated_at,
+    );
 }
 
 export class SqliteUserPreferencesRepository implements UserPreferencesRepository {

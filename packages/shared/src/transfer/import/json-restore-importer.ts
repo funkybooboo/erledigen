@@ -24,8 +24,23 @@ import type { SomedayList } from '../../types/someday-list';
 import type { SomedayTab } from '../../types/someday-tab';
 import { DEFAULT_SOMEDAY_TAB_ID } from '../../types/someday-tab';
 import type { Task } from '../../types/task';
-import type { ActiveFilters, UserPreferences } from '../../types/user-preferences';
-import { normalizeActiveFilters, USER_PREFERENCES_DEFAULTS } from '../../types/user-preferences';
+import type { UserPreferences } from '../../types/user-preferences';
+import {
+    isAccent,
+    isCompletionAnimation,
+    isDeleteConfirmation,
+    isFontSize,
+    isRolloverTrigger,
+    isRowDensity,
+    isTheme,
+    isTimeFormat,
+    normalizeActiveFilters,
+    sanitizeShortcutOverrides,
+    sanitizeTagColors,
+    sanitizeTagKindMap,
+    sanitizeTagKinds,
+    USER_PREFERENCES_DEFAULTS,
+} from '../../types/user-preferences';
 import { ImportValidationError } from './import-validation-error';
 import type { Importer } from './importer';
 
@@ -499,40 +514,6 @@ function validateRecurringTask(rt: unknown, index: number): RecurringTask {
     };
 }
 
-/** The preference union guards: a value outside the union reads the
- *  shipped default instead of typing as something it is not. */
-function isTheme(value: unknown): value is UserPreferences['theme'] {
-    return value === 'light' || value === 'dark' || value === 'system';
-}
-
-function isAccent(value: unknown): value is UserPreferences['accent'] {
-    return value === 'blue' || value === 'coral' || value === 'amber';
-}
-
-function isRolloverTrigger(value: unknown): value is UserPreferences['rolloverTriggerTime'] {
-    return value === 'midnight' || value === '9am' || value === 'manual';
-}
-
-function isDeleteConfirmation(value: unknown): value is UserPreferences['deleteConfirmation'] {
-    return value === 'instant' || value === 'confirm';
-}
-
-function isTimeFormat(value: unknown): value is UserPreferences['timeFormat'] {
-    return value === '12h' || value === '24h';
-}
-
-function isFontSize(value: unknown): value is UserPreferences['fontSize'] {
-    return value === 'small' || value === 'medium' || value === 'large';
-}
-
-function isRowDensity(value: unknown): value is UserPreferences['rowDensity'] {
-    return value === 'compact' || value === 'comfortable' || value === 'spacious';
-}
-
-function isCompletionAnimation(value: unknown): value is UserPreferences['completionAnimation'] {
-    return value === 'flash' || value === 'none';
-}
-
 function validateUserPreferences(prefs: unknown): UserPreferences {
     if (!isRecord(prefs)) {
         throw new ImportValidationError('Invalid snapshot: userPreferences must be an object');
@@ -586,7 +567,7 @@ function validateUserPreferences(prefs: unknown): UserPreferences {
     // Snapshots exported before activeFilters grew sortMode/dateFrom/dateTo
     // restore with those fields defaulted (the same normalization the
     // repos apply), so an old backup keeps restoring on newer servers.
-    const activeFilters = normalizeActiveFilters(obj('activeFilters') as Partial<ActiveFilters>);
+    const activeFilters = normalizeActiveFilters(obj('activeFilters'));
 
     return {
         id: 'default',
@@ -609,11 +590,16 @@ function validateUserPreferences(prefs: unknown): UserPreferences {
             d.deleteConfirmation,
         ),
         activeFilters,
-        tagKinds: arr('tagKinds') as UserPreferences['tagKinds'],
-        tagKindMap: obj('tagKindMap') as UserPreferences['tagKindMap'],
-        tagColors: orDefault('tagColors' in p ? obj('tagColors') : undefined, isRecord, {
-            ...d.tagColors,
-        }) as UserPreferences['tagColors'],
+        // Collections sanitize member-by-member through the shared
+        // sanitizers (ADR-030): presence is not validation, and the
+        // definitions of valid live in one place now.
+        tagKinds: sanitizeTagKinds(arr('tagKinds')),
+        tagKindMap: sanitizeTagKindMap(obj('tagKindMap')),
+        tagColors: sanitizeTagColors(
+            orDefault('tagColors' in p ? obj('tagColors') : undefined, isRecord, {
+                ...d.tagColors,
+            }),
+        ),
         timeFormat: orDefault(str('timeFormat'), isTimeFormat, d.timeFormat),
         timezone: 'timezone' in p ? orDefault(p['timezone'], optionalString, null) : null,
         fontSize: orDefault('fontSize' in p ? p['fontSize'] : undefined, isFontSize, d.fontSize),
@@ -628,11 +614,13 @@ function validateUserPreferences(prefs: unknown): UserPreferences {
             d.completionAnimation,
         ),
         persistActiveFilters: 'persistActiveFilters' in p ? bool('persistActiveFilters') : true,
-        shortcutOverrides: orDefault(
-            'shortcutOverrides' in p ? obj('shortcutOverrides') : undefined,
-            isRecord,
-            {},
-        ) as UserPreferences['shortcutOverrides'],
+        shortcutOverrides: sanitizeShortcutOverrides(
+            orDefault(
+                'shortcutOverrides' in p ? obj('shortcutOverrides') : undefined,
+                isRecord,
+                {},
+            ),
+        ),
         updatedAt: str('updatedAt'),
     };
 }

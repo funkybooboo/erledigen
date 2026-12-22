@@ -1,5 +1,6 @@
 import type { ConnectionStatus, Logger } from '@erledigen/shared';
 import {
+    isWsServerMessage,
     WS_PING_INTERVAL_MS,
     WS_RECONNECT_BASE_MS,
     WS_RECONNECT_MAX_MS,
@@ -107,21 +108,32 @@ export class WebSocketService {
     }
 
     private handleMessage(event: MessageEvent): void {
+        // ADR-030: the inbound wire validates before any handler
+        // sees the object. A frame that is not a message the shared
+        // union describes is dropped with a warn -- it never reaches a
+        // store handler wearing a type it did not earn.
+        let parsed: unknown;
         try {
-            const data = JSON.parse(event.data as string) as WsServerMessage;
-
-            if (data.type === 'connection:ack') {
-                this.clientId = data.payload.clientId;
-                this.logger.debug('WebSocket acknowledged', { clientId: this.clientId });
-            }
-
-            for (const handler of this.messageHandlers) {
-                handler(data);
-            }
-        } catch (error) {
-            this.logger.warn('Ignoring malformed WebSocket message', {
-                error: error instanceof Error ? error.message : String(error),
+            parsed = JSON.parse(typeof event.data === 'string' ? event.data : '');
+        } catch {
+            this.logger.warn('Ignoring malformed WebSocket frame', { reason: 'not JSON' });
+            return;
+        }
+        if (!isWsServerMessage(parsed)) {
+            this.logger.warn('Ignoring unknown WebSocket message', {
+                reason: 'failed the envelope/payload guard',
             });
+            return;
+        }
+        const data: WsServerMessage = parsed;
+
+        if (data.type === 'connection:ack') {
+            this.clientId = data.payload.clientId;
+            this.logger.debug('WebSocket acknowledged', { clientId: this.clientId });
+        }
+
+        for (const handler of this.messageHandlers) {
+            handler(data);
         }
     }
 

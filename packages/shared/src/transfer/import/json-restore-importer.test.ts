@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Task } from '../../types/task';
+import type { TagKind } from '../../types/user-preferences';
 import { makeSnapshot, makeTask } from '../export/export-fixtures';
 import { ImportValidationError } from './import-validation-error';
 import { JsonRestoreImporter } from './json-restore-importer';
@@ -90,6 +91,38 @@ describe('JsonRestoreImporter', () => {
         const bad = makeSnapshot();
         delete (bad.userPreferences as unknown as Record<string, unknown>)['theme'];
         expect(() => adapter.import(JSON.stringify(bad))).toThrow(/userPreferences/);
+    });
+
+    test('sanitizes junk preferences collections member-by-member (ADR-030)', () => {
+        const doc = makeSnapshot();
+        const prefs = doc.userPreferences as unknown as Record<string, unknown>;
+        const validKind: TagKind = {
+            id: 'priority',
+            name: 'Priority',
+            behavior: 'single',
+            prefix: null,
+            sortOrder: 0,
+            color: null,
+        };
+        prefs['tagKinds'] = [validKind, { id: 7 }, 'junk'];
+        prefs['tagKindMap'] = { p1: 'p1', broken: 9 };
+        prefs['tagColors'] = { errands: 'sky', junk: 'ultraviolet' };
+        prefs['shortcutOverrides'] = { 'task.new': ['ctrl+k'], broken: 'ctrl' };
+        const restored = adapter.import(JSON.stringify(doc));
+        expect(restored.userPreferences.tagKinds).toEqual([validKind]);
+        expect(restored.userPreferences.tagKindMap).toEqual({ p1: 'p1' });
+        expect(restored.userPreferences.tagColors).toEqual({ errands: 'sky' });
+        expect(restored.userPreferences.shortcutOverrides).toEqual({ 'task.new': ['ctrl+k'] });
+    });
+
+    test('a drifted union value reads the shipped default (ADR-030)', () => {
+        // The importer's old LOCAL rowDensity guard accepted
+        // 'spacious' -- a value the shared union has never had. The
+        // guards live in one home now; this drift class is dead.
+        const doc = makeSnapshot();
+        (doc.userPreferences as unknown as Record<string, unknown>)['rowDensity'] = 'spacious';
+        const restored = adapter.import(JSON.stringify(doc));
+        expect(restored.userPreferences.rowDensity).toBe('comfortable');
     });
 
     test('accepts a snapshot with optional task keys omitted (additive change)', () => {

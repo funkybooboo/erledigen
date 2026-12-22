@@ -35,27 +35,12 @@ import type { Importer } from './importer';
 const MAX_WARNINGS = 100;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-interface ThingsChecklistItem {
-    title?: unknown;
-    status?: unknown;
-}
-interface ThingsTodo {
-    uuid?: unknown;
-    type?: unknown;
-    title?: unknown;
-    subtitle?: unknown;
-    notes?: unknown;
-    status?: unknown;
-    start?: unknown;
-    start_date?: unknown;
-    deadline?: unknown;
-    reminder_time?: unknown;
-    tags?: unknown;
-    checklist?: unknown;
-    items?: unknown;
-    index?: unknown;
-}
-
+/** The expected Things 3 export entry shape (documentation, not a
+ *  type to cast through -- ADR-030: the entry stays
+ *  Record<string, unknown> and every field earns its type through a
+ *  guard before use). Recognized keys: uuid, type, title, subtitle,
+ *  notes, status, start, start_date, deadline, reminder_time, tags,
+ *  checklist (each item: title, status), items, index. */
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -88,10 +73,9 @@ export class ThingsJsonImporter implements Importer<ParsedTasks> {
                 warn(source, 'non-object entry skipped');
                 continue;
             }
-            const todo = entry as ThingsTodo;
-            const type = typeof todo.type === 'string' ? todo.type : 'to-do';
-            const title = typeof todo.title === 'string' ? todo.title.trim() : '';
-            const status = typeof todo.status === 'string' ? todo.status : 'incomplete';
+            const type = typeof entry['type'] === 'string' ? entry['type'] : 'to-do';
+            const title = typeof entry['title'] === 'string' ? entry['title'].trim() : '';
+            const status = typeof entry['status'] === 'string' ? entry['status'] : 'incomplete';
 
             if (type === 'project' || type === 'heading') {
                 warn(source, `${type} "${title}" skipped (only to-dos import)`);
@@ -114,53 +98,59 @@ export class ThingsJsonImporter implements Importer<ParsedTasks> {
             }
 
             let date: string | null = null;
-            if (typeof todo.start_date === 'string' && ISO_DATE.test(todo.start_date)) {
-                date = todo.start_date;
-            } else if (todo.start_date !== undefined && todo.start_date !== null) {
+            if (typeof entry['start_date'] === 'string' && ISO_DATE.test(entry['start_date'])) {
+                date = entry['start_date'];
+            } else if (entry['start_date'] !== undefined && entry['start_date'] !== null) {
                 warn(
                     source,
-                    `start_date "${String(todo.start_date)}" is not a yyyy-MM-dd date; imported undated`,
+                    `start_date "${String(entry['start_date'])}" is not a yyyy-MM-dd date; imported undated`,
                 );
             }
 
             let startTime: string | null = null;
-            if (todo.reminder_time !== undefined && todo.reminder_time !== null) {
+            if (entry['reminder_time'] !== undefined && entry['reminder_time'] !== null) {
                 if (
-                    typeof todo.reminder_time === 'string' &&
-                    /^\d{2}:\d{2}$/.test(todo.reminder_time)
+                    typeof entry['reminder_time'] === 'string' &&
+                    /^\d{2}:\d{2}$/.test(entry['reminder_time'])
                 ) {
-                    startTime = todo.reminder_time;
+                    startTime = entry['reminder_time'];
                 } else {
                     warn(
                         source,
-                        `reminder_time "${String(todo.reminder_time)}" is not an HH:MM time; ignored`,
+                        `reminder_time "${String(entry['reminder_time'])}" is not an HH:MM time; ignored`,
                     );
                 }
             }
 
-            const tags = Array.isArray(todo.tags)
-                ? todo.tags.filter((tag): tag is string => typeof tag === 'string')
+            const tags = Array.isArray(entry['tags'])
+                ? entry['tags'].filter((tag): tag is string => typeof tag === 'string')
                 : [];
-            if (Array.isArray(todo.tags) && todo.tags.some(tag => typeof tag !== 'string')) {
+            if (
+                Array.isArray(entry['tags']) &&
+                entry['tags'].some(tag => typeof tag !== 'string')
+            ) {
                 warn(source, 'some tags were not strings; ignored');
             }
 
-            let notes = typeof todo.notes === 'string' ? todo.notes.trim() : '';
-            if (typeof todo.subtitle === 'string' && todo.subtitle.trim() !== '') {
-                notes = notes === '' ? todo.subtitle.trim() : `${todo.subtitle.trim()}\n${notes}`;
+            let notes = typeof entry['notes'] === 'string' ? entry['notes'].trim() : '';
+            if (typeof entry['subtitle'] === 'string' && entry['subtitle'].trim() !== '') {
+                notes =
+                    notes === ''
+                        ? entry['subtitle'].trim()
+                        : `${entry['subtitle'].trim()}\n${notes}`;
             }
-            if (typeof todo.deadline === 'string' && ISO_DATE.test(todo.deadline)) {
-                notes = `${notes}\nDeadline: ${todo.deadline}`.trim();
+            if (typeof entry['deadline'] === 'string' && ISO_DATE.test(entry['deadline'])) {
+                notes = `${notes}\nDeadline: ${entry['deadline']}`.trim();
             }
 
             const subtasks: ImportedTask[] = [];
-            if (Array.isArray(todo.checklist)) {
-                for (const raw of todo.checklist) {
+            if (Array.isArray(entry['checklist'])) {
+                for (const raw of entry['checklist']) {
                     if (!isRecord(raw)) continue;
-                    const item = raw as ThingsChecklistItem;
-                    const itemTitle = typeof item.title === 'string' ? item.title.trim() : '';
+                    const itemTitle = typeof raw['title'] === 'string' ? raw['title'].trim() : '';
                     if (itemTitle === '') continue;
-                    const itemStatus = typeof item.status === 'string' ? item.status : 'incomplete';
+                    const itemStatus =
+                        typeof raw['status'] === 'string' ? raw['status'] : 'incomplete';
                     subtasks.push({
                         text: itemTitle,
                         notes: null,

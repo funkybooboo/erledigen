@@ -16,6 +16,7 @@
 
 import {
     API_ROUTES,
+    CSV_IMPORT_FIELDS,
     type CsvColumnMapping,
     CsvImporter,
     type CsvImportField,
@@ -38,9 +39,15 @@ function parseMappingParam(raw: string, header: readonly string[]): CsvColumnMap
     for (const pair of raw.split(',')) {
         const separator = pair.indexOf(':');
         if (separator === -1) continue;
-        const field = pair.slice(0, separator) as CsvImportField;
+        // ADR-030: user-supplied field names are checked against the
+        // real field list, not cast into it -- junk pairs are skipped,
+        // never typed as fields the importer does not know. (The one
+        // cast widens the CONSTANT's needle type, the safe direction;
+        // the input stays a plain string until it earns the union.)
+        const field = pair.slice(0, separator);
+        if (!(CSV_IMPORT_FIELDS as readonly string[]).includes(field)) continue;
         const index = Number.parseInt(pair.slice(separator + 1), 10);
-        mapping[field] = header[index] ?? null;
+        mapping[field as CsvImportField] = header[index] ?? null;
     }
     return mapping;
 }
