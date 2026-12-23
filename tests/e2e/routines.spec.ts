@@ -273,7 +273,9 @@ test.describe('routine rows read as routine rows (USER-25)', () => {
 
         const taskDetail = page.getByRole('dialog', { name: 'Task Details', exact: true });
         await expect(taskDetail).toBeVisible();
-        await expect(taskDetail).toContainText(text);
+        // The opened detail belongs to a routine instance -- the strip
+        // reached a day's real task.
+        await expect(taskDetail).toContainText('This task belongs to a routine');
     });
 });
 
