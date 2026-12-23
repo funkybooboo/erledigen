@@ -94,10 +94,14 @@ after 1.0.
 
 ## v2.x: The hosted-services arc
 
-- v2.0.0 [DEV-4 the CLI](stories/DEV-4-cli.md) -- the automation surface
-- v2.1.0 [USER-38 reminders](stories/USER-38-reminders.md)
-- v2.2.0 [USER-39 the group](stories/USER-39-the-group.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md)
-- v2.3.0 [OPS-11 security hardening](stories/OPS-11-security-hardening.md)
-- v2.4.0 [OPS-12 SaaS billing](stories/OPS-12-saas-billing.md)
-- v2.5.0 [USER-40 capacity automation](stories/USER-40-capacity-automation.md)
-- v2.6.0 [USER-41 canvas sync](stories/USER-41-canvas-sync.md)
+Post-1.0, the product grows outward: automation beyond the UI,
+the pocket, the group, the bridges, and at last a hosted offering
+that leaves self-hosting first-class forever (idea 83;
+AGPL, ADR-016).
+
+- v2.0.0 **The automation surface** -- [DEV-4 the CLI](stories/DEV-4-cli.md): everything the web does, from the shell; pace-aware planning lives here (ADR-021).
+- v2.1.0 **The pocket and the pings** -- [USER-57 the pocket install](stories/USER-57-the-pocket-install.md) (idea 80 completed; the service-worker prerequisite for push) + [USER-38 reminders](stories/USER-38-reminders.md) (its ADR lands first: guard appointments, scarce, opt-in -- idea 79).
+- v2.2.0 **The group** -- [USER-39 the group](stories/USER-39-the-group.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md): auth turns people from tags into entities; shared items, private runways.
+- v2.3.0 **The group grows** -- [USER-58 a place in every group](stories/USER-58-a-place-in-every-group.md) (family and team on one instance) + [USER-59 assignment pings](stories/USER-59-assignment-pings.md) (opt-in, scarce, kind -- inheriting the interruptions ADR) + [OPS-11 security hardening](stories/OPS-11-security-hardening.md).
+- v2.4.0 **The bridges** -- [USER-41 Canvas sync](stories/USER-41-canvas-sync.md): the school door (idea 85).
+- v2.5.0 **The hosted offering** -- [OPS-12 SaaS billing](stories/OPS-12-saas-billing.md), wrapped in the AGPL promise: self-hosted stays first-class forever (ideas 74, 83).
