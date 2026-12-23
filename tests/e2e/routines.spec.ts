@@ -273,22 +273,23 @@ test.describe('the modal rebuild (USER-23)', () => {
         await card.getByRole('button', { name: 'Pause', exact: true }).click();
         await expect(card.locator('.state-badge.paused')).toHaveText('Paused');
 
-        // Generation is idempotent -- today's instance already exists --
-        // so the honest pause proof is one instance, never two, after a
-        // full generate-all pass over the paused routine.
+        // Hydration already materialized the visible window's
+        // instances; the honest pause proof is that a generation pass
+        // BEYOND that window adds not one of them.
+        const countMine = async (): Promise<number> => {
+            const res = await request.get(`${SERVER_URL}/api/tasks`);
+            const all = ((await res.json()).data ?? []) as Array<{ text: string }>;
+            return all.filter(t => t.text === text).length;
+        };
+        const before = await countMine();
+
+        // A window past the hydrated month: unpaused it would grow.
         const gen = await request.post(`${SERVER_URL}/api/routines/generate-all`, {
-            data: { startDate: todayISO(), endDate: todayISO() },
+            data: { startDate: '2027-06-01', endDate: '2027-06-30' },
         });
         expect(gen.status()).toBe(200);
-        const tasks = ((await (await request.get(`${SERVER_URL}/api/tasks`)).json()).data ??
-            []) as Array<{
-            text: string;
-            date: string | null;
-        }>;
-        const mine = tasks.filter(t => t.text === text);
-        // Today's instance and nothing more: the pause held the line.
-        expect(mine.length).toBe(1);
-        expect(mine[0]?.date).toBe(todayISO());
+
+        expect(await countMine()).toBe(before);
     });
 
     test('delete keeps completed history and removes the rest', async ({ page, request }) => {
