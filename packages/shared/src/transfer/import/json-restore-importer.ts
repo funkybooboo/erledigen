@@ -179,6 +179,8 @@ interface RoutineRow {
     times?: unknown;
     endTime?: unknown;
     monthWeekOrdinal?: unknown;
+    position?: unknown;
+    paused?: unknown;
     createdAt?: unknown;
     updatedAt?: unknown;
 }
@@ -542,6 +544,8 @@ function validateRoutine(rt: unknown, index: number): Routine {
         monthWeekOrdinal: MONTH_WEEK_ORDINALS.has(r['monthWeekOrdinal'] as string)
             ? (r['monthWeekOrdinal'] as MonthWeekOrdinal)
             : null,
+        position: typeof r['position'] === 'number' ? r['position'] : 0,
+        paused: r['paused'] === true,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
     };

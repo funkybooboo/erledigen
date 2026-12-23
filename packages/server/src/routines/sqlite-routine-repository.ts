@@ -23,7 +23,7 @@ import type { RoutineRepository } from './routine-repository';
 const ROUTINE_COLUMNS = `
     id, text, notes, tags, frequency, interval, days_of_week, day_of_month,
     start_date, end_date, rollover_enabled, times, end_time,
-    month_week_ordinal, created_at, updated_at
+    month_week_ordinal, position, paused, created_at, updated_at
 `;
 
 interface RoutineRow {
@@ -41,6 +41,8 @@ interface RoutineRow {
     times: string | null;
     end_time: string | null;
     month_week_ordinal: string | null;
+    position: number | null;
+    paused: number;
     created_at: string;
     updated_at: string;
 }
@@ -77,6 +79,8 @@ function mapRoutineRow(row: RoutineRow): Routine {
         monthWeekOrdinal: isMonthWeekOrdinal(row.month_week_ordinal)
             ? row.month_week_ordinal
             : null,
+        position: row.position ?? 0,
+        paused: toBoolean(row.paused),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     };
@@ -99,7 +103,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
     ) {}
 
     async findAll(): Promise<Routine[]> {
-        return this.select('ORDER BY created_at ASC');
+        return this.select('ORDER BY position ASC, created_at ASC');
     }
 
     async findById(id: string): Promise<Routine | null> {
@@ -111,11 +115,18 @@ export class SqliteRoutineRepository implements RoutineRepository {
         const now = this.clock.timestamp();
         const id = this.nextId();
 
+        // The card order: new routines land at the end (USER-23).
+        const nextPosition = (
+            this.db.prepare('SELECT COALESCE(MAX(position), 0) + 1 AS p FROM routines').get() as {
+                p: number;
+            }
+        ).p;
+
         this.db
             .prepare(
                 `
                 INSERT INTO routines (${ROUTINE_COLUMNS})
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `,
             )
             .run(
@@ -133,6 +144,8 @@ export class SqliteRoutineRepository implements RoutineRepository {
                 JSON.stringify(input.times ?? []),
                 input.endTime ?? null,
                 input.monthWeekOrdinal ?? null,
+                nextPosition,
+                toInteger(false),
                 now,
                 now,
             );
@@ -155,7 +168,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         const insert = this.db.prepare(
             `
             INSERT INTO routines (${ROUTINE_COLUMNS})
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
         );
         this.db.transaction(() => {
@@ -183,6 +196,8 @@ export class SqliteRoutineRepository implements RoutineRepository {
                     JSON.stringify(rt.times),
                     rt.endTime,
                     rt.monthWeekOrdinal,
+                    rt.position,
+                    toInteger(rt.paused),
                     rt.createdAt,
                     rt.updatedAt,
                 );
@@ -212,6 +227,8 @@ export class SqliteRoutineRepository implements RoutineRepository {
         if ('endTime' in input) patch.assign('end_time', input.endTime ?? null);
         if ('monthWeekOrdinal' in input)
             patch.assign('month_week_ordinal', input.monthWeekOrdinal ?? null);
+        if ('position' in input) patch.assign('position', input.position);
+        if ('paused' in input) patch.assign('paused', toInteger(input.paused));
 
         if (patch.isEmpty) return this.findById(id);
 

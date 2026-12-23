@@ -65,7 +65,27 @@ export class RoutineService {
         return this.routineRepo.update(id, input);
     }
 
+    /**
+     * Delete a template with honest semantics (USER-23): completed
+     * instances are the user's history and STAY (unstamped, plain
+     * tasks); every other instance goes with the template.
+     */
     async delete(id: string): Promise<boolean> {
+        const exists = (await this.routineRepo.findById(id)) !== null;
+        if (!exists) return false;
+
+        const instances = await this.taskRepo.findByRoutineId(id);
+        for (const instance of instances) {
+            if (instance.completed) {
+                // History stays: the stamp goes, the task remains.
+                await this.taskRepo.update(instance.id, {
+                    routineId: null,
+                    instanceDate: null,
+                });
+            } else {
+                await this.taskRepo.delete(instance.id);
+            }
+        }
         return this.routineRepo.delete(id);
     }
 
@@ -78,6 +98,9 @@ export class RoutineService {
     async generateInstances(id: string, startDate: string, endDate: string): Promise<Task[]> {
         const rt = await this.routineRepo.findById(id);
         if (!rt) throw new NotFoundError(`Routine with ID ${id} not found`);
+        // A paused routine generates nothing; its instances stay real
+        // tasks (USER-23).
+        if (rt.paused) return [];
 
         const dates = generateOccurrences(rt, startDate, endDate);
         if (dates.length === 0) return [];

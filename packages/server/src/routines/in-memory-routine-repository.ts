@@ -16,8 +16,9 @@ export class InMemoryRoutineRepository implements RoutineRepository {
     constructor(private clock: Clock) {}
 
     async findAll(): Promise<Routine[]> {
-        return Array.from(this.tasks.values()).sort((a, b) =>
-            a.createdAt.localeCompare(b.createdAt),
+        // The cards read in their order (USER-23); creation settles ties.
+        return Array.from(this.tasks.values()).sort(
+            (a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt),
         );
     }
 
@@ -43,6 +44,12 @@ export class InMemoryRoutineRepository implements RoutineRepository {
             times: input.times ?? [],
             endTime: input.endTime ?? null,
             monthWeekOrdinal: input.monthWeekOrdinal ?? null,
+            // New routines land at the end; paused defaults off (USER-23).
+            position:
+                this.tasks.size === 0
+                    ? 1
+                    : Math.max(...[...this.tasks.values()].map(t => t.position)) + 1,
+            paused: false,
             createdAt: now,
             updatedAt: now,
         };

@@ -17,7 +17,9 @@ class RoutineStore extends EntityStore<Routine, CreateRoutineInput, UpdateRoutin
     }
 
     get routines(): Routine[] {
-        return this.items;
+        // The cards render in their order (USER-23): position first,
+        // creation order settling ties from pre-018 rows.
+        return [...this.items].sort((a, b) => a.position - b.position);
     }
 
     /** Streak stats by routine id (plus the completedDates heatmap
@@ -26,6 +28,19 @@ class RoutineStore extends EntityStore<Routine, CreateRoutineInput, UpdateRoutin
      *  so Map.set on a raw Map would never re-render the modal. SvelteMap
      *  tracks reads of .get() so entries appearing later update the
      *  badge. */
+
+    /** Rewrite the card order (USER-23): positions become 1..n from the
+     *  given id order. One update call per moved routine -- the modal
+     *  reorders one card at a time. */
+    async reorder(orderedIds: string[]): Promise<void> {
+        await Promise.all(orderedIds.map((id, index) => this.update(id, { position: index + 1 })));
+    }
+
+    /** Pause or resume: paused routines generate nothing; their
+     *  instances stay real tasks (USER-23). */
+    async setPaused(id: string, paused: boolean): Promise<Routine | null> {
+        return this.update(id, { paused });
+    }
     stats = new SvelteMap<string, RoutineStatsWithHistory>();
 
     /** A restore replaced every table (ADR-009): refetch the templates

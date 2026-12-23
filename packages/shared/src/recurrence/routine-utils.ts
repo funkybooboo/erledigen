@@ -114,7 +114,7 @@ function isOccurrence(rt: Routine, dateKey: string): boolean {
             const ordinal = rt.monthWeekOrdinal;
             if (ordinal !== null && ordinal !== undefined) {
                 const days = rt.daysOfWeek;
-                if (!days || days.length !== 1) return false;
+                if (days?.length !== 1) return false;
                 if (weekdayOf(dateKey) !== (days[0] ?? -1)) return false;
                 if (ordinal === 'last') return dateD + 7 > monthLength(dateKey);
                 const byName: Record<MonthWeekOrdinal, number> = {

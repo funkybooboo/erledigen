@@ -2,14 +2,16 @@
     import RoutineHeatmap from '#lib/components/RoutineHeatmap.svelte';
     import { routineStore } from '#lib/stores/index.ts';
     import { Icon } from 'svelte-icons-pack';
-    import { LuArrowLeft, LuFlame } from 'svelte-icons-pack/lu';
+    import { LuArrowLeft, LuFlame, LuPause, LuPlay } from 'svelte-icons-pack/lu';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { describeRoutineSchedule } from '#lib/i18n/recurrence-phrases.ts';
     import { container } from '#lib/app/container.ts';
     import type { Routine } from '@erledigen/shared';
 
-    // The routine detail view (read-only): the stats bar and the heatmap
-    // history. The parent refreshed this routine's stats when opening.
+    // The routine detail view: the stats bar and the heatmap history,
+    // plus the pause/resume toggle (USER-23 -- generation stops; the
+    // instances stay real tasks). The parent refreshed this routine's
+    // stats when opening and refreshes the routine on resume.
 
     let { routine, onback }: { routine: Routine; onback: () => void } = $props();
 
@@ -17,6 +19,13 @@
 
     function streakLabel(): string {
         return String(stats?.currentStreak ?? 0);
+    }
+
+    /** Trimmed stats (USER-23): a fresh routine shows no zero row. */
+    const hasHistory = $derived(stats !== null && stats.totalCompletions > 0);
+
+    async function togglePause(): Promise<void> {
+        await routineStore.setPaused(routine.id, !routine.paused);
     }
 </script>
 
@@ -27,13 +36,26 @@
         </button>
         <span class="detail-title">{routine.text}</span>
         <span class="routine-freq">{describeRoutineSchedule(routine)}</span>
+        {#if routine.paused}
+            <span class="state-badge paused">{i18nStore.t('routines.paused')}</span>
+        {/if}
+        <button
+            class="btn btn-secondary small"
+            onclick={togglePause}
+            aria-label={routine.paused ? i18nStore.t('routines.resume') : i18nStore.t('routines.pause')}
+        >
+            <Icon src={routine.paused ? LuPlay : LuPause} />
+            {routine.paused ? i18nStore.t('routines.resume') : i18nStore.t('routines.pause')}
+        </button>
     </div>
 
     <div class="detail-stats">
-        <span class="streak-badge" data-testid="routine-streak">
-            <Icon src={LuFlame} />
-            {streakLabel()}
-        </span>
+        {#if hasHistory}
+            <span class="streak-badge" data-testid="routine-streak">
+                <Icon src={LuFlame} />
+                {streakLabel()}
+            </span>
+        {/if}
         {#if stats}
             <span class="meta-stat">{i18nStore.t('routines.best', { count: stats.longestStreak })}</span>
             <span class="meta-stat">{i18nStore.t('routines.doneCount', { count: stats.totalCompletions })}</span>
@@ -67,6 +89,21 @@
     .detail-title {
         font-weight: 600;
         font-size: 14px;
+    }
+
+    .state-badge.paused {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--color-warning-light, rgba(234, 179, 8, 0.15));
+        color: var(--color-warning, #a16207);
+    }
+
+    .btn.small {
+        font-size: 12px;
+        padding: 4px 10px;
+        margin-left: auto;
     }
 
     .detail-stats {
