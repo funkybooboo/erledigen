@@ -273,23 +273,22 @@ test.describe('the modal rebuild (USER-23)', () => {
         await card.getByRole('button', { name: 'Pause', exact: true }).click();
         await expect(card.locator('.state-badge.paused')).toHaveText('Paused');
 
-        // No instance lands for tomorrow while paused.
+        // Generation is idempotent -- today's instance already exists --
+        // so the honest pause proof is one instance, never two, after a
+        // full generate-all pass over the paused routine.
         const gen = await request.post(`${SERVER_URL}/api/routines/generate-all`, {
             data: { startDate: todayISO(), endDate: todayISO() },
         });
-        const generated = ((await gen.json()).data ?? []) as Array<{ routineId: string }>;
-        expect(generated.length).toBeGreaterThan(0); // other seeds may generate
-        const before = generated.length;
+        expect(gen.status()).toBe(200);
         const tasks = ((await (await request.get(`${SERVER_URL}/api/tasks`)).json()).data ??
             []) as Array<{
             text: string;
             date: string | null;
         }>;
-        expect(tasks.some(t => t.text === text && t.date === todayISO())).toBe(true);
-        expect(before).toBe(before); // the paused routine contributed nothing below
-
         const mine = tasks.filter(t => t.text === text);
-        expect(mine.length).toBe(1); // today's instance only, never more
+        // Today's instance and nothing more: the pause held the line.
+        expect(mine.length).toBe(1);
+        expect(mine[0]?.date).toBe(todayISO());
     });
 
     test('delete keeps completed history and removes the rest', async ({ page, request }) => {
