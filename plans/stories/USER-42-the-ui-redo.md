@@ -67,3 +67,9 @@ rework, the settings surface, logo-derived default coloring, the
 calendar's density view is the month-at-a-glance the operator
 meant -- each mock round candidate answers them or names what
 still feels off.
+
+The redo's spec cites the canon ([../ideas.md](../ideas.md)): the
+chosen direction leaves homes for the arcs that follow -- a rail
+seat for the review lens, a today header that can carry the day's
+weight, a stats lens that will grow into the mirror (the canon
+review, [../specs/the-canon-review.md](../specs/the-canon-review.md)).

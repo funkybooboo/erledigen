@@ -43,9 +43,49 @@ demands minute-precision after v0.17.0.
 
 1. [USER-42](stories/USER-42-the-ui-redo.md) -- the redo, mocked first
 
+## v0.20.0: The fresh page
+
+The day closes with grace (ADR-031; ideas 20-22). The one direct
+contradiction between the canon and the shipped rollover dissolves.
+
+1. [USER-43](stories/USER-43-the-catch-up-moment.md) -- the catch-up moment
+2. [USER-44](stories/USER-44-the-lateness-meter-retires.md) -- the lateness meter retires
+
+## v0.21.0: The rituals
+
+The review arrives as a routine (ADR-032), someday ages, and the
+model's two second axes retire (ADR-033, ADR-036).
+
+1. [USER-45](stories/USER-45-the-weekly-review-arrives.md) -- the weekly review arrives
+2. [USER-46](stories/USER-46-someday-ages.md) -- someday ages
+3. [USER-47](stories/USER-47-someday-lists-are-tags.md) -- someday lists are tags
+4. [USER-48](stories/USER-48-subtasks-retire.md) -- subtasks retire
+
+## v0.22.0: The readings
+
+Stats becomes the mirror (ADR-034; ideas 30, 60-61). Zero new
+schema: every reading is a query over work that already lives on
+days.
+
+1. [USER-49](stories/USER-49-stats-read-a-life.md) -- stats read a life
+2. [USER-50](stories/USER-50-the-days-weight.md) -- the day's weight
+3. [USER-51](stories/USER-51-saved-views.md) -- saved views
+
+## v0.23.0: The household and the promises
+
+Sharing is a feed before it is an app (ADR-035), and the promises
+of idea 74 become real.
+
+1. [USER-52](stories/USER-52-the-shareable-calendar.md) -- the shareable calendar
+2. [USER-53](stories/USER-53-person-and-waiting-tag-kinds.md) -- person and waiting tag-kinds
+3. [USER-54](stories/USER-54-the-week-spread.md) -- the week spread
+4. [OPS-13](stories/OPS-13-scheduled-self-backup.md) -- the scheduled self-backup
+5. [USER-55](stories/USER-55-erase-everything.md) -- erase everything
+6. [USER-56](stories/USER-56-the-published-format.md) -- the published format
+
 ## v1.0.0: The gate
 
-Every story v0.10.1 through v0.18.0 done; every UX-audit finding
+Every story v0.10.1 through v0.23.0 done; every UX-audit finding
 shipped or closed with a recorded decision. [OPS-9 the monitoring
 stack](stories/OPS-9-monitoring-stack.md) ships here. Performance:
 the day list loads under 100ms; lazy loading keeps scroll smooth.
@@ -57,7 +97,7 @@ after 1.0.
 
 - v2.0.0 [DEV-4 the CLI](stories/DEV-4-cli.md) -- the automation surface
 - v2.1.0 [USER-38 reminders](stories/USER-38-reminders.md)
-- v2.2.0 [USER-39 multi-user auth](stories/USER-39-multi-user-auth.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md)
+- v2.2.0 [USER-39 the household](stories/USER-39-the-household.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md)
 - v2.3.0 [OPS-11 security hardening](stories/OPS-11-security-hardening.md)
 - v2.4.0 [OPS-12 SaaS billing](stories/OPS-12-saas-billing.md)
 - v2.5.0 [USER-40 capacity automation](stories/USER-40-capacity-automation.md)

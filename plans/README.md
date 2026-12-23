@@ -8,6 +8,7 @@ cannot remember which file holds which kind of truth.
 | Path | What it holds |
 |------|---------------|
 | [identity.md](./identity.md) | the product constitution: the identity + the eleven system rules (immutable; ADR-010 / ADR-014) |
+| [ideas.md](./ideas.md) | the idea canon: the enshrined ideas the system guarantees and the recommended way of living it hosts; the upstream of the rules and the ADRs |
 | [roadmap.md](./roadmap.md) | the queue: the work, in order. The list is the plan |
 | [stories/](./stories/) | one file per user story, named by role + number; the format and lifecycle are in [stories/README.md](./stories/README.md) |
 | [specs/](./specs/) | the reasoning behind stories: research, reviews, the shape of a solution |
