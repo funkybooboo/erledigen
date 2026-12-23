@@ -59,6 +59,10 @@ export interface TaskFilter {
  * originalScheduledDate, daysLate) are always set by the repository.
  */
 export type CreateTaskInput = {
+    /** Place the new task directly after this task (USER-27: the
+     *  in-day section's own inline add). Arrival placement, once;
+     *  existing rows keep their displayed order. */
+    afterTaskId?: string;
     text: string;
     date: string | null;
     notes?: string | null;

@@ -80,6 +80,42 @@ describe('arrival placement (USER-26, ADR-013)', () => {
     });
 });
 
+describe('the section add (USER-27)', () => {
+    it('afterTaskId lands the arrival directly after the anchor', async () => {
+        const { taskRepo, service } = makeService();
+        const date = '2026-09-05';
+        const header = await service.createTask({ text: '# Morning', date, position: 0 });
+        const later = await service.createTask({ text: 'existing', date, position: 1 });
+
+        const arrival = await service.createTask({
+            text: 'coffee',
+            date,
+            afterTaskId: header.id,
+        });
+        expect(arrival.position).toBe(1);
+
+        // Existing rows kept their displayed order; the arrival sits
+        // between the header and what followed it.
+        const day = await taskRepo.find({ date });
+        const order = day
+            .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+            .map(t => t.text);
+        expect(order).toEqual(['# Morning', 'coffee', 'existing']);
+        const byId = new Map(day.map(t => [t.id, t]));
+        expect(byId.get(later.id)?.position).toBe(2);
+    });
+
+    it('an unknown anchor sinks the arrival instead of failing it', async () => {
+        const { service } = makeService();
+        const arrival = await service.createTask({
+            text: 'orphan add',
+            date: '2026-09-05',
+            afterTaskId: 'does-not-exist',
+        });
+        expect(arrival.position).toBeNull();
+    });
+});
+
 describe('routine-order arrivals (USER-26)', () => {
     it('generate-all lands same-day instances in card order', async () => {
         const { taskRepo } = makeService();

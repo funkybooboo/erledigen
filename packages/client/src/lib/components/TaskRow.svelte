@@ -39,6 +39,11 @@
     let titleHtml = $derived(renderInlineMarkdown(task.text));
     let hasNotes = $derived(task.notes !== null && task.notes.trim() !== '');
 
+    /** A section heading task (USER-27): "# " starts the text. The
+     *  space is the syntax -- "#word" stays a tag. Sub-tasks are never
+     *  sections. */
+    let isSection = $derived(task.parentId === null && task.text.startsWith('# '));
+
     // The r/m/t keyboard actions open row-level sub-editors through the
     // same store-driven pattern as the text edit (editingTaskId).
     let rowEditor = $derived(
@@ -161,12 +166,14 @@
     class:dragging={dragStore.isDragging(task.id)}
     id="task-{task.id}"
     draggable={isDraggable}
-    role="listitem"
+    role={isSection ? 'heading' : 'listitem'}
+    aria-level={isSection ? 3 : undefined}
+    class:task-section={isSection}
     ondragstart={handleDragStart}
     ondragend={handleDragEnd}
     aria-label={i18nStore.t(task.completed ? 'taskRow.ariaLabelCompleted' : 'taskRow.ariaLabel', { text: task.text })}
 >
-    {#if dragEnabled && task.parentId === null && !isEditing}
+    {#if dragEnabled && task.parentId === null && !isEditing && !isSection}
         <!-- Mouse-only by design: keyboard users move tasks with the
              r/m inline editors (v0.5.0), so the grip needs no key path. -->
         <span
@@ -179,6 +186,7 @@
             <Icon src={LuGripVertical} />
         </span>
     {/if}
+    {#if !isSection}
     <button
         class="checkbox"
         class:checked={task.completed}
@@ -193,6 +201,7 @@
             <Icon src={LuCircle} />
         {/if}
     </button>
+    {/if}
 
     {#if isEditing || isEditingDate || isEditingTags}
         <RowEditor
@@ -350,6 +359,18 @@
     .task-row.completed .task-text {
         text-decoration: line-through;
         color: var(--color-text-secondary);
+    }
+
+    /* Section heading tasks (USER-27): a heading inside the manual
+       sequence -- quiet spacing above, no task chrome. The v0.10.0
+       title renderer already bolds the "# Title" text. */
+    .task-row.task-section {
+        margin-top: 6px;
+    }
+
+    .task-row.task-section .task-text {
+        font-size: calc(var(--fs-body) + 0.5px);
+        color: var(--color-text);
     }
 
     .task-new {

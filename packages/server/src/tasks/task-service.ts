@@ -33,14 +33,52 @@ export class TaskService {
                   }
                 : input;
 
-        // Arrival placement, once (USER-26, ADR-013): a dated, timed
-        // task slots in BY TIME among its day's timed rows -- positioned
-        // or not. Everything else sinks (position stays null = the very
-        // bottom). Existing rows never move: the renumber preserves the
-        // day's displayed sequence exactly (the same dense renumber the
-        // drag machinery performs); only the indices are rewritten
-        // around the slot.
-        if (effective.date != null && effective.startTime != null && effective.parentId == null) {
+        // Arrival placement, once (USER-26, ADR-013; the section add
+        // rides it, USER-27). An explicit anchor wins: afterTaskId
+        // lands the arrival directly after that row. A dated, timed
+        // task slots BY TIME among its day's timed rows. Everything
+        // else sinks (position stays null = the very bottom). Existing
+        // rows never move: every renumber preserves the day's
+        // displayed sequence exactly (the same dense renumber the drag
+        // machinery performs); only the indices are rewritten around
+        // the slot.
+        if (effective.parentId == null && effective.afterTaskId !== undefined) {
+            // The section add (USER-27): place directly after the named
+            // row, on the anchor's own day when the caller did not name
+            // one. An unknown anchor sinks the arrival instead of
+            // failing it -- the add's meaning survives a deleted row.
+            const anchor = await this.taskRepo.findById(effective.afterTaskId);
+            if (anchor !== null && anchor.parentId === null && anchor.date !== null) {
+                if (effective.date == null) effective.date = anchor.date;
+                const rows = (await this.taskRepo.find({ date: anchor.date }))
+                    .filter(t => t.parentId === null)
+                    .sort(
+                        (a, b) =>
+                            (a.position ?? Number.POSITIVE_INFINITY) -
+                                (b.position ?? Number.POSITIVE_INFINITY) ||
+                            a.createdAt.localeCompare(b.createdAt),
+                    );
+                const anchorIndex = rows.findIndex(t => t.id === anchor.id);
+                if (anchorIndex !== -1) {
+                    for (let i = 0; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (row === undefined) continue;
+                        const target = i <= anchorIndex ? i : i + 1;
+                        if (row.position !== target) {
+                            await this.taskRepo.update(row.id, { position: target });
+                        }
+                    }
+                    effective = { ...effective, position: anchorIndex + 1 };
+                }
+            }
+        }
+
+        if (
+            effective.afterTaskId === undefined &&
+            effective.date != null &&
+            effective.startTime != null &&
+            effective.parentId == null
+        ) {
             const dayTasks = await this.taskRepo.find({ date: effective.date });
             // The day in display order: position first (null sinks),
             // createdAt settling ties -- exactly what the day list

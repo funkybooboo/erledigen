@@ -30,7 +30,8 @@
         "ariaLabel": "Task list by day"
     },
     "daySection": {
-        "holidayBanner": "Holiday: {names}"
+        "holidayBanner": "Holiday: {names}",
+        "sectionAddPlaceholder": "Add under {name}"
     },
     "dayNote": {
         "placeholder": "Write in the margin...",
