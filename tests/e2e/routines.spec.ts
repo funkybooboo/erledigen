@@ -177,10 +177,15 @@ test.describe('routines modal management', () => {
         await expect(card).toBeVisible();
         await expect(card.locator('.routine-freq')).toHaveText('Every day at 7:00am');
 
-        // Edit: change the schedule via the form.
+        // Edit: change the schedule via the form. The changed schedule
+        // offers the reshape (USER-24) -- accept it, then the future
+        // regenerates on the weekly schedule.
         await card.getByLabel('Edit routine').click();
         await dialog.getByLabel('Routine name').fill(`${text} every week`);
         await dialog.getByRole('button', { name: 'Save' }).click();
+        const confirm = page.getByRole('dialog', { name: 'Confirm' });
+        await expect(confirm).toBeVisible();
+        await confirm.getByRole('button', { name: 'Reshape', exact: true }).click();
         await expect(card.locator('.routine-freq')).toHaveText('Every week');
 
         // Delete (default deleteConfirmation setting deletes immediately).
@@ -283,18 +288,23 @@ test.describe('edits reshape the future (USER-24)', () => {
         await dialog.getByLabel('Repeats').selectOption('weekly');
         await dialog.getByRole('button', { name: 'Save' }).click();
 
+        const countMine = async (): Promise<number> => {
+            const res = await request.get(`${SERVER_URL}/api/tasks`);
+            const all = ((await res.json()).data ?? []) as Array<{ text: string }>;
+            return all.filter(t => t.text === text).length;
+        };
+        // Hydration materialized the visible month on the old schedule.
+        const before = await countMine();
+
         const confirm = page.getByRole('dialog', { name: 'Confirm' });
         await expect(confirm).toBeVisible();
         await confirm.getByRole('button', { name: 'Cancel' }).click();
 
-        // Declined: the existing instance stays, nothing regenerated
-        // alongside it.
+        // Declined: the hand-written future stays exactly as it is --
+        // the seeded instance among it, and not one task more or less.
         const after = await request.get(`${SERVER_URL}/api/tasks/${seeded?.id}`);
         expect(after.status()).toBe(200);
-        const tasks = ((await (await request.get(`${SERVER_URL}/api/tasks`)).json()).data ??
-            []) as Array<{ text: string; routineId: string | null }>;
-        const mine = tasks.filter(t => t.text === text);
-        expect(mine).toHaveLength(1);
+        expect(await countMine()).toBe(before);
     });
 });
 
