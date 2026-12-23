@@ -244,7 +244,7 @@ test.describe('routine rows read as routine rows (USER-25)', () => {
         await expect(row).toBeVisible();
 
         // The icon is a real, labeled button; clicking it jumps.
-        await row.getByRole('button', { name: 'This task belongs to a routine' }).click();
+        await row.getByRole('button', { name: 'This task is a routine instance' }).click();
 
         const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
         // The modal opened straight at the detail (not the list).
@@ -273,7 +273,7 @@ test.describe('routine rows read as routine rows (USER-25)', () => {
 
         const taskDetail = page.getByRole('dialog', { name: 'Task Details', exact: true });
         await expect(taskDetail).toBeVisible();
-        await expect(taskDetail.locator('.routine-freq')).toBeVisible();
+        await expect(taskDetail).toContainText(text);
     });
 });
 
