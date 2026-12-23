@@ -248,9 +248,19 @@
             </span>
         {/if}
         {#if task.routineId}
-            <span class="routine-icon" use:tooltip={{ label: i18nStore.t('taskRow.routineInstance') }}>
+            <button
+                class="routine-icon"
+                use:tooltip={{ label: i18nStore.t('taskRow.routineInstance') }}
+                aria-label={i18nStore.t('taskRow.routineInstance')}
+                onclick={(e) => {
+                    e.stopPropagation();
+                    const routineId = task.routineId;
+                    if (routineId === null) return;
+                    uiStore.openModal('routines', { routineId });
+                }}
+            >
                 <Icon src={LuRepeat} />
-            </span>
+            </button>
         {/if}
 
         {#each task.tags as tag (tag)}
@@ -344,10 +354,8 @@
     /* Routine instances carry their template's accent as a hairline left
        bar, echoing the repeat icon: visible linkage beyond the icon alone,
        but quiet enough to stay out of the way. */
-    .task-row.is-routine {
-        box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-accent) 65%, transparent);
-    }
-
+    /* USER-25: no left-edge coloring for routine rows -- the icon
+       (shape + accent, a real button) is the only marker. */
     .task-row.is-routine .routine-icon {
         color: var(--color-accent);
     }
@@ -466,6 +474,15 @@
         align-items: center;
         gap: 4px;
         flex-shrink: 0;
+    }
+
+    .routine-icon {
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
     }
 
     .routine-icon :global(svg) {

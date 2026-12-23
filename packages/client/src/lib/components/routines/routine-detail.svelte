@@ -6,6 +6,7 @@
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { describeRoutineSchedule } from '#lib/i18n/recurrence-phrases.ts';
     import { container } from '#lib/app/container.ts';
+    import { taskStore, uiStore } from '#lib/stores/index.ts';
     import type { Routine } from '@erledigen/shared';
 
     // The routine detail view: the stats bar and the heatmap history,
@@ -26,6 +27,22 @@
 
     async function togglePause(): Promise<void> {
         await routineStore.setPaused(routine.id, !routine.paused);
+    }
+
+    /** The routine's instances the day list holds (the visible window),
+     *  most recent first -- each opens its task's detail (USER-25: the
+     *  instances on days are reachable from here). */
+    const instances = $derived(
+        taskStore.tasks
+            .filter(t => t.routineId === routine.id)
+            .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+            .slice(0, 14),
+    );
+
+    /** Jump to one instance: focus it, open its detail. */
+    function openInstance(taskId: string): void {
+        uiStore.focusTask(taskId);
+        uiStore.openModal('taskDetail');
     }
 </script>
 
@@ -67,6 +84,26 @@
             {/if}
         {/if}
     </div>
+
+    {#if instances.length > 0}
+        <div class="instance-strip">
+            <span class="strip-label">{i18nStore.t('routines.instanceList')}</span>
+            <div class="strip-items" role="list">
+                {#each instances as instance (instance.id)}
+                    <div role="listitem">
+                        <button
+                            type="button"
+                            class="strip-item"
+                            class:done={instance.completed}
+                            onclick={() => openInstance(instance.id)}
+                        >
+                            {instance.date}
+                        </button>
+                    </div>
+                {/each}
+            </div>
+        </div>
+    {/if}
 
     {#if stats}
         <RoutineHeatmap completedDates={stats.completedDates} today={container.clock.today()} />
@@ -116,6 +153,44 @@
         font-size: 12px;
         padding: 4px 10px;
         margin-left: auto;
+    }
+
+    .instance-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .strip-label {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+    }
+
+    .strip-items {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .strip-item {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+    }
+
+    .strip-item:hover {
+        color: var(--color-accent);
+        border-color: var(--color-accent);
+    }
+
+    .strip-item.done {
+        background: var(--color-success-light);
+        color: var(--color-success);
+        border-color: transparent;
     }
 
     .detail-stats {

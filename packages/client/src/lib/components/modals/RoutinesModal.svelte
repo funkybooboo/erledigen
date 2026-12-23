@@ -3,7 +3,7 @@
     import RoutineForm from '#lib/components/routines/routine-form.svelte';
     import RoutineList from '#lib/components/routines/routine-list.svelte';
     import RoutineDetail from '#lib/components/routines/routine-detail.svelte';
-    import { routineStore } from '#lib/stores/index.ts';
+    import { routineStore, uiStore } from '#lib/stores/index.ts';
     import { Icon } from 'svelte-icons-pack';
     import { LuPlus } from 'svelte-icons-pack/lu';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
@@ -17,8 +17,15 @@
     let { onclose = () => {} }: { onclose?: () => void } = $props();
 
     onMount(() => {
+        // A caller may name the routine to open at (USER-25: the row
+        // icon's jump); the detail opens the moment the list lands.
+        const wanted = uiStore.modalParams?.routineId ?? null;
         routineStore.fetchAll().then(() => {
             routineStore.fetchStats(routineStore.routines.map(h => h.id));
+            if (wanted !== null && routineStore.routines.some(h => h.id === wanted)) {
+                closeForm();
+                selectedRoutineId = wanted;
+            }
         });
     });
 
