@@ -14,6 +14,7 @@ import {
     AdoptTaskAsRoutineSchema,
     CreateRoutineSchema,
     GenerateInstancesSchema,
+    ReshapeFutureSchema,
     UpdateRoutineSchema,
 } from '../openapi/schemas/routine';
 import type { EventBus } from '../platform/events/event-bus';
@@ -153,6 +154,33 @@ export function registerRoutineRoutes(server: HttpServer, deps: RoutineRouteDeps
                 originClientId,
             );
             return successResponse(created);
+        }, logger),
+    );
+
+    // POST /api/routines/:id/reshape
+    // Reshape the future (USER-24): uncompleted instances from the given
+    // date go, and the just-saved schedule regenerates them. Completed
+    // history is never touched.
+    server.route(
+        'POST',
+        API_ROUTES.ROUTINE_RESHAPE_PATTERN,
+        withErrorHandling(async req => {
+            const originClientId = req.headers['x-client-id'];
+            const id = requirePathParam(req, API_ROUTES.ROUTINE_RESHAPE_PATTERN, 'routine task');
+
+            const raw = await req.json<unknown>();
+            const { startDate } = parseBody(ReshapeFutureSchema, raw);
+
+            const result = await routineService.reshapeFutureInstances(id, startDate);
+            for (const removed of result.removed) {
+                eventBus.publish('task:deleted', { id: removed.id }, originClientId);
+            }
+            eventBus.publish(
+                'routine:generated',
+                { tasks: result.created, routineId: id },
+                originClientId,
+            );
+            return successResponse(result);
         }, logger),
     );
 

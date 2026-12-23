@@ -5,6 +5,7 @@
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
     import { describeRoutineSchedule } from '#lib/i18n/recurrence-phrases.ts';
     import { openProjectHomeByTag, projectByTag } from '#lib/projects/project-link.ts';
+    import { container } from '#lib/app/container.ts';
     import type { Routine } from '@erledigen/shared';
 
     // The routine list (USER-23): one ORDERABLE card per routine -- drag
@@ -205,7 +206,11 @@
                 <div class="routine-meta">
                     <span>{i18nStore.t('routines.starts', { date: routine.startDate })}</span>
                     {#if routine.endDate}
-                        <span class="state-badge ended">{i18nStore.t('routines.ends', { date: routine.endDate })}</span>
+                        {#if routine.endDate < container.clock.today()}
+                            <span class="state-badge ended">{i18nStore.t('routines.ended')}</span>
+                        {:else}
+                            <span class="state-badge ended">{i18nStore.t('routines.ends', { date: routine.endDate })}</span>
+                        {/if}
                     {/if}
                     {#if routine.paused}
                         <span class="state-badge paused">{i18nStore.t('routines.paused')}</span>

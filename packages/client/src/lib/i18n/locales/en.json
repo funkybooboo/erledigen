@@ -373,7 +373,10 @@
         "paused": "Paused",
         "pause": "Pause",
         "resume": "Resume",
-        "ended": "Ended"
+        "ended": "Ended",
+        "reshapeConfirm": "Reshape future instances? Uncompleted ones from {date} on will be deleted and regenerated on the new schedule. Completed history is never touched.",
+        "reshape": "Reshape",
+        "reshaped": "Future reshaped"
     },
     "schedule": {
         "repeats": "Repeats",

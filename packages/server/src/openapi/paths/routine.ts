@@ -11,6 +11,7 @@ import {
     AdoptTaskAsRoutineSchema,
     CreateRoutineSchema,
     GenerateInstancesSchema,
+    ReshapeFutureSchema,
     RoutineSchema,
     RoutineStatsWithHistorySchema,
     UpdateRoutineSchema,
@@ -196,6 +197,38 @@ registry.registerPath({
             },
         },
         400: validationErrorResponse,
+    },
+});
+
+registry.registerPath({
+    method: 'post',
+    path: '/api/routines/{id}/reshape',
+    summary: 'Reshape the future: delete uncompleted instances from a date on and regenerate',
+    operationId: 'reshapeRoutineFuture',
+    request: {
+        params: idParams,
+        body: {
+            required: true,
+            content: { 'application/json': { schema: ReshapeFutureSchema } },
+        },
+    },
+    responses: {
+        200: {
+            description:
+                'The reshape result: uncompleted instances removed, instances regenerated on the saved schedule',
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        data: z.object({
+                            removed: z.array(TaskSchema),
+                            created: z.array(TaskSchema),
+                        }),
+                    }),
+                },
+            },
+        },
+        400: validationErrorResponse,
+        404: notFoundResponse,
     },
 });
 

@@ -260,6 +260,75 @@ test.describe('routines -- delete', () => {
     });
 });
 
+test.describe('routines -- reshape the future (USER-24)', () => {
+    test('deletes uncompleted instances from the date on and regenerates', async ({ request }) => {
+        const start = localDate(-2);
+        const rt = await createRoutine(request, {
+            text: 'Reshape me',
+            frequency: 'daily',
+            startDate: start,
+        });
+        const gen = await post(request, `/api/routines/${rt.id}/generate`, {
+            startDate: start,
+            endDate: start,
+        });
+        const instances = gen.body.data as Array<{ id: string; completed: boolean }>;
+        expect(instances).toHaveLength(1);
+
+        // Complete the seeded instance: history must survive.
+        const completed = instances[0];
+        if (!completed) throw new Error('expected the seeded instance');
+        await put(request, `/api/tasks/${completed.id}`, { completed: true });
+
+        const res = await post(request, `/api/routines/${rt.id}/reshape`, {
+            startDate: start,
+        });
+        expect(res.status).toBe(200);
+        const result = res.body.data as { removed: unknown[]; created: unknown[] };
+
+        // History stays: the completed instance is never in the removed
+        // list, and it still exists.
+        expect(result.removed).toHaveLength(0);
+        expect(result.created.length).toBeGreaterThan(0);
+        const survivor = await get(request, `/api/tasks/${completed.id}`);
+        expect(survivor.status).toBe(200);
+    });
+
+    test('a fresh uncompleted future reshapes away and back', async ({ request }) => {
+        const start = localDate(0);
+        const rt = await createRoutine(request, {
+            text: 'Reshape fresh',
+            frequency: 'daily',
+            startDate: start,
+        });
+        const gen = await post(request, `/api/routines/${rt.id}/generate`, {
+            startDate: start,
+            endDate: start,
+        });
+        const instances = gen.body.data as Array<{ id: string }>;
+        expect(instances).toHaveLength(1);
+
+        // Change the schedule, then reshape from today: the uncompleted
+        // instance goes, the new schedule regenerates its own.
+        await put(request, `/api/routines/${rt.id}`, { frequency: 'weekly' });
+        const res = await post(request, `/api/routines/${rt.id}/reshape`, { startDate: start });
+        expect(res.status).toBe(200);
+        const result = res.body.data as { removed: unknown[]; created: unknown[] };
+        expect(result.removed).toHaveLength(1);
+        expect(result.created.length).toBeGreaterThan(0);
+        for (const task of result.created as Array<{ routineId: string }>) {
+            expect(task.routineId).toBe(rt.id);
+        }
+    });
+
+    test('404 for an unknown template', async ({ request }) => {
+        const res = await post(request, '/api/routines/999999/reshape', {
+            startDate: '2026-01-01',
+        });
+        expect(res.status).toBe(404);
+    });
+});
+
 test.describe('routines -- generate instances', () => {
     test('creates task instances for each occurrence in range', async ({ request }) => {
         const rt = await createRoutine(request, {

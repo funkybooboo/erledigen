@@ -39,6 +39,9 @@
         {#if routine.paused}
             <span class="state-badge paused">{i18nStore.t('routines.paused')}</span>
         {/if}
+        {#if routine.endDate && routine.endDate < container.clock.today()}
+            <span class="state-badge ended">{i18nStore.t('routines.ended')}</span>
+        {/if}
         <button
             class="btn btn-secondary small"
             onclick={togglePause}
@@ -89,6 +92,15 @@
     .detail-title {
         font-weight: 600;
         font-size: 14px;
+    }
+
+    .state-badge.ended {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
     }
 
     .state-badge.paused {

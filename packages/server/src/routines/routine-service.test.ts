@@ -484,6 +484,67 @@ describe('./', () => {
         });
     });
 
+    describe('reshapeFutureInstances (USER-24)', () => {
+        it('deletes uncompleted future instances, keeps history, regenerates', async () => {
+            const taskRepo = new FakeTaskRepository();
+            const routineRepo = new FakeRoutineRepository();
+            const rt = makeRoutine({ id: 'rt-rs', startDate: '2026-03-02' });
+            routineRepo.store.set(rt.id, rt);
+
+            const service = makeService(routineRepo, taskRepo);
+            await service.generateInstances(rt.id, '2026-03-02', '2026-03-04');
+            // 3 instances (03-02..03-04). Complete the first, then reshape
+            // from 03-03: the completed one stays, the rest regenerate.
+            const first = taskRepo.tasks[0];
+            if (!first) throw new Error('expected a first instance');
+            await taskRepo.update(first.id, { completed: true });
+
+            const result = await service.reshapeFutureInstances(rt.id, '2026-03-03');
+
+            // Completed history never touches (rule 9).
+            expect(result.removed.map(t => t.id)).not.toContain(first.id);
+            expect(result.removed).toHaveLength(2);
+            // The regenerate covers the generation horizon from the
+            // reshape date on -- including the two removed dates, on the
+            // saved schedule.
+            const createdDates = result.created.map(t => t.instanceDate ?? t.date);
+            expect(createdDates).toContain('2026-03-03');
+            expect(createdDates).toContain('2026-03-04');
+            for (const date of createdDates) {
+                if (date === null) throw new Error('expected dated instances');
+                expect(date >= '2026-03-03').toBe(true);
+            }
+            // The completed instance stayed, unstamped by nothing.
+            const survivor = taskRepo.tasks.find(t => t.id === first.id);
+            expect(survivor?.completed).toBe(true);
+            expect(taskRepo.tasks.length).toBe(1 + result.created.length);
+        });
+
+        it('is idempotent: a second pass over the same window adds nothing', async () => {
+            const taskRepo = new FakeTaskRepository();
+            const routineRepo = new FakeRoutineRepository();
+            const rt = makeRoutine({ id: 'rt-rs2', startDate: '2026-03-02' });
+            routineRepo.store.set(rt.id, rt);
+
+            const service = makeService(routineRepo, taskRepo);
+            await service.reshapeFutureInstances(rt.id, '2026-03-02');
+            const count = taskRepo.tasks.length;
+            expect(count).toBeGreaterThan(0);
+
+            const again = await service.reshapeFutureInstances(rt.id, '2026-03-02');
+            expect(again.removed).toHaveLength(count);
+            expect(again.created).toHaveLength(count);
+            expect(taskRepo.tasks.length).toBe(count);
+        });
+
+        it('throws NotFoundError for an unknown template', async () => {
+            const service = makeService(new FakeRoutineRepository(), new FakeTaskRepository());
+            await expect(service.reshapeFutureInstances('missing', '2026-03-02')).rejects.toThrow(
+                NotFoundError,
+            );
+        });
+    });
+
     describe('paused (USER-23)', () => {
         it('generates nothing while paused, resumes on unpause', async () => {
             const taskRepo = new FakeTaskRepository();

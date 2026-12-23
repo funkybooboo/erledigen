@@ -1,7 +1,7 @@
 <script lang="ts">
     import RoutineScheduleForm from '#lib/components/RoutineScheduleForm.svelte';
     import RecurrenceHint from '#lib/components/RecurrenceHint.svelte';
-    import { notificationStore, routineStore, taskStore } from '#lib/stores/index.ts';
+    import { notificationStore, routineStore, taskStore, uiStore } from '#lib/stores/index.ts';
     import {
         GENERATE_HORIZON_DAYS,
         addDays,
@@ -170,6 +170,25 @@
         return addDays(container.clock.today(), GENERATE_HORIZON_DAYS);
     }
 
+    /** Did the edit change the schedule (vs the saved template)? Only
+     *  schedule fields count -- a renamed routine never reshapes. */
+    function scheduleChanged(
+        before: Routine,
+        after: { frequency: RoutineFrequency; interval: number; daysOfWeek: number[] | null; dayOfMonth: number | null; monthWeekOrdinal: MonthWeekOrdinal | null; times: string[]; endTime: string | null; startDate: string; endDate: string | null },
+    ): boolean {
+        return (
+            before.frequency !== after.frequency ||
+            before.interval !== after.interval ||
+            (before.daysOfWeek ?? []).join() !== (after.daysOfWeek ?? []).join() ||
+            before.dayOfMonth !== after.dayOfMonth ||
+            before.monthWeekOrdinal !== after.monthWeekOrdinal ||
+            before.times.join() !== after.times.join() ||
+            before.endTime !== (after.endTime || null) ||
+            before.startDate !== after.startDate ||
+            (before.endDate ?? '') !== (after.endDate || '')
+        );
+    }
+
     async function save() {
         // The name never carries the phrase: a typed phrase contributes
         // its clean text, a touched control leaves the tracked name
@@ -216,7 +235,34 @@
             return;
         }
 
-        // Materialize instances for the new/changed schedule right away.
+        if (editing) {
+            // A changed schedule offers to reshape the future (USER-24):
+            // uncompleted instances from the new start go, and the saved
+            // schedule regenerates them. Completed history is never
+            // touched. Declining keeps the existing instances exactly
+            // as they are -- no new-schedule generation alongside them.
+            if (scheduleChanged(editing, input)) {
+                const ok = await uiStore.confirm(
+                    i18nStore.t('routines.reshapeConfirm', { date: input.startDate }),
+                    i18nStore.t('routines.reshape'),
+                );
+                if (ok) {
+                    const reshaped = await routineStore.reshape(editing.id, input.startDate);
+                    if (reshaped) {
+                        taskStore.discardMany(reshaped.removed.map(t => t.id));
+                        if (reshaped.created.length > 0) taskStore.ingest(reshaped.created);
+                        notificationStore.push(i18nStore.t('routines.reshaped'), { kind: 'info' });
+                    }
+                    onsaved();
+                    return;
+                }
+                // Declined: the future stays hand-written.
+                onsaved();
+                return;
+            }
+        }
+
+        // Materialize instances for the new/unchanged schedule right away.
         // Generation is idempotent, so existing instances are untouched.
         const tasks = await routineStore.ensureInstances(input.startDate, horizonEnd());
         if (tasks.length > 0) taskStore.ingest(tasks);
