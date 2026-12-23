@@ -122,6 +122,36 @@ The constitution-level ideas, each in its sharpest form.
   serves real needs -- colors, keys, density, language -- and never
   resells an enshrined idea as an option. There is no setting that
   turns debt back on, no setting that lets rows move themselves.
+- **79. The system speaks when spoken to.** The app is a place you
+  visit, never a companion that pokes. Interruption is the
+  scarcest resource the system can spend: reminders are scarce,
+  opt-in per item, kind in wording, and they guard appointments --
+  promises to others at a time -- far more than they poke chores.
+- **80. The system is where you are.** Capture in seconds is only
+  real if the tool is at hand -- in the store, in bed, on the
+  couch. The day list, writing, and crossing off must work
+  one-handed on a pocket screen; the phone is where life happens.
+- **81. The system teaches itself.** Nothing is tribal knowledge:
+  a stranger watching over your shoulder for five minutes could
+  run it. Every new surface explains itself at the moment it
+  first appears, in its own voice -- no tutorial that nags.
+- **82. Built for the body you have.** The system serves the human
+  as they actually are: tired eyes, screen readers, keyboard-only
+  hands, motion sensitivity (ADR-022 is this idea's enforcer). Who
+  the product refuses to leave behind is an enshrined question,
+  not a compliance checkbox.
+- **83. Built to be outlived by your data.** Idea 74 makes the
+  data survive the system; this idea makes the system survive the
+  years: boring stack, small dependency surface, self-hostable,
+  no rent-seeking -- the tool still runs a decade on.
+- **84. Fumbles are forgiven.** Destructive actions are guarded or
+  reversible; nothing is one-click-fatal. The trash and the
+  typed-confirmation erasure are this idea wearing its working
+  clothes.
+- **85. The door swings both ways.** Other systems own parts of
+  your life -- school, work calendars, other tools. The system is
+  a port, not a prison: commitments import in, feeds and exports
+  go out.
 
 ## Part II: The full inventory
 
@@ -237,6 +267,11 @@ one.
     laundry. Free time that is never placed is exactly the time that
     dissolves (idea 6). Writing the good things down is their only
     reliable defense.
+86. **[R] Match the work to the energy.** Light things for tired
+    evenings, deep blocks for clear mornings. The page can carry
+    the answer to "what fits the energy I have right now" --
+    sections and personal tags are enough machinery; the rest is
+    knowing yourself.
 
 ### V. Repetition -- the things that come back
 
@@ -350,6 +385,11 @@ one.
     direction meet -- and everyone already lives by weeks whatever
     calendar they keep. The look ahead is the moment the week stops
     happening to you.
+87. **[R] Looking back is a pleasure.** The completed past is a
+    warm place to visit: the done week, the done year, the trips
+    taken and the projects finished -- not just counts. The
+    review's gentlest section; idea 56's other half, made
+    personal.
 
 ### IX. The household -- the fact that you do not live alone
 
@@ -504,3 +544,45 @@ one.
     is no setting that turns debt back on, no setting that lets rows
     move themselves, no settings screen that sells an enshrined idea
     back as an option.
+79. **[E] The system speaks when spoken to.** The app is a place
+    you visit, never a companion that pokes. Interruption is the
+    scarcest resource the system can spend. Reminders are scarce,
+    opt-in per item, kind in wording -- and they guard
+    appointments (promises to others at a time) far more than
+    they poke chores. A notification surface is never a second
+    inbox (ADR-014, clause 4).
+80. **[E] The system is where you are.** Capture in seconds is
+    only real if the tool is at hand -- in the store, in bed, on
+    the couch. A day list you cannot reach from the couch fails
+    idea 8 at the exact moment it matters. The day list, writing,
+    and crossing off must work one-handed on a pocket screen; the
+    phone is where life happens.
+81. **[E] The system teaches itself.** The grammar, the lenses,
+    the rituals -- none of it is tribal knowledge. The test: a
+    stranger watching over your shoulder for five minutes could
+    run the system. Every new surface explains itself at the
+    moment it first appears, in its own voice; a tutorial that
+    nags is a product failing at its own job.
+82. **[E] Built for the body you have.** The system serves the
+    human as they actually are: tired eyes, screen readers,
+    keyboard-only hands, motion sensitivity. ADR-022 enforces
+    the standard; this idea is the reason it is a value and not a
+    checkbox -- who the product refuses to leave behind is
+    settled at the canon level, the deepest place a product can
+    refuse anything.
+83. **[E] Built to be outlived by your data.** Idea 74 makes your
+    data survive the system; this idea makes the system survive
+    the years. Boring stack, small dependency surface,
+    self-hostable, no rent-seeking: the tool should still run a
+    decade on, and every technology choice gets tested against
+    that sentence.
+84. **[E] Fumbles are forgiven.** Destructive actions are guarded
+    or reversible; nothing is one-click-fatal. The trash and the
+    typed-confirmation erasure already wear this idea's working
+    clothes; every future destructive verb inherits them.
+85. **[E] The door swings both ways.** Other systems own parts of
+    your life -- school, work calendars, other tools -- and the
+    system is a port, not a prison. Commitments import in (.ics,
+    CSV, other tools' exports), feeds and exports go out (ADR-009,
+    ADR-035). No bridge means the commitments owned elsewhere
+    quietly live outside the system, and idea 76 quietly fails.
