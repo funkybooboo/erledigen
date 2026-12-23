@@ -34,45 +34,61 @@ export class TaskService {
                 : input;
 
         // Arrival placement, once (USER-26, ADR-013): a dated, timed
-        // task slots in BY TIME among its day's timed positioned rows.
-        // Everything else sinks (position stays null = the bottom).
-        // Existing rows never move: the renumber preserves their
-        // displayed order exactly -- only the dense indices are
-        // rewritten around the slot.
+        // task slots in BY TIME among its day's timed rows -- positioned
+        // or not. Everything else sinks (position stays null = the very
+        // bottom). Existing rows never move: the renumber preserves the
+        // day's displayed sequence exactly (the same dense renumber the
+        // drag machinery performs); only the indices are rewritten
+        // around the slot.
         if (effective.date != null && effective.startTime != null && effective.parentId == null) {
             const dayTasks = await this.taskRepo.find({ date: effective.date });
-            const placed = dayTasks
-                .filter(t => t.parentId === null && t.position !== null)
-                .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+            // The day in display order: position first (null sinks),
+            // createdAt settling ties -- exactly what the day list
+            // renders.
+            const rows = dayTasks
+                .filter(t => t.parentId === null)
+                .sort(
+                    (a, b) =>
+                        (a.position ?? Number.POSITIVE_INFINITY) -
+                            (b.position ?? Number.POSITIVE_INFINITY) ||
+                        a.createdAt.localeCompare(b.createdAt),
+                );
 
-            // The slot: before the first positioned TIMED row whose
-            // time is later; untimed and unplaced rows never anchor it.
-            let slot = placed.length;
-            for (let i = 0; i < placed.length; i++) {
-                const row = placed[i];
+            // The anchor: the first TIMED row whose time is later than
+            // the arrival's. Untimed rows never anchor -- an arrival
+            // never jumps over work without a clock.
+            let anchor = -1;
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
                 if (
                     row !== undefined &&
                     row.startTime !== null &&
                     (row.startTime ?? '') > effective.startTime
                 ) {
-                    slot = i;
+                    anchor = i;
                     break;
                 }
             }
 
-            if (slot < placed.length) {
+            if (anchor !== -1) {
                 // Renumber the day around the slot, preserving the
                 // displayed order of every existing row (automation
                 // places ARRIVALS; handwriting stays put).
-                for (let i = 0; i < placed.length; i++) {
-                    const row = placed[i];
+                for (let i = 0; i < anchor; i++) {
+                    const row = rows[i];
                     if (row === undefined) continue;
-                    const target = i < slot ? i : i + 1;
-                    if (row.position !== target) {
-                        await this.taskRepo.update(row.id, { position: target });
+                    if (row.position !== i) {
+                        await this.taskRepo.update(row.id, { position: i });
                     }
                 }
-                effective = { ...effective, position: slot };
+                for (let i = anchor; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (row === undefined) continue;
+                    if (row.position !== i + 1) {
+                        await this.taskRepo.update(row.id, { position: i + 1 });
+                    }
+                }
+                effective = { ...effective, position: anchor };
             }
         }
 
