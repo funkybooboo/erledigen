@@ -270,7 +270,7 @@ test.describe('the modal rebuild (USER-23)', () => {
         const card = dialog.locator('.routine-card', { hasText: text });
 
         // Pause from the card; the badge announces it.
-        await card.getByRole('button', { name: 'Pause' }).click();
+        await card.getByRole('button', { name: 'Pause', exact: true }).click();
         await expect(card.locator('.state-badge.paused')).toHaveText('Paused');
 
         // No instance lands for tomorrow while paused.
