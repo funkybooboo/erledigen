@@ -3,21 +3,10 @@
 The queue, grouped by version. Versions release in numeric order;
 the conventions live in [README.md](./README.md).
 
-**Now: v0.17.0 (Routines), continuing at
-[USER-23 the Routines modal](./stories/USER-23-routines-modal.md).**
+**Now: v0.18.0 (Gold-standard polish), continuing at
+[USER-28](stories/USER-28-completed-rows.md).**
 
 ---
-
-## v0.17.0: Routines
-
-1. [USER-20](stories/USER-20-routines-rename.md) -- one word for every repeat
-2. [USER-21](stories/USER-21-schedule-grammar.md) -- the schedule grammar
-3. [USER-22](stories/USER-22-nl-control-blend.md) -- words and controls agree
-4. [USER-23](stories/USER-23-routines-modal.md) -- the Routines modal
-5. [USER-24](stories/USER-24-reshape-the-future.md) -- edits reshape the future, never the past
-6. [USER-25](stories/USER-25-routine-rows.md) -- routine rows read as routine rows
-7. [USER-26](stories/USER-26-arrival-ordering.md) -- arrivals placed once, my order sovereign
-8. [USER-27](stories/USER-27-in-day-sections.md) -- sections are heading tasks
 
 ## v0.18.0: Gold-standard polish
 
