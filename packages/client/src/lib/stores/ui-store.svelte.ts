@@ -21,6 +21,9 @@ export type RowEditorKind = 'date' | 'tags';
  *  directly onto one project's home (USER-17 cross-links hop here). */
 export interface ModalParams {
     projectId?: string;
+    /** Open the Routines modal straight at this routine's detail
+     *  (USER-25: the row icon's jump). */
+    routineId?: string;
 }
 
 export interface TaskSection {

@@ -227,6 +227,56 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(card.locator('.routine-name')).not.toContainText('every Wed');
 });
 
+test.describe('routine rows read as routine rows (USER-25)', () => {
+    test('the row icon opens the Routines modal at that routine detail', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E Jump');
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+        expect(create.status()).toBe(201);
+
+        await hydrated(page);
+        // Hydration materialized today's instance in the day list.
+        const row = page.locator('.task-row', { hasText: text }).first();
+        await expect(row).toBeVisible();
+
+        // The icon is a real, labeled button; clicking it jumps.
+        await row.getByRole('button', { name: 'This task belongs to a routine' }).click();
+
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        // The modal opened straight at the detail (not the list).
+        await expect(dialog.locator('.detail-title')).toHaveText(text);
+    });
+
+    test('the detail reaches the instances on days', async ({ page, request }) => {
+        const text = uniq('RoutineE2E Reach');
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+        expect(create.status()).toBe(201);
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const list = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = list.locator('.routine-card', { hasText: text });
+        await card.getByRole('button', { name: 'View routine detail and heatmap' }).click();
+
+        // The strip lists the hydrated window's instances; clicking one
+        // opens that task's detail.
+        const detail = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const strip = detail.locator('.strip-item');
+        await expect(strip.first()).toBeVisible();
+        await strip.first().click();
+
+        const taskDetail = page.getByRole('dialog', { name: 'Task Details', exact: true });
+        await expect(taskDetail).toBeVisible();
+        await expect(taskDetail.locator('.routine-freq')).toBeVisible();
+    });
+});
+
 test.describe('edits reshape the future (USER-24)', () => {
     test('a schedule edit offers the reshape; history stays untouched', async ({
         page,

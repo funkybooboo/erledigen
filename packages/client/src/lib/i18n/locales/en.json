@@ -376,7 +376,8 @@
         "ended": "Ended",
         "reshapeConfirm": "Reshape future instances? Uncompleted ones from {date} on will be deleted and regenerated on the new schedule. Completed history is never touched.",
         "reshape": "Reshape",
-        "reshaped": "Future reshaped"
+        "reshaped": "Future reshaped",
+        "instanceList": "Instances on days"
     },
     "schedule": {
         "repeats": "Repeats",
