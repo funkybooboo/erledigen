@@ -3,16 +3,10 @@
 The queue, grouped by version. Versions release in numeric order;
 the conventions live in [README.md](./README.md).
 
-**Now: v0.17.0 (Routines), entering at
-[USER-20 the rename](./stories/USER-20-routines-rename.md).**
+**Now: v0.17.0 (Routines), continuing at
+[USER-23 the Routines modal](./stories/USER-23-routines-modal.md).**
 
 ---
-
-## v0.14.0: Calendar time grid -- deferred
-
-An hour grid fights the identity (ADR-014). Time-awareness ships
-where the user lives instead; revisit only if lived experience
-demands minute-precision after v0.17.0.
 
 ## v0.17.0: Routines
 
@@ -93,7 +87,7 @@ of idea 74 become real.
 Every story v0.10.1 through v0.23.0 done; every UX-audit finding
 shipped or closed with a recorded decision. [OPS-9 the monitoring
 stack](stories/OPS-9-monitoring-stack.md) ships here. Performance:
-the day list loads under 100ms; lazy loading keeps scroll smooth.
+the spread opens under 100ms and stays smooth on every screen.
 Full keyboard operation, WCAG 2.1 AA, import/export across all
 formats. Single user, no authentication -- the hosted arc starts
 after 1.0.
