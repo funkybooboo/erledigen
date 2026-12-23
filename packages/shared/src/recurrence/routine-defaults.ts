@@ -7,6 +7,7 @@
 export const ROUTINE_DEFAULTS = {
     rolloverEnabled: true,
     interval: 1,
+    paused: false,
     tags: [] as string[],
 } as const;
 

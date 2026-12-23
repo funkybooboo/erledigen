@@ -349,7 +349,7 @@
         "create": "Create",
         "saveFailed": "Could not save the routine",
         "deleteConfirm": "Delete routine \"{name}\"?",
-        "deleted": "Routine deleted -- existing instances are kept",
+        "deleted": "Routine deleted -- completed instances stay as plain tasks",
         "cardAria": "{name}, {schedule}",
         "viewDetail": "View routine detail and heatmap for {name}",
         "edit": "Edit routine",
@@ -367,7 +367,13 @@
         "noInstances": "No instances yet",
         "empty": "No routines yet. Add a task that ends with a phrase like \"every day\" or \"every friday at 9am\" -- or create one above.",
         "backToList": "Back to routines list",
-        "loadingStats": "Loading stats..."
+        "loadingStats": "Loading stats...",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "paused": "Paused",
+        "pause": "Pause",
+        "resume": "Resume",
+        "ended": "Ended"
     },
     "schedule": {
         "repeats": "Repeats",

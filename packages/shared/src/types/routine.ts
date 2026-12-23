@@ -35,6 +35,12 @@ export interface Routine {
      *  daysOfWeek, occurrences are that weekday of the ordinal week
      *  of each month. null = the calendar-day rules. */
     monthWeekOrdinal: MonthWeekOrdinal | null;
+    /** The card order in the Routines modal (USER-23); server-assigned
+     *  at create, rewritten by reorder. */
+    position: number;
+    /** Paused (USER-23): generation stops; existing instances stay
+     *  real tasks. */
+    paused: boolean;
     createdAt: string;
     updatedAt: string;
 }

@@ -18,6 +18,8 @@ function makeTask(overrides: Partial<Routine> = {}): Routine {
         times: [],
         endTime: null,
         monthWeekOrdinal: null,
+        position: 0,
+        paused: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         ...overrides,

@@ -5,6 +5,7 @@ import type {
     Routine,
     RoutineStats,
     Task,
+    UpdateRoutineInput,
     UpdateTaskInput,
 } from '@erledigen/shared';
 import { ConflictError, NotFoundError } from '@erledigen/shared';
@@ -48,6 +49,13 @@ class FakeTaskRepository {
     findByRoutineId(routineId: string): Promise<Task[]> {
         return Promise.resolve(this.tasks.filter(t => t.routineId === routineId));
     }
+    /** Ledger of delete calls -- the delete-semantics assertions. */
+    deleted: string[] = [];
+    delete(id: string): Promise<boolean> {
+        this.deleted.push(id);
+        this.tasks = this.tasks.filter(t => t.id !== id);
+        return Promise.resolve(true);
+    }
     findById(id: string): Promise<Task | null> {
         return Promise.resolve(this.tasks.find(t => t.id === id) ?? null);
     }
@@ -65,6 +73,11 @@ class FakeTaskRepository {
 }
 
 class FakeRoutineRepository {
+    /** Minimal clock for update timestamps. */
+    private clockNow(): string {
+        return '2026-03-15T00:00:00.000Z';
+    }
+
     store = new Map<string, Routine>();
     stats = new Map<string, RoutineStats>();
     upsertCount = 0;
@@ -86,11 +99,23 @@ class FakeRoutineRepository {
             times: input.times ?? [],
             endTime: input.endTime ?? null,
             monthWeekOrdinal: input.monthWeekOrdinal ?? null,
+            position: this.store.size + 1,
+            paused: false,
             createdAt: now,
             updatedAt: now,
         };
         this.store.set(rt.id, rt);
         return Promise.resolve(rt);
+    }
+    delete(id: string): Promise<boolean> {
+        return Promise.resolve(this.store.delete(id));
+    }
+    update(id: string, input: UpdateRoutineInput): Promise<Routine | null> {
+        const existing = this.store.get(id);
+        if (!existing) return Promise.resolve(null);
+        const updated: Routine = { ...existing, ...input, updatedAt: this.clockNow() };
+        this.store.set(id, updated);
+        return Promise.resolve(updated);
     }
     findById(id: string): Promise<Routine | null> {
         return Promise.resolve(this.store.get(id) ?? null);
@@ -145,6 +170,8 @@ function makeRoutine(overrides: Partial<Routine> = {}): Routine {
         times: [],
         endTime: null,
         monthWeekOrdinal: null,
+        position: 0,
+        paused: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         ...overrides,
@@ -414,6 +441,71 @@ describe('./', () => {
                     frequency: 'daily',
                 }),
             ).rejects.toBeInstanceOf(ConflictError);
+        });
+    });
+
+    describe('delete (USER-23 semantics)', () => {
+        it('keeps completed instances as plain tasks and removes the rest', async () => {
+            const taskRepo = new FakeTaskRepository();
+            const routineRepo = new FakeRoutineRepository();
+            const rt = makeRoutine({ id: 'rt-del' });
+            routineRepo.store.set(rt.id, rt);
+
+            const done = await taskRepo.create({
+                text: 'Done instance',
+                date: '2026-03-01',
+                routineId: rt.id,
+                instanceDate: '2026-03-01',
+            });
+            await taskRepo.update(done.id, { completed: true });
+            const pending = await taskRepo.create({
+                text: 'Pending instance',
+                date: '2026-03-02',
+                routineId: rt.id,
+                instanceDate: '2026-03-02',
+            });
+
+            const service = makeService(routineRepo, taskRepo);
+            const result = await service.delete(rt.id);
+            expect(result).toBe(true);
+
+            // History stays -- unstamped, a plain task again.
+            expect(taskRepo.deleted).toEqual([pending.id]);
+            const survivor = taskRepo.tasks.find(t => t.id === done.id);
+            expect(survivor?.completed).toBe(true);
+            expect(survivor?.routineId).toBeNull();
+            expect(survivor?.instanceDate).toBeNull();
+            expect(await routineRepo.findById(rt.id)).toBeNull();
+        });
+
+        it('returns false for an unknown id', async () => {
+            const service = makeService(new FakeRoutineRepository(), new FakeTaskRepository());
+            expect(await service.delete('missing')).toBe(false);
+        });
+    });
+
+    describe('paused (USER-23)', () => {
+        it('generates nothing while paused, resumes on unpause', async () => {
+            const taskRepo = new FakeTaskRepository();
+            const routineRepo = new FakeRoutineRepository();
+            const rt = makeRoutine({ id: 'rt-p', startDate: '2026-03-02' });
+            routineRepo.store.set(rt.id, rt);
+
+            const service = makeService(routineRepo, taskRepo);
+            expect(await service.generateInstances(rt.id, '2026-03-02', '2026-03-04')).toHaveLength(
+                3,
+            );
+
+            await routineRepo.update(rt.id, { paused: true });
+            expect(await service.generateInstances(rt.id, '2026-03-05', '2026-03-06')).toHaveLength(
+                0,
+            );
+            expect(taskRepo.tasks.filter(t => (t.date ?? '') >= '2026-03-05')).toHaveLength(0);
+
+            await routineRepo.update(rt.id, { paused: false });
+            expect(await service.generateInstances(rt.id, '2026-03-05', '2026-03-06')).toHaveLength(
+                2,
+            );
         });
     });
 

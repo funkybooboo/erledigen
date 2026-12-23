@@ -186,7 +186,7 @@ jobs:
             - name: Build all packages (+ bundle-size budget)
               # tools/build.sh builds shared/server/client and fails if the
               # browser payload in packages/client/build/client exceeds
-              # 824 KiB (MAX_CLIENT_BYTES to override).
+              # 848 KiB (MAX_CLIENT_BYTES to override).
               run: devenv tasks run build:packages
 
     security:

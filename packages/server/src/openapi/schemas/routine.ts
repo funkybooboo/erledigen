@@ -46,6 +46,13 @@ export const RoutineSchema = registry.register(
                 description:
                     'Monthly ordinal-weekday rule (first/last friday of the month, USER-21)',
             }),
+            position: z
+                .number()
+                .int()
+                .openapi({ description: 'The card order in the Routines modal (USER-23)' }),
+            paused: z.boolean().openapi({
+                description: 'Paused: generation stops; instances stay real tasks (USER-23)',
+            }),
             createdAt: z.string(),
             updatedAt: z.string(),
         })
@@ -78,7 +85,14 @@ export const CreateRoutineSchema = registry.register(
 
 export const UpdateRoutineSchema = registry.register(
     'UpdateRoutineInput',
-    CreateRoutineSchema.partial().openapi('UpdateRoutineInput'),
+    CreateRoutineSchema.partial()
+        .extend({
+            // The card order (server-assigned at create) and the pause
+            // are update-only (USER-23).
+            position: z.number().int().min(0).optional(),
+            paused: z.boolean().optional(),
+        })
+        .openapi('UpdateRoutineInput'),
 );
 
 /** POST /api/routines/adopt: promote an existing task to the

@@ -26,11 +26,13 @@
 # (sanitizeUserPreferences, the WS wire guard) ride the shared barrel
 # into the browser payload -- the honest price of every inbound edge
 # proving its data. 812 KiB was that ceiling (measured 823.6 KiB).
-# USER-21 (2026-12-23) raised it +12 KiB again: the schedule grammar
-# (the extended parser, the times/endTime/ordinal model, the ordinal
-# phrases) measured 830.9 KiB -- a 1 KiB margin is no margin for the
-# blend form USER-22 still ships in this release. 824 KiB is the
-# ceiling. The measure stays toolchain-sensitive: build with THIS
+# USER-21 raised it +12 KiB (the schedule grammar, measured 830.9
+# KiB) and USER-22 rode that ceiling. USER-23's modal rebuild (the
+# orderable cards, the move buttons, the pause) measured 850.2 KiB:
+# a release-scoped +24 KiB (the v0.17.0 client half -- grammar,
+# blend, and modal together, the first feature release against this
+# gate) puts the ceiling at 848 KiB for the release's remaining
+# stories. The measure stays toolchain-sensitive: build with THIS
 # repo's devenv, not a stale worktree profile.
 # Re-evaluate at the v1.0.0 gate.
 
@@ -38,7 +40,7 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-DEFAULT_MAX_BYTES=843776 # 824 KiB
+DEFAULT_MAX_BYTES=868352 # 848 KiB
 MAX_BYTES="${MAX_CLIENT_BYTES:-$DEFAULT_MAX_BYTES}"
 
 step "Building server"

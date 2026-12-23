@@ -34,6 +34,7 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
             expect(task.times).toEqual([]);
             expect(task.endTime).toBeNull();
             expect(task.monthWeekOrdinal).toBeNull();
+            expect(task.paused).toBe(false);
         });
 
         test('creates with optional fields', async () => {
@@ -57,6 +58,36 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
             expect(task.times).toEqual(['09:30']);
             expect(task.endTime).toBe('10:30');
             expect(task.monthWeekOrdinal).toBe('first');
+        });
+    });
+
+    describe('order (USER-23)', () => {
+        test('create assigns increasing positions', async () => {
+            const repo = makeRepo();
+            const first = await repo.create({
+                text: 'First',
+                frequency: 'daily',
+                startDate: '2026-04-01',
+            });
+            const second = await repo.create({
+                text: 'Second',
+                frequency: 'daily',
+                startDate: '2026-04-01',
+            });
+            expect(first.position).toBeLessThan(second.position);
+        });
+
+        test('update rewrites position and pause, and findAll reads in order', async () => {
+            const repo = makeRepo();
+            const a = await repo.create({ text: 'A', frequency: 'daily', startDate: '2026-04-01' });
+            const b = await repo.create({ text: 'B', frequency: 'daily', startDate: '2026-04-01' });
+
+            const moved = await repo.update(b.id, { position: a.position - 1, paused: true });
+            expect(moved?.position).toBe(a.position - 1);
+            expect(moved?.paused).toBe(true);
+
+            const all = await repo.findAll();
+            expect(all.map(r => r.text)).toEqual(['B', 'A']);
         });
     });
 
@@ -177,6 +208,8 @@ export function runRoutineRepositoryContractTests(makeRepo: () => RoutineReposit
                         times: ['07:00'],
                         endTime: null,
                         monthWeekOrdinal: null,
+                        position: 0,
+                        paused: false,
                         createdAt: '2026-01-01T00:00:00.000Z',
                         updatedAt: '2026-01-01T00:00:00.000Z',
                     },

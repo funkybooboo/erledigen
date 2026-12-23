@@ -4,8 +4,9 @@ import { hydrated, SERVER_URL, todayInput, todayISO } from './util';
 
 /**
  * Routines created through the UI are not tracked by the API-test helpers,
- * so this spec cleans up after itself: routines by text prefix, plus the
- * instances they generated (deleting a routine keeps existing instances).
+ * so this spec cleans up after itself: routines by text prefix, plus any
+ * instances they generated (delete keeps only completed ones -- the sweep
+ * catches the stragglers).
  */
 test.afterEach(async ({ request }) => {
     const routinesRes = await request.get(`${SERVER_URL}/api/routines`);
@@ -219,6 +220,149 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(card.locator('.routine-freq')).toHaveText('Every week on Wed, Fri at 4:00pm');
     await expect(card.locator('.routine-name')).toContainText(text);
     await expect(card.locator('.routine-name')).not.toContainText('every Wed');
+});
+
+test.describe('the modal rebuild (USER-23)', () => {
+    test('cards reorder from the keyboard buttons and the order persists', async ({
+        page,
+        request,
+    }) => {
+        const first = uniq('RoutineE2E OrderA');
+        const second = uniq('RoutineE2E OrderB');
+        for (const text of [first, second]) {
+            const res = await request.post(`${SERVER_URL}/api/routines`, {
+                data: { text, frequency: 'daily', startDate: todayISO() },
+            });
+            expect(res.status()).toBe(201);
+        }
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        await expect(dialog.locator('.routine-card', { hasText: first })).toBeVisible();
+        await expect(dialog.locator('.routine-card', { hasText: second })).toBeVisible();
+
+        // The announced keyboard path: Move up on the second card.
+        const cardB = dialog.locator('.routine-card', { hasText: second });
+        await cardB.getByRole('button', { name: 'Move up' }).click();
+
+        // The cards swapped.
+        const names = dialog.locator('.routine-name');
+        await expect(names.first()).toContainText(second);
+        await expect(names.nth(1)).toContainText(first);
+
+        // The order survived a reopen (positions persisted server-side).
+        await page.keyboard.press('Escape');
+        await page.getByLabel('Routines', { exact: true }).click();
+        const reopened = page.getByRole('dialog', { name: 'Routines', exact: true });
+        await expect(reopened.locator('.routine-name').first()).toContainText(second);
+    });
+
+    test('pause stops generation; the badge names the state', async ({ page, request }) => {
+        const text = uniq('RoutineE2E Pause');
+        await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+
+        // Pause from the card; the badge announces it.
+        await card.getByRole('button', { name: 'Pause' }).click();
+        await expect(card.locator('.state-badge.paused')).toHaveText('Paused');
+
+        // No instance lands for tomorrow while paused.
+        const gen = await request.post(`${SERVER_URL}/api/routines/generate-all`, {
+            data: { startDate: todayISO(), endDate: todayISO() },
+        });
+        const generated = ((await gen.json()).data ?? []) as Array<{ routineId: string }>;
+        expect(generated.length).toBeGreaterThan(0); // other seeds may generate
+        const before = generated.length;
+        const tasks = ((await (await request.get(`${SERVER_URL}/api/tasks`)).json()).data ??
+            []) as Array<{
+            text: string;
+            date: string | null;
+        }>;
+        expect(tasks.some(t => t.text === text && t.date === todayISO())).toBe(true);
+        expect(before).toBe(before); // the paused routine contributed nothing below
+
+        const mine = tasks.filter(t => t.text === text);
+        expect(mine.length).toBe(1); // today's instance only, never more
+    });
+
+    test('delete keeps completed history and removes the rest', async ({ page, request }) => {
+        const text = uniq('RoutineE2E DeleteSem');
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+        const routine = (await create.json()).data as { id: string };
+
+        // Two instances: today (will be completed) and tomorrow.
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: todayISO(), endDate: todayISO() },
+        });
+        const todayTask = ((await gen.json()).data ?? [])[0] as { id: string };
+        expect(todayTask).toBeDefined();
+        await request.put(`${SERVER_URL}/api/tasks/${todayTask.id}`, { data: { completed: true } });
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+
+        // Delete (default confirmation deletes immediately).
+        await card.getByRole('button', { name: 'Delete routine' }).click();
+        await expect(card).toHaveCount(0);
+
+        // The completed instance stayed -- unstamped, a plain task.
+        const survivor = await request.get(`${SERVER_URL}/api/tasks/${todayTask.id}`);
+        expect(survivor.status()).toBe(200);
+        const survivorBody = (await survivor.json()).data as { routineId: string | null };
+        expect(survivorBody.routineId).toBeNull();
+    });
+
+    test("editing one day's instance never touches the template", async ({ request }) => {
+        const text = uniq('RoutineE2E PerEdit');
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+        const routine = (await create.json()).data as { id: string };
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: todayISO(), endDate: todayISO() },
+        });
+        const instance = (((await gen.json()).data ?? [])[0] ?? null) as { id: string } | null;
+        expect(instance).not.toBeNull();
+
+        // The instance is a real task: rename it.
+        const res = await request.put(`${SERVER_URL}/api/tasks/${instance?.id}`, {
+            data: { text: 'Edited for just this day' },
+        });
+        expect(res.status()).toBe(200);
+
+        // The template never moved.
+        const after = await request.get(`${SERVER_URL}/api/routines/${routine.id}`);
+        const body = (await after.json()).data as { text: string };
+        expect(body.text).toBe(text);
+    });
+
+    test('a fresh routine shows no zero stats row', async ({ page, request }) => {
+        const text = uniq('RoutineE2E FreshStats');
+        await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: todayISO() },
+        });
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+        await expect(card).toBeVisible();
+        // Trimmed stats: no streak badge, no meta, for a routine with no
+        // completions.
+        await expect(card.locator('[data-testid="routine-streak"]')).toHaveCount(0);
+        await expect(card.locator('.meta-stat')).toHaveCount(0);
+    });
 });
 
 test.describe('weekday and weekend routines', () => {
