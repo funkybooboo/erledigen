@@ -23,6 +23,9 @@ never modes or walled spaces); ADR-034's version. Leaning for
 build: views are filters only -- panel state stays out (a smaller
 truth to maintain).
 
+Views teach themselves (idea 81): the save-and-switch flow
+explains itself at first appearance, in its own voice.
+
 Cross-cutting: named sets ride preferences and pass the shape
 sanitizer (ADR-028); view names are user strings -- validated and
 escaped like any other.

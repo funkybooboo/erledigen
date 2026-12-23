@@ -73,3 +73,7 @@ chosen direction leaves homes for the arcs that follow -- a rail
 seat for the review lens, a today header that can carry the day's
 weight, a stats lens that will grow into the mirror (the canon
 review, [../specs/the-canon-review.md](../specs/the-canon-review.md)).
+
+The mock round includes a phone-size candidate, and the chosen
+direction passes the phone test (idea 80): the day list, capture,
+and crossing off work one-handed on a pocket screen.

@@ -33,6 +33,9 @@ Leanings recorded for build, not promises: strip persistence
 (leaning: always visible, visually quiet); the exact wording of
 the three verbs; how past days fade their unfinished rows.
 
+The strip teaches itself (idea 81): its first appearance
+explains the three verbs in its own voice, and never nags again.
+
 Cross-cutting: every verb keyboard-operable and announced politely
 (ADR-022); the strip reads existing data and parses nothing new;
 it derives, so it adds no failure mode of its own.

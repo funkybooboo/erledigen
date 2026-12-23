@@ -30,6 +30,10 @@ Leanings recorded for build: section order; whether the lens links
 into the day's note for a short written reflection; the seed's
 exact schedule and whether it carries a tag.
 
+The lens teaches itself (idea 81): its first appearance explains
+its sections in its own voice. And its gentlest section is
+looking back -- the done week, warmly (idea 87).
+
 Cross-cutting: one column, keyboard-navigable, live regions for
 its readings (ADR-022); no new inbound edge -- the lens queries
 what exists.

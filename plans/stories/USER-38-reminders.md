@@ -17,3 +17,9 @@ email, so that time-sensitive work reaches me outside the app.
 ## Notes
 
 The task model's reminder field (stubbed since v0.2.0) goes live.
+
+Reminders are written against idea 79 (the system speaks when
+spoken to): their ADR lands before this story's build, and the
+leaning is guard-appointments-first -- things with times,
+promises to others -- with per-task poking only as deliberate
+opt-in.

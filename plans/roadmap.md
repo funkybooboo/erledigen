@@ -60,6 +60,7 @@ model's two second axes retire (ADR-033, ADR-036).
 2. [USER-46](stories/USER-46-someday-ages.md) -- someday ages
 3. [USER-47](stories/USER-47-someday-lists-are-tags.md) -- someday lists are tags
 4. [USER-48](stories/USER-48-subtasks-retire.md) -- subtasks retire
+5. [DEV-16](stories/DEV-16-the-dormant-field-leaves.md) -- the dormant field leaves
 
 ## v0.22.0: The readings
 
