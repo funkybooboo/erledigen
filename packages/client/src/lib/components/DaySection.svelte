@@ -6,6 +6,7 @@
     import { createNewlyCreatedTracker } from '#lib/tasks/newly-created.svelte.ts';
     import { commitZoneDrop, zoneDragLeave, zoneDragOver } from '#lib/ui/nnd-zone.ts';
     import { snapInsertBeforeId } from '#lib/tasks/drag-reorder.ts';
+    import { TASK_CONSTRAINTS } from '@erledigen/shared';
     import type { Task, UpdateTaskInput } from '@erledigen/shared';
     import { container } from '#lib/app/container.ts';
     import {
@@ -103,6 +104,25 @@
         if (dragged.date !== dateStr) baseInput.date = dateStr;
         commitZoneDrop(tasks, dragged, baseInput, (id, input) => void taskStore.update(id, input));
     }
+    /** The section's own inline add (USER-27): creates a task placed
+     *  directly after the heading -- one manual sequence, the task
+     *  belongs to the section above it by position. */
+    async function submitSectionAdd(e: SubmitEvent, heading: Task): Promise<void> {
+        e.preventDefault();
+        const form = e.currentTarget as HTMLFormElement | null;
+        const input = form?.querySelector<HTMLInputElement>('input');
+        const text = input?.value.trim() ?? '';
+        if (!text) return;
+        const created = await taskStore.create({
+            text,
+            date: dateStr,
+            afterTaskId: heading.id,
+        });
+        if (created) {
+            if (input) input.value = '';
+            newlyCreated.add(created.id);
+        }
+    }
 </script>
 
 <section
@@ -150,6 +170,24 @@
                 data-task-id={task.id}
             >
                 <TaskRow {task} isNew={newlyCreated.has(task.id)} />
+                {#if task.parentId === null && task.text.startsWith('# ')}
+                    <form
+                        class="section-add"
+                        onsubmit={(e) => submitSectionAdd(e, task)}
+                    >
+                        <input
+                            type="text"
+                            class="section-add-input"
+                            placeholder={i18nStore.t('daySection.sectionAddPlaceholder', {
+                                name: task.text.slice(2).trim(),
+                            })}
+                            aria-label={i18nStore.t('daySection.sectionAddPlaceholder', {
+                                name: task.text.slice(2).trim(),
+                            })}
+                            maxlength={TASK_CONSTRAINTS.MAX_TEXT_LENGTH}
+                        />
+                    </form>
+                {/if}
             </div>
         {/each}
     </div>
@@ -157,6 +195,26 @@
 </section>
 
 <style>
+    .section-add {
+        margin: 0 0 4px 4px;
+    }
+
+    .section-add-input {
+        width: 100%;
+        max-width: 420px;
+        font-size: var(--fs-body);
+        padding: 3px 8px;
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .section-add-input:focus {
+        outline: none;
+        border-color: var(--color-border-focus);
+    }
+
     .day-section {
         margin-bottom: 16px;
     }

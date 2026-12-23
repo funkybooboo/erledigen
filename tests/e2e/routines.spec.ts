@@ -227,6 +227,57 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(card.locator('.routine-name')).not.toContainText('every Wed');
 });
 
+test.describe('sections are heading tasks (USER-27)', () => {
+    test('a "# " task renders as a section header with its own add', async ({ page }) => {
+        const heading = uniq('Morning');
+        const item = uniq('coffee');
+        await hydrated(page);
+
+        const input = await todayInput(page);
+        await input.fill(`# ${heading}`);
+        await input.press('Enter');
+
+        // The heading renders as a heading, no checkbox.
+        const today = page.locator(`section#day-${todayISO()}`);
+        const header = today.locator('.task-row.task-section', { hasText: heading });
+        await expect(header).toBeVisible();
+        await expect(header).toHaveAttribute('role', 'heading');
+        await expect(header.locator('.checkbox')).toHaveCount(0);
+
+        // Its own inline add sits beneath it; a task created there
+        // belongs to the section by position (right under it).
+        const section = today.locator('.task-row-wrapper', { hasText: heading }).first();
+        await section.locator('.section-add-input').fill(item);
+        await section.locator('.section-add-input').press('Enter');
+
+        const itemRow = today.locator('.task-row', { hasText: item }).first();
+        await expect(itemRow).toBeVisible();
+        const order = (await today.locator('.task-text').allTextContents()).map(t => t.trim());
+        const headingIndex = order.findIndex(t => t.includes(heading));
+        const itemIndex = order.findIndex(t => t.includes(item));
+        expect(headingIndex).toBeGreaterThanOrEqual(0);
+        expect(itemIndex).toBeGreaterThan(headingIndex);
+        // Directly beneath: nothing task-like between them.
+        expect(itemIndex - headingIndex).toBe(1);
+    });
+
+    test('"#word" with no space stays a tag, never a section', async ({ page }) => {
+        const tagged = uniq('Tagged');
+        await hydrated(page);
+        const input = await todayInput(page);
+        await input.fill(`${tagged} #urgent`);
+        await input.press('Enter');
+
+        const today = page.locator(`section#day-${todayISO()}`);
+        const row = today.locator('.task-row', { hasText: tagged }).first();
+        await expect(row).toBeVisible();
+        // A normal task row: a checkbox, no heading role, the tag chip.
+        await expect(row).not.toHaveClass(/task-section/);
+        await expect(row.locator('.checkbox')).toHaveCount(1);
+        await expect(row.locator('.tag-chip', { hasText: 'urgent' })).toBeVisible();
+    });
+});
+
 test.describe('arrivals placed once, order sovereign (USER-26)', () => {
     test('a timed arrival slots by time among the day timed rows', async ({ page, request }) => {
         const date = todayISO();

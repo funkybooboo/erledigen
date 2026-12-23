@@ -1,4 +1,12 @@
-import type { CreateTaskInput, Logger, Task, TaskFilter, UpdateTaskInput } from '@erledigen/shared';
+import type {
+    CreateTaskInput,
+    Logger,
+    Task,
+    TaskFilter,
+    UpdateTaskInput,
+    WsServerEventMap,
+} from '@erledigen/shared';
+import type { EventBus } from '../platform/events/event-bus';
 import type { UserPreferencesRepository } from '../preferences/user-preferences-repository';
 import type { RoutineService } from '../routines/routine-service';
 import type { TaskRepository } from '../tasks/task-repository';
@@ -9,7 +17,17 @@ export class TaskService {
         private readonly preferencesRepository: UserPreferencesRepository,
         private readonly routineService: RoutineService,
         private readonly logger: Logger,
+        /** Null in unit tests; the container wires the real bus. */
+        private readonly eventBus: EventBus<WsServerEventMap> | null = null,
     ) {}
+
+    /** A renumbered row is NEWS to every open view, the origin's
+     *  included: placement rewrites dense positions server-side, and
+     *  without the broadcast every client would keep stale indices
+     *  until a refetch (the USER-27 e2e caught exactly that). */
+    private announceRenumbered(task: Task): void {
+        this.eventBus?.publish('task:updated', { task });
+    }
 
     /** Refresh routine streak stats for a task's template. Stats failures
      *  must never break the task mutation that triggered them. */
@@ -33,14 +51,55 @@ export class TaskService {
                   }
                 : input;
 
-        // Arrival placement, once (USER-26, ADR-013): a dated, timed
-        // task slots in BY TIME among its day's timed rows -- positioned
-        // or not. Everything else sinks (position stays null = the very
-        // bottom). Existing rows never move: the renumber preserves the
-        // day's displayed sequence exactly (the same dense renumber the
-        // drag machinery performs); only the indices are rewritten
-        // around the slot.
-        if (effective.date != null && effective.startTime != null && effective.parentId == null) {
+        // Arrival placement, once (USER-26, ADR-013; the section add
+        // rides it, USER-27). An explicit anchor wins: afterTaskId
+        // lands the arrival directly after that row. A dated, timed
+        // task slots BY TIME among its day's timed rows. Everything
+        // else sinks (position stays null = the very bottom). Existing
+        // rows never move: every renumber preserves the day's
+        // displayed sequence exactly (the same dense renumber the drag
+        // machinery performs); only the indices are rewritten around
+        // the slot.
+        if (effective.parentId == null && effective.afterTaskId !== undefined) {
+            // The section add (USER-27): place directly after the named
+            // row, on the anchor's own day when the caller did not name
+            // one. An unknown anchor sinks the arrival instead of
+            // failing it -- the add's meaning survives a deleted row.
+            const anchor = await this.taskRepo.findById(effective.afterTaskId);
+            if (anchor !== null && anchor.parentId === null && anchor.date !== null) {
+                if (effective.date == null) effective.date = anchor.date;
+                const rows = (await this.taskRepo.find({ date: anchor.date }))
+                    .filter(t => t.parentId === null)
+                    .sort(
+                        (a, b) =>
+                            (a.position ?? Number.POSITIVE_INFINITY) -
+                                (b.position ?? Number.POSITIVE_INFINITY) ||
+                            a.createdAt.localeCompare(b.createdAt),
+                    );
+                const anchorIndex = rows.findIndex(t => t.id === anchor.id);
+                if (anchorIndex !== -1) {
+                    for (let i = 0; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (row === undefined) continue;
+                        const target = i <= anchorIndex ? i : i + 1;
+                        if (row.position !== target) {
+                            const updated = await this.taskRepo.update(row.id, {
+                                position: target,
+                            });
+                            if (updated !== null) this.announceRenumbered(updated);
+                        }
+                    }
+                    effective = { ...effective, position: anchorIndex + 1 };
+                }
+            }
+        }
+
+        if (
+            effective.afterTaskId === undefined &&
+            effective.date != null &&
+            effective.startTime != null &&
+            effective.parentId == null
+        ) {
             const dayTasks = await this.taskRepo.find({ date: effective.date });
             // The day in display order: position first (null sinks),
             // createdAt settling ties -- exactly what the day list
@@ -73,19 +132,24 @@ export class TaskService {
             if (anchor !== -1) {
                 // Renumber the day around the slot, preserving the
                 // displayed order of every existing row (automation
-                // places ARRIVALS; handwriting stays put).
+                // places ARRIVALS; handwriting stays put) -- and
+                // announcing each rewrite to every open view.
                 for (let i = 0; i < anchor; i++) {
                     const row = rows[i];
                     if (row === undefined) continue;
                     if (row.position !== i) {
-                        await this.taskRepo.update(row.id, { position: i });
+                        const updated = await this.taskRepo.update(row.id, { position: i });
+                        if (updated !== null) this.announceRenumbered(updated);
                     }
                 }
                 for (let i = anchor; i < rows.length; i++) {
                     const row = rows[i];
                     if (row === undefined) continue;
                     if (row.position !== i + 1) {
-                        await this.taskRepo.update(row.id, { position: i + 1 });
+                        const updated = await this.taskRepo.update(row.id, {
+                            position: i + 1,
+                        });
+                        if (updated !== null) this.announceRenumbered(updated);
                     }
                 }
                 effective = { ...effective, position: anchor };

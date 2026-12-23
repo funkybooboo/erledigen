@@ -5,7 +5,7 @@ example "# Morning") to render as a section header inside the day,
 with its own inline add beneath it, so that I can structure a day the
 way a paper calendar does.
 
-**Status**: planned
+**Status**: done (2026-12-23)
 **Version**: v0.17.0
 
 ## Acceptance criteria
@@ -20,6 +20,24 @@ way a paper calendar does.
       it by position.
 - [ ] Given "#word" with no space, when text is parsed, then it
       stays a tag (no collision with sections).
+
+## As-built notes (2026-12-23)
+
+- Sections are a RENDERING of real tasks -- no model change, no
+  migration: "# " starts the text, the v0.10.0 title renderer
+  already bolds it, and the row announces role="heading" with no
+  checkbox or grip. "#word" keeps its tag semantics -- the space
+  is the syntax, no collision by construction (e2e-pinned).
+- The section's own inline add sits beneath the heading and
+  creates through a new afterTaskId placement hint on the create
+  input: the server lands the arrival directly after the anchor,
+  renumbering the day densely while preserving every existing
+  row's displayed order (the same renumber the drag machinery
+  performs -- USER-26's machinery, one more caller). An unknown
+  anchor sinks the arrival instead of failing it: the add's
+  meaning survives a deleted heading.
+- One manual sequence: sections and tasks are one list, one focus
+  order, drag moves them all the same way.
 
 ## Notes
 

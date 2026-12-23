@@ -78,6 +78,10 @@ export const CreateTaskSchema = registry.register(
             parentId: z.string().nullable().optional(),
             somedayListId: z.string().nullable().optional(),
             position: z.number().int().nullable().optional(),
+            afterTaskId: z.string().optional().openapi({
+                description:
+                    'Place the new task directly after this one (arrival placement, once; USER-27)',
+            }),
             state: z.enum(['ready', 'scheduled', 'done']).nullable().optional(),
             startTime: HhMmTime.nullable().optional(),
             endTime: HhMmTime.nullable().optional(),
@@ -103,6 +107,10 @@ export const UpdateTaskSchema = registry.register(
             parentId: z.string().nullable().optional(),
             somedayListId: z.string().nullable().optional(),
             position: z.number().int().nullable().optional(),
+            afterTaskId: z.string().optional().openapi({
+                description:
+                    'Place the new task directly after this one (arrival placement, once; USER-27)',
+            }),
             state: z.enum(['ready', 'scheduled', 'done']).nullable().optional(),
             startTime: HhMmTime.nullable().optional(),
             endTime: HhMmTime.nullable().optional(),
