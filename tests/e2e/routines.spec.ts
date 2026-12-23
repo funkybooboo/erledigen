@@ -243,13 +243,15 @@ test.describe('arrivals placed once, order sovereign (USER-26)', () => {
             expect(res.status()).toBe(201);
         }
 
+        // A timed arrival through the create door (the plain-task
+        // inline path keeps time words in its text; the API and the
+        // detail form are the timed doors).
+        const res = await request.post(`${SERVER_URL}/api/tasks`, {
+            data: { text: noon, date, startTime: '12:00' },
+        });
+        expect(res.status()).toBe(201);
+
         await hydrated(page);
-        // The inline add with a time slots the noon arrival between
-        // the two timed rows.
-        const input = await todayInput(page);
-        await input.fill(`${noon} at 12:00`);
-        await input.press('Enter');
-        await expect(page.getByText(noon).first()).toBeVisible({ timeout: 3000 });
 
         const names = page.locator('.day-section.today .task-row .task-text').allTextContents();
         const flat = (await names).map(t => t.trim());
