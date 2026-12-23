@@ -20,7 +20,7 @@ from here forward cites a numbered idea instead of an opinion.
 - [x] The v0.20.0-v0.23.0 stories exist, queued on the roadmap,
       thin and honest, with design points recorded as leanings.
 - [x] The roadmap queues the arcs after the UI redo and re-titles
-      v2.2.0 as the household.
+      v2.2.0 as the group.
 
 ## Notes
 

@@ -72,10 +72,10 @@ The constitution-level ideas, each in its sharpest form.
 - **47. The system schedules its own upkeep.** The review arrives like
   any other repeat -- the moment that maintains everything is not left
   to memory.
-- **50-52, 55. The household is a first-class user.** The shared
-  horizon has a surface: one glance says who is doing what when; one
-  shared truth, never two versions; each person's inner list stays
-  their own.
+- **50-52, 55. The group is a first-class user.** A household, a
+  team, a class, or a mix: the shared horizon has a surface -- one
+  glance says who is doing what when; one shared truth, never two
+  versions; each member's inner list stays their own.
 - **57. Handwriting never moves.** Automation may place an arrival;
   it never rearranges what was written. A surface that moves rows
   under you breaks trust, and broken trust is why systems die.
@@ -391,40 +391,45 @@ one.
     review's gentlest section; idea 56's other half, made
     personal.
 
-### IX. The household -- the fact that you do not live alone
+### IX. The group -- the fact that you do not live or work alone
 
-50. **[E] The basic unit of daily life is a household.** Most
-    commitments after a certain age are shared: appointments, chores,
-    children, money, weekends. A system for one private mind covers,
-    at best, half a home's commitments; the other half lives in
-    negotiation, hallway conversations, and forgetfulness.
+50. **[E] The basic unit of life and work is a small group.** A
+    household, a work team, a study group, a mix of them: most
+    commitments worth tracking are shared -- appointments, chores,
+    deadlines, deliverables, weekends. A system for one private
+    mind covers, at best, half the group's commitments; the other
+    half lives in negotiation, hallway conversations, and
+    forgetfulness.
 51. **[E] Share the horizon, not the whole mind.** The common layer --
     the when-we things -- belongs to everyone. Each person's inner
     list of small work stays their own. Sharing everything is
     surveillance dressed as teamwork; sharing nothing is how two
-    people both buy milk and nobody books the dentist.
+    people both buy milk and nobody books the dentist -- or how two
+    teammates build the same thing twice.
 52. **[E] Learn from the fridge calendar.** The most successful shared
     system in history: a week at a glance, a place for each person,
     readable in three seconds, teachable to no one. One glance says
-    who is doing what, when.
+    who is doing what, when. A team's wall board is the same
+    species.
 53. **[R] Delegation needs its own home.** The moment you hand
     something over, a new thing is born: waiting. Not done, not
     yours to do, but yours to remember -- held without becoming
     nagging.
 54. **[R] A shared system must survive its least interested member.**
-    If one partner will not maintain the shared surface, it must
+    If one member will not maintain the shared surface, it must
     still work for them, visible from wherever they already live.
     Otherwise it becomes one person's hobby the other is nagged
     about, which is worse than nothing.
-55. **[E] Two people must never hold two versions of the truth.**
+55. **[E] Two members must never hold two versions of the truth.**
     "Who is picking up the kids" cannot be a matter of opinion. One
     shared surface for the shared facts is less about productivity
     and more about not fighting about logistics -- which, in long
     relationships, is the productivity.
-56. **[R] A household's record is also its story.** Over the years
+56. **[R] A group's record is also its story.** Over the years
     the shared surface holds the trips taken, the projects finished,
-    the birthdays kept. A couple that can look back at "what we did
-    this year" has something divided private lists can never produce.
+    the birthdays kept. A couple, a team, or a class that can look
+    back at "what we did this year" has something divided private
+    lists can never produce.
 
 ### X. Honesty -- the system's relationship with you
 

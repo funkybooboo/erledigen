@@ -1,8 +1,9 @@
 # USER-52: The shareable calendar
 
 As an app user, I want a revocable calendar feed of my horizon, so
-that my wife sees the appointments and milestones that concern us
-from the calendar she already lives in.
+that the people I share commitments with see the appointments and
+milestones that concern us, from the calendars they already live
+in.
 
 **Status**: planned
 **Version**: v0.23.0
@@ -16,14 +17,17 @@ from the calendar she already lives in.
       render in consumer calendars (nothing rides the todo format).
 - [ ] Given a revoked token, when fetched, then the feed answers
       nothing.
-- [ ] Given the docs, when she subscribes, then they state the
-      truth: refresh follows her app's schedule (Google: up to a
+- [ ] Given the docs, when they subscribe, then they state the
+      truth: refresh follows their app's schedule (Google: up to a
       day), so this is the horizon, not the live day.
 
 ## Notes
 
-ADR-035; ideas 50-55; the spec's household section. The token is a
-bearer secret until revoked -- documented plainly. Leanings for
+ADR-035; ideas 50-55; the spec's group section. The token is a
+bearer secret until revoked -- documented plainly. The feed is
+personal: each member needing the horizon subscribes from
+wherever they already live -- a spouse's calendar app, a
+teammate's, a classmate's. Leanings for
 build: the feed's diet (leaning: appointments by default, wider
 diets optional); one feed or several named ones.
 

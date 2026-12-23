@@ -41,6 +41,10 @@ demands minute-precision after v0.17.0.
 
 ## v0.19.0: The UI redo
 
+The week is the working surface (ADR-037): the ribbon retires,
+the spread re-flows across every screen, and every zone goes back
+to the drawing board around it.
+
 1. [USER-42](stories/USER-42-the-ui-redo.md) -- the redo, mocked first
 
 ## v0.20.0: The fresh page
@@ -72,7 +76,7 @@ days.
 2. [USER-50](stories/USER-50-the-days-weight.md) -- the day's weight
 3. [USER-51](stories/USER-51-saved-views.md) -- saved views
 
-## v0.23.0: The household and the promises
+## v0.23.0: The group and the promises
 
 Sharing is a feed before it is an app (ADR-035), and the promises
 of idea 74 become real.
@@ -98,7 +102,7 @@ after 1.0.
 
 - v2.0.0 [DEV-4 the CLI](stories/DEV-4-cli.md) -- the automation surface
 - v2.1.0 [USER-38 reminders](stories/USER-38-reminders.md)
-- v2.2.0 [USER-39 the household](stories/USER-39-the-household.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md)
+- v2.2.0 [USER-39 the group](stories/USER-39-the-group.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md)
 - v2.3.0 [OPS-11 security hardening](stories/OPS-11-security-hardening.md)
 - v2.4.0 [OPS-12 SaaS billing](stories/OPS-12-saas-billing.md)
 - v2.5.0 [USER-40 capacity automation](stories/USER-40-capacity-automation.md)

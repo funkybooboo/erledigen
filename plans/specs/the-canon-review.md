@@ -21,7 +21,7 @@ lenses that read and never move (rule 8), and the scope refusals
   (ideas 33-35 unanswered).
 - Stats count; they do not read a life (ideas 60-61).
 - Streaks exist; their framing can shame (idea 30).
-- The household is blessed as tags (ADR-014) but has no surface
+- The group is blessed as tags (ADR-014) but has no surface
   (ideas 50-55).
 - Data exports and imports (ADR-008/009) but the format is not
   published, erasure is item-by-item, and the system does not back
@@ -79,7 +79,7 @@ range), keyboard-switchable -- the rooms of one house (idea 76).
 Zero new schema: every reading is a query over work that already
 lives on days.
 
-### v0.23.0 -- the household and the promises (answers the rest)
+### v0.23.0 -- the group and the promises (answers the rest)
 
 A revocable token calendar feed serves the horizon -- appointments
 and milestones -- because subscribed feeds refresh on the calendar
@@ -92,11 +92,11 @@ calendar -- for anyone on the LAN. The promises: daily self-backup
 with retention; erase-everything that writes a final export and
 then means it; the export format published field by field.
 
-### v2.2.0 -- the household (re-targeted)
+### v2.2.0 -- the group (re-targeted)
 
-USER-39 re-titled: auth turns the household from tags into
-entities -- passkeys, per-user scoping, shared appointments and
-chores, two private runways.
+USER-39 re-titled: auth turns people from tags into entities --
+passkeys, per-user scoping, a shared surface for any small group:
+a household, a work team, a study group, or a mix.
 
 ## What stays out
 

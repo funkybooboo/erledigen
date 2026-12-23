@@ -6,7 +6,7 @@ Status: Accepted (implements in v0.23.0; stage 2 re-targets v2.2.0)
 
 ## Context
 
-The canon's household cluster ([../ideas.md](../ideas.md),
+The canon's group cluster ([../ideas.md](../ideas.md),
 ideas 50-55) has no surface. ADR-014 settled the pre-auth shape --
 people are tags -- and blessed a paper-family-calendar reading of
 sharing, but the feed's realities constrain the design: Google
@@ -33,15 +33,17 @@ not render todo-format tasks at all.
 - A read-only week spread -- the fridge calendar -- serves anyone
   on the LAN: one glance, who is doing what, when.
 
-**Stage 2 (v2.2.0): the household.** USER-39 re-titled: auth turns
-the household from tags into entities -- passkeys, per-user
-scoping, shared appointments and chores, two private runways.
+**Stage 2 (v2.2.0): the group.** USER-39 re-titled: auth turns
+people from tags into entities -- passkeys, per-user scoping, a
+shared surface for any small group: a household, a work team, a
+study group, or a mix. Shared items read in every member's
+runway; each member's own list stays private.
 
 ## Rationale
 
 - Idea 54: the shared system must survive its least interested
-  member -- she subscribes from the calendar she already lives in
-  and never opens this app.
+  member -- whoever needs the horizon subscribes from the calendar
+  they already live in and never opens this app.
 - Idea 75: nothing leaves the hardware without the owner asking --
   the owner creates the token, hands it out, and can revoke it.
 - No sync machinery, no CalDAV, no auth surface for stage 1: a
