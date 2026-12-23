@@ -24,6 +24,11 @@ exclude_path = [
 # caught; we only skip the bot-block false positive.
 exclude = [
     ".devenv/**",
+    # Changelog compare links point at the release TAG, written before
+    # the tag exists (tools/changelog.sh: the durable entry must not
+    # rot with the next commit). They are valid the moment the tag
+    # lands; the checker cannot know tag timing.
+    "^https://github\\.com/[^/]+/[^/]+/compare/",
     "^https?://(www\\.)?npmjs\\.com/",
     "^https?://(www\\.)?medium\\.com/",
     "^https?://herbertograca\\.com/",
