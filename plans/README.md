@@ -41,11 +41,12 @@ prefix for its stories and a docs home like these three.
 ## Conventions
 
 - Numeric order: always complete the lowest incomplete version
-  before starting anything higher. The deliberate exceptions
-  stand: the v0.14.0 time grid is deferred (ADR-014), and the
-  polish pass (v0.18.0) runs last so it lands on final surfaces.
-  Repo infrastructure may run outside the queue when it serves
-  the developer role directly.
+  before starting anything higher. The polish pass (v0.18.0)
+  lands before the redo (v0.19.0) on purpose: it polishes the
+  bones -- rows, drag, filters -- so the redo re-lays good
+  interactions instead of repainting bad ones. Repo
+  infrastructure may run outside the queue when it serves the
+  developer role directly.
 - Pre-1.0 allows one deliberate breaking pass per concept; after
   v1.0.0, breaking changes need a new major version.
 - The dependency policy (ADR-025): advisories land on the triage

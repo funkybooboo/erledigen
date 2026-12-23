@@ -82,26 +82,81 @@ of idea 74 become real.
 5. [USER-55](stories/USER-55-erase-everything.md) -- erase everything
 6. [USER-56](stories/USER-56-the-published-format.md) -- the published format
 
-## v1.0.0: The gate
+## v1.0.0: The promise
 
-Every story v0.10.1 through v0.23.0 done; every UX-audit finding
-shipped or closed with a recorded decision. [OPS-9 the monitoring
-stack](stories/OPS-9-monitoring-stack.md) ships here. Performance:
-the spread opens under 100ms and stays smooth on every screen.
-Full keyboard operation, WCAG 2.1 AA, import/export across all
-formats. Single user, no authentication -- the hosted arc starts
-after 1.0.
+The version where the product stops being allowed to break
+casually: pre-1.0 allows one deliberate breaking pass per
+concept, and v0.20.0 through v0.23.0 spend them all -- so
+reaching this line means the single-user product is complete,
+and its data, habits, and surfaces can be trusted as they are.
+After 1.0, breaking changes need a new major version, which is
+exactly what the group era below is.
 
-## v2.x: The hosted-services arc
+The bar that earns the promise:
 
-Post-1.0, the product grows outward: automation beyond the UI,
-the pocket, the group, the bridges, and at last a hosted offering
-that leaves self-hosting first-class forever (idea 83;
-AGPL, ADR-016).
+- Every story v0.10.1 through v0.23.0 done; every UX-audit
+  finding shipped or closed with a recorded decision.
+- [OPS-9 the monitoring stack](stories/OPS-9-monitoring-stack.md)
+  ships here: a stranger can install, monitor, upgrade, and back
+  up the instance from the operator docs alone.
+- Performance: the spread opens under 100ms and stays smooth on
+  every screen.
+- Full keyboard operation, WCAG 2.1 AA, import/export across all
+  formats.
+- Single user, no authentication -- the hosted era starts after
+  1.0.
 
-- v2.0.0 **The automation surface** -- [DEV-4 the CLI](stories/DEV-4-cli.md): everything the web does, from the shell; pace-aware planning lives here (ADR-021).
-- v2.1.0 **The pocket and the pings** -- [USER-57 the pocket install](stories/USER-57-the-pocket-install.md) (idea 80 completed; the service-worker prerequisite for push) + [USER-38 reminders](stories/USER-38-reminders.md) (its ADR lands first: guard appointments, scarce, opt-in -- idea 79).
-- v2.2.0 **The group** -- [USER-39 the group](stories/USER-39-the-group.md) + [OPS-10 PostgreSQL at scale](stories/OPS-10-postgresql-scale.md): auth turns people from tags into entities; shared items, private runways.
-- v2.3.0 **The group grows** -- [USER-58 a place in every group](stories/USER-58-a-place-in-every-group.md) (family and team on one instance) + [USER-59 assignment pings](stories/USER-59-assignment-pings.md) (opt-in, scarce, kind -- inheriting the interruptions ADR) + [OPS-11 security hardening](stories/OPS-11-security-hardening.md).
-- v2.4.0 **The bridges** -- [USER-41 Canvas sync](stories/USER-41-canvas-sync.md): the school door (idea 85).
-- v2.5.0 **The hosted offering** -- [OPS-12 SaaS billing](stories/OPS-12-saas-billing.md), wrapped in the AGPL promise: self-hosted stays first-class forever (ideas 74, 83).
+## v2.0.0: The automation surface
+
+Post-1.0, the product grows outward, and automation lives outside
+the UI (ADR-021): everything the web does, from the shell. The
+honest kernel of the capacity idea that died rides here too:
+pace-aware planning reads the day-weight readings (v0.22.0) and
+proposes a week, terminal-only.
+
+1. [DEV-4](stories/DEV-4-cli.md) -- the CLI
+
+## v2.1.0: The pocket and the pings
+
+The system completes its reach (idea 80) and gains its one
+sanctioned interruption (idea 79): the app installs on the phone,
+and reminders arrive -- their ADR first, guard appointments,
+scarce, opt-in, kind.
+
+1. [USER-57](stories/USER-57-the-pocket-install.md) -- the pocket install (the service-worker prerequisite for push)
+2. [USER-38](stories/USER-38-reminders.md) -- reminders reach me (the interruptions ADR lands first)
+
+## v2.2.0: The group
+
+Auth turns people from tags (ADR-014) into entities (ADR-035,
+stage 2): shared items read in every member's runway, each
+member's own list stays private, and one shared truth serves the
+whole group.
+
+1. [USER-39](stories/USER-39-the-group.md) -- the group
+2. [OPS-10](stories/OPS-10-postgresql-scale.md) -- PostgreSQL at scale
+
+## v2.3.0: The group grows
+
+The leaning recorded in USER-39 graduates -- family and team on
+one instance -- and delegation gains a voice at the moment it
+matters, under the same interruption rules.
+
+1. [USER-58](stories/USER-58-a-place-in-every-group.md) -- a place in every group
+2. [USER-59](stories/USER-59-assignment-pings.md) -- assignment pings (inheriting the interruptions ADR)
+3. [OPS-11](stories/OPS-11-security-hardening.md) -- security hardening (now that auth exists)
+
+## v2.4.0: The bridges
+
+The door swings both ways (idea 85): commitments owned by other
+systems arrive by import.
+
+1. [USER-41](stories/USER-41-canvas-sync.md) -- Canvas assignments in my calendar
+
+## v2.5.0: The hosted offering
+
+The AGPL promise, stated once and for all: the hosted service
+leaves self-hosting first-class forever (ideas 74, 83) -- nothing
+an instance owns is ever held for rent.
+
+1. [OPS-12](stories/OPS-12-saas-billing.md) -- SaaS billing
