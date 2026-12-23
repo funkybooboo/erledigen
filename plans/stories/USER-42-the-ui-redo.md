@@ -27,16 +27,25 @@ split out of the chosen direction and join this version)
       mocks are removed completely -- git history is the archive.
 - [ ] The operator names the winner. Nothing proceeds on a
       direction nobody chose.
+- [ ] The mock round includes bounded week-spread candidates
+      (ADR-037) and a phone-size candidate per direction: the redo
+      is judged from wide monitor to laptop to tablet to pocket
+      (ideas 80, 82), with smaller devices defaulting to shorter
+      spreads.
 
 ### The redo (after the direction is chosen)
 
 - [ ] The full UI is rebuilt in the chosen direction: every surface
-      -- day list, someday panel, modals, calendar, habits,
-      settings -- re-skinned, with the old look gone completely.
+      -- the week spread, someday, the lenses, settings -- re-laid
+      and re-skinned, with the old look gone completely.
 - [ ] The eleven identity rules hold throughout (ADR-010,
-      ADR-014): same nouns, same homes, same one grammar; this is
-      a re-skin and re-lay, not a re-think. No new concepts ride in
-      on the redo -- those are separate stories.
+      ADR-014): same nouns, same homes, same one grammar. The
+      layout goes back to the drawing board -- every zone's
+      placement is open: where the lenses live (the rail is one
+      candidate, not a given), where someday lives (right panel,
+      drawer, sheet), whether a bottom bar exists at all, what a
+      modal becomes on a phone -- but no new concepts ride in on
+      the redo; those are separate stories.
 - [ ] WCAG 2.1 AA stays true (ADR-022): the axe-core audit passes
       with zero violations on every page and modal, both themes.
 - [ ] Behavior does not regress: the Playwright e2e + api suites
@@ -77,3 +86,11 @@ review, [../specs/the-canon-review.md](../specs/the-canon-review.md)).
 The mock round includes a phone-size candidate, and the chosen
 direction passes the phone test (idea 80): the day list, capture,
 and crossing off work one-handed on a pocket screen.
+
+2026-12-23, ADR-037: the week spread is the working surface, and
+with the main surface changing, every zone goes back to the
+drawing board -- where the lenses live, where someday lives,
+whether a bottom bar exists, what a modal becomes on a phone. The
+spread lengths (1/3/5/7) serve screens as much as lives: wide
+monitor to laptop to tablet to pocket, smaller devices defaulting
+shorter.
