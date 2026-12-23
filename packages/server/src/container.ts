@@ -301,6 +301,7 @@ export class Container {
             this.userPreferencesRepository,
             this.routineService,
             this.logger,
+            this.eventBus,
         ));
     }
 
