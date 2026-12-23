@@ -6,6 +6,60 @@ tools/changelog.sh, written by hand at release time (tools/release.sh
 --notes-file), and shipped verbatim as the GitHub Release; the story
 trail lives in plans/history/.
 
+## [v0.17.0](https://github.com/funkybooboo/erledigen/compare/v0.16.0...v0.17.0) - 2026-12-23
+
+Routines: one word for every repeat, and the day stays yours. The habit /
+recurring-task split is gone -- one noun, one grammar, one modal -- and
+automation finally knows its place: it places arrivals, it never rewrites
+your day.
+
+- One word, everywhere (USER-20): the entity is a Routine, the routes are
+  /api/routines, the storage is routines + routine_stats (migration 016),
+  and the export snapshot rides version 3 with both older versions mapping
+  forward. The old vocabulary cannot return: it joined the dead-words guard.
+- A schedule grammar that says what you mean (USER-21): tags compose with
+  the phrase in either order; "starting <date>" and "until <date>" bound the
+  schedule; "at 9am and 5pm" makes times (one instance per time), "at 4 to
+  5pm" makes a range; biweekly, quarterly, and "the first friday of the
+  month" all parse. Trailing-only, ordered anchored regexes, bounded input.
+- Words and controls that agree (USER-22): typing seeds every control;
+  touching a control rewrites the text as the canonical phrase -- proven
+  by the round-trip property parse(canonical(s)) === s. The live hint
+  always names the understood schedule.
+- The Routines modal, rebuilt (USER-23): orderable cards (drag or announced
+  move buttons), pause and resume (generation stops; instances stay real
+  tasks), trimmed stats, and delete that keeps completed history as plain
+  tasks while removing the rest.
+- Edits reshape the future, never the past (USER-24): a changed schedule
+  OFFERS the reshape -- uncompleted instances regenerate on the new plan,
+  completed history is never touched (rule 9).
+- Routine rows read as routine rows (USER-25): the row's repeat icon opens
+  the routine's detail (no modal hunting), and the detail reaches back to
+  every instance on days. No left-edge color anywhere: the icon is the
+  marker.
+- Arrivals placed once, order sovereign (USER-26): timed arrivals slot by
+  time, untimed sink, routine instances land in card order -- and the
+  priority sort mode RETIRED (a v0.6.0-style reversal): p1/p2/p3 stay as
+  tags, no continuous sort rewrites your day.
+- Sections are heading tasks (USER-27): "# Morning" renders as a section
+  header with its own inline add beneath it -- a paper-calendar day, one
+  manual sequence. The add lands directly under its heading.
+
+**Breaking (pre-1.0, the cheap window)**: the API renames wholesale
+(/api/recurring-tasks -> /api/routines, recurringTaskId -> routineId, the
+WS event becomes routine:generated); snapshots written before v0.17.0
+still restore (version 1 and 2 map forward); the priority sort mode's
+stored preference reads as 'manual'.
+
+**Internal, worth naming**: every inbound edge validates (ADR-030's
+discipline held throughout -- junk ordinals read as null, unknown anchors
+sink instead of fail, retired words sanitize to the only mode);
+renumbered rows broadcast task:updated so every open view -- the origin's
+included -- matches the server; the browser bundle rides the release's
+honest price (848 KiB ceiling, each raise recorded with its reason in the
+build script's ledger); migration 017 retired startTime INTO the times
+list, and 018 added card order and the pause.
+
 ## [Unreleased]
 
 ### Changed
