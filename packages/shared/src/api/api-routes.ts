@@ -51,6 +51,7 @@ export const API_ROUTES = {
     ROUTINE_GENERATE: (id: string) => `/api/routines/${id}/generate`,
     ROUTINES_GENERATE_ALL: '/api/routines/generate-all',
     ROUTINE_STATS: (id: string) => `/api/routines/${id}/stats`,
+    ROUTINE_RESHAPE: (id: string) => `/api/routines/${id}/reshape`,
 
     // Tags
     TAGS: '/api/tags',
@@ -77,6 +78,7 @@ export const API_ROUTES = {
     ROUTINE_ROUTE_PATTERN: '/api/routines/:id',
     ROUTINES_ADOPT_PATTERN: '/api/routines/adopt',
     ROUTINE_GENERATE_PATTERN: '/api/routines/:id/generate',
+    ROUTINE_RESHAPE_PATTERN: '/api/routines/:id/reshape',
     ROUTINE_GENERATE_ALL_PATTERN: '/api/routines/generate-all',
     ROUTINE_STATS_PATTERN: '/api/routines/:id/stats',
     SOMEDAY_TAB_ROUTE_PATTERN: '/api/someday-tabs/:id',

@@ -125,6 +125,19 @@ export const GenerateInstancesSchema = registry.register(
         .openapi('GenerateInstancesInput'),
 );
 
+/** POST /api/routines/:id/reshape: delete the uncompleted future and
+ *  regenerate on the saved schedule (USER-24). */
+export const ReshapeFutureSchema = registry.register(
+    'ReshapeFutureInput',
+    z
+        .object({
+            startDate: IsoDate.openapi({
+                description: 'Reshape from this date on (ISO 8601, YYYY-MM-DD)',
+            }),
+        })
+        .openapi('ReshapeFutureInput'),
+);
+
 const RoutineStatsSchema = registry.register(
     'RoutineStats',
     z

@@ -1,4 +1,4 @@
-import type { HttpClient, Task } from '@erledigen/shared';
+import type { HttpClient, ReshapeFutureResult, Task } from '@erledigen/shared';
 import {
     type AdoptTaskAsRoutineInput,
     type AdoptTaskAsRoutineResult,
@@ -46,6 +46,17 @@ export class RoutineService {
         const response = await this.http.post<ApiResponse<Task[]>>(
             API_ROUTES.ROUTINE_GENERATE(id),
             { startDate, endDate },
+        );
+        return response.data;
+    }
+
+    /** Reshape the future (USER-24): the server deletes the template's
+     *  uncompleted instances from the date on and regenerates them on
+     *  the saved schedule. Completed history is never touched. */
+    async reshape(id: string, startDate: string): Promise<ReshapeFutureResult> {
+        const response = await this.http.post<ApiResponse<ReshapeFutureResult>>(
+            API_ROUTES.ROUTINE_RESHAPE(id),
+            { startDate },
         );
         return response.data;
     }

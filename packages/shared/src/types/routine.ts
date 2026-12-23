@@ -129,6 +129,15 @@ export type AdoptTaskAsRoutineInput = {
     monthWeekOrdinal?: MonthWeekOrdinal | null;
 };
 
+/** The reshape result (USER-24): what left, what regenerated. */
+export interface ReshapeFutureResult {
+    /** The uncompleted future instances deleted (completed history is
+     *  never in this list -- system rule 9). */
+    removed: Task[];
+    /** The instances regenerated on the new schedule. */
+    created: Task[];
+}
+
 /** Result of adopting a task as routine: the new template, the adopted
  *  task stamped as the template's first instance, and the additionally
  *  generated instances (the adopted date itself is never re-generated). */

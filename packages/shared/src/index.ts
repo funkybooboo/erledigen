@@ -174,6 +174,7 @@ export type {
     AdoptTaskAsRoutineResult,
     CreateRoutineInput,
     MonthWeekOrdinal,
+    ReshapeFutureResult,
     Routine,
     RoutineFrequency,
     RoutineStats,

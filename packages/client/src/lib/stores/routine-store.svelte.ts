@@ -2,6 +2,7 @@ import type {
     AdoptTaskAsRoutineInput,
     AdoptTaskAsRoutineResult,
     CreateRoutineInput,
+    ReshapeFutureResult,
     Routine,
     RoutineStatsWithHistory,
     Task,
@@ -107,6 +108,21 @@ class RoutineStore extends EntityStore<Routine, CreateRoutineInput, UpdateRoutin
             this.logFailure('generate', error);
         }
         return { routine, tasks };
+    }
+
+    /**
+     * Reshape the future (USER-24): the server deletes the template's
+     * uncompleted instances from the date on and regenerates on the
+     * saved schedule. The caller ingests the created and discards the
+     * removed locally (the broadcast skips this client).
+     */
+    async reshape(id: string, fromDate: string): Promise<ReshapeFutureResult | null> {
+        try {
+            return await container.routineService.reshape(id, fromDate);
+        } catch (error) {
+            this.logFailure('reshape', error);
+            return null;
+        }
     }
 
     /**

@@ -222,6 +222,82 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(card.locator('.routine-name')).not.toContainText('every Wed');
 });
 
+test.describe('edits reshape the future (USER-24)', () => {
+    test('a schedule edit offers the reshape; history stays untouched', async ({
+        page,
+        request,
+    }) => {
+        const text = uniq('RoutineE2E Reshape');
+        const start = todayISO();
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: start },
+        });
+        const routine = (await create.json()).data as { id: string };
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: start, endDate: start },
+        });
+        const seeded = (((await gen.json()).data ?? [])[0] ?? null) as { id: string } | null;
+        expect(seeded).not.toBeNull();
+        await request.put(`${SERVER_URL}/api/tasks/${seeded?.id}`, { data: { completed: true } });
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+
+        // Edit the schedule (daily -> weekly): the offer appears.
+        await card.getByRole('button', { name: 'Edit routine' }).click();
+        await dialog.getByLabel('Repeats').selectOption('weekly');
+        await dialog.getByRole('button', { name: 'Save' }).click();
+
+        const confirm = page.getByRole('dialog', { name: 'Confirm' });
+        await expect(confirm).toBeVisible();
+        await confirm.getByRole('button', { name: 'Reshape', exact: true }).click();
+
+        // The reshaped future: the completed instance stayed as history.
+        const survivor = await request.get(`${SERVER_URL}/api/tasks/${seeded?.id}`);
+        expect(survivor.status()).toBe(200);
+        const survivorBody = (await survivor.json()).data as { completed: boolean };
+        expect(survivorBody.completed).toBe(true);
+    });
+
+    test('declining keeps the hand-written future exactly as it is', async ({ page, request }) => {
+        const text = uniq('RoutineE2E Decline');
+        const start = todayISO();
+        const create = await request.post(`${SERVER_URL}/api/routines`, {
+            data: { text, frequency: 'daily', startDate: start },
+        });
+        const routine = (await create.json()).data as { id: string };
+        const gen = await request.post(`${SERVER_URL}/api/routines/${routine.id}/generate`, {
+            data: { startDate: start, endDate: start },
+        });
+        const seeded = (((await gen.json()).data ?? [])[0] ?? null) as { id: string } | null;
+        expect(seeded).not.toBeNull();
+
+        await hydrated(page);
+        await page.getByLabel('Routines', { exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Routines', exact: true });
+        const card = dialog.locator('.routine-card', { hasText: text });
+
+        await card.getByRole('button', { name: 'Edit routine' }).click();
+        await dialog.getByLabel('Repeats').selectOption('weekly');
+        await dialog.getByRole('button', { name: 'Save' }).click();
+
+        const confirm = page.getByRole('dialog', { name: 'Confirm' });
+        await expect(confirm).toBeVisible();
+        await confirm.getByRole('button', { name: 'Cancel' }).click();
+
+        // Declined: the existing instance stays, nothing regenerated
+        // alongside it.
+        const after = await request.get(`${SERVER_URL}/api/tasks/${seeded?.id}`);
+        expect(after.status()).toBe(200);
+        const tasks = ((await (await request.get(`${SERVER_URL}/api/tasks`)).json()).data ??
+            []) as Array<{ text: string; routineId: string | null }>;
+        const mine = tasks.filter(t => t.text === text);
+        expect(mine).toHaveLength(1);
+    });
+});
+
 test.describe('the modal rebuild (USER-23)', () => {
     test('cards reorder from the keyboard buttons and the order persists', async ({
         page,

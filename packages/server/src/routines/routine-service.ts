@@ -4,6 +4,7 @@ import type {
     Clock,
     CreateRoutineInput,
     CreateTaskInput,
+    ReshapeFutureResult,
     Routine,
     RoutineStats,
     RoutineStatsWithHistory,
@@ -223,6 +224,38 @@ export class RoutineService {
         );
 
         return { routine: rt, task: stamped, tasks };
+    }
+
+    /**
+     * Reshape the future (USER-24): delete this template's UNCOMPLETED
+     * instances from `fromDate` on and regenerate them on the (just
+     * saved) schedule. Completed history is never touched (system rule
+     * 9); past uncompleted instances stay -- they are what the user
+     * left behind, not what the template now intends.
+     *
+     * Generation stays idempotent: the deleted date+time pairs no
+     * longer exist in the instance set, so the regenerate recreates
+     * exactly the new schedule's instances, never doubles.
+     */
+    async reshapeFutureInstances(id: string, fromDate: string): Promise<ReshapeFutureResult> {
+        const rt = await this.routineRepo.findById(id);
+        if (!rt) throw new NotFoundError(`Routine with ID ${id} not found`);
+
+        const instances = await this.taskRepo.findByRoutineId(id);
+        const removed: Task[] = [];
+        for (const instance of instances) {
+            if (!instance.completed && (instance.date ?? '') >= fromDate) {
+                await this.taskRepo.delete(instance.id);
+                removed.push(instance);
+            }
+        }
+
+        const created = await this.generateInstances(
+            id,
+            fromDate,
+            addDays(fromDate, GENERATE_HORIZON_DAYS),
+        );
+        return { removed, created };
     }
 
     /**

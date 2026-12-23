@@ -166,6 +166,15 @@ class TaskStore {
         }
     }
 
+    /** Drop tasks from the local view WITHOUT a server call -- the
+     *  server state was already changed by the caller (the reshape
+     *  path, USER-24; the WS broadcast skips the origin client). */
+    discardMany(ids: string[]): void {
+        if (ids.length === 0) return;
+        const gone = new Set(ids);
+        this.tasks = this.tasks.filter(t => !gone.has(t.id));
+    }
+
     async restore(task: Task): Promise<void> {
         this.tasks = [...this.tasks, task];
         try {
