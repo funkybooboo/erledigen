@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { ActiveFilters, Task } from '@erledigen/shared';
-import { applyFilters, sortTasksForView } from './filters';
+import { applyFilters } from './filters';
 
 const baseTask: Task = {
     id: '1',
@@ -139,56 +139,5 @@ describe('applyFilters -- date range', () => {
         };
         const result = applyFilters([today, someday], filters);
         expect(result.map(t => t.id)).toEqual(['a', 'd']);
-    });
-});
-
-describe('sortTasksForView', () => {
-    const plain = { ...baseTask, id: 'plain', tags: ['work'] };
-    const p1 = { ...baseTask, id: 'p1', tags: ['p1'] };
-    const p2 = { ...baseTask, id: 'p2', tags: ['p2'] };
-    const p3 = { ...baseTask, id: 'p3', tags: ['p3'] };
-
-    test('manual mode returns the input order untouched', () => {
-        const tasks = [p3, plain, p1];
-        expect(sortTasksForView(tasks, 'manual')).toEqual(tasks);
-        // And the array itself is not mutated.
-        expect(tasks[0]?.id).toBe('p3');
-    });
-
-    test('priority mode orders p1 -> p2 -> p3 -> untagged', () => {
-        const tasks = [plain, p3, p1, p2];
-        expect(sortTasksForView(tasks, 'priority').map(t => t.id)).toEqual([
-            'p1',
-            'p2',
-            'p3',
-            'plain',
-        ]);
-    });
-
-    test('priority mode is stable within the same rank', () => {
-        const first = { ...baseTask, id: 'first', tags: [] };
-        const second = { ...baseTask, id: 'second', tags: [] };
-        expect(sortTasksForView([second, first, p1], 'priority').map(t => t.id)).toEqual([
-            'p1',
-            'second',
-            'first',
-        ]);
-    });
-});
-
-describe('sortTasksForView -- sub-task blocks', () => {
-    const p1Parent = { ...baseTask, id: 'p1parent', tags: ['p1'] };
-    const child = { ...baseTask, id: 'child', parentId: 'p1parent', tags: ['p3'] };
-    const plainParent = { ...baseTask, id: 'plainParent', tags: ['work'] };
-    const child2 = { ...baseTask, id: 'child2', parentId: 'plainParent', tags: [] };
-
-    test('children stay attached to their parent under priority sort', () => {
-        const tasks = [plainParent, child2, p1Parent, child];
-        expect(sortTasksForView(tasks, 'priority').map(t => t.id)).toEqual([
-            'p1parent',
-            'child',
-            'plainParent',
-            'child2',
-        ]);
     });
 });

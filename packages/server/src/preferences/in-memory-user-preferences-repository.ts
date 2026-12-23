@@ -1,5 +1,5 @@
 import type { Clock, UpdateUserPreferencesInput, UserPreferences } from '@erledigen/shared';
-import { normalizeActiveFilters } from '@erledigen/shared';
+import { normalizeActiveFilters, sanitizeUserPreferences } from '@erledigen/shared';
 import { defaultPreferences } from '../platform/db/preferences-defaults';
 import type { UserPreferencesRepository } from './user-preferences-repository';
 
@@ -11,13 +11,19 @@ export class InMemoryUserPreferencesRepository implements UserPreferencesReposit
     }
 
     async get(): Promise<UserPreferences> {
-        return {
-            ...this.preferences,
-            activeFilters: { ...this.preferences.activeFilters },
-            tagKinds: [...this.preferences.tagKinds],
-            tagKindMap: { ...this.preferences.tagKindMap },
-            tagColors: { ...this.preferences.tagColors },
-        };
+        // The read edge sanitizes (ADR-030 parity with the sqlite repo):
+        // junk written through the in-memory door reads back as the
+        // shipped defaults, never a typed lie.
+        return sanitizeUserPreferences(
+            {
+                ...this.preferences,
+                activeFilters: { ...this.preferences.activeFilters },
+                tagKinds: [...this.preferences.tagKinds],
+                tagKindMap: { ...this.preferences.tagKindMap },
+                tagColors: { ...this.preferences.tagColors },
+            },
+            this.preferences.updatedAt,
+        );
     }
 
     async update(input: UpdateUserPreferencesInput): Promise<UserPreferences> {

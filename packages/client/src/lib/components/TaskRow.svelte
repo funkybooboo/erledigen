@@ -39,16 +39,6 @@
     let titleHtml = $derived(renderInlineMarkdown(task.text));
     let hasNotes = $derived(task.notes !== null && task.notes.trim() !== '');
 
-    /** Subtle left-border accent per priority, only while the priority
-     *  sort mode is active (Filter modal) -- the roadmap's visual cue. */
-    let priorityAccent = $derived.by(() => {
-        if (preferencesStore.activeFilters.sortMode !== 'priority') return null;
-        if (task.tags.includes('p1')) return 'prio-1';
-        if (task.tags.includes('p2')) return 'prio-2';
-        if (task.tags.includes('p3')) return 'prio-3';
-        return null;
-    });
-
     // The r/m/t keyboard actions open row-level sub-editors through the
     // same store-driven pattern as the text edit (editingTaskId).
     let rowEditor = $derived(
@@ -168,9 +158,6 @@
     class:task-new={isNew}
     class:focused={isFocused}
     class:is-routine={Boolean(task.routineId)}
-    class:prio-1={priorityAccent === 'prio-1'}
-    class:prio-2={priorityAccent === 'prio-2'}
-    class:prio-3={priorityAccent === 'prio-3'}
     class:dragging={dragStore.isDragging(task.id)}
     id="task-{task.id}"
     draggable={isDraggable}
@@ -358,20 +345,6 @@
        (shape + accent, a real button) is the only marker. */
     .task-row.is-routine .routine-icon {
         color: var(--color-accent);
-    }
-
-    /* Priority accents (Filter modal's Priority sort mode): the same
-       hairline treatment as the routine bar, keyed by urgency. */
-    .task-row.prio-1 {
-        box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-danger) 65%, transparent);
-    }
-
-    .task-row.prio-2 {
-        box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-warning) 65%, transparent);
-    }
-
-    .task-row.prio-3 {
-        box-shadow: inset 2px 0 0 color-mix(in oklab, var(--color-accent) 65%, transparent);
     }
 
     .task-row.completed .task-text {

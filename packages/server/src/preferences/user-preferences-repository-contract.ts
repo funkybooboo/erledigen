@@ -49,14 +49,18 @@ export function runUserPreferencesRepositoryContractTests(
                 activeFilters: {
                     tags: ['work', 'p1'],
                     showCompleted: true,
-                    sortMode: 'priority',
+                    // The retired mode (USER-26) written as wire junk:
+                    // the sanitize path maps the unknown to the only
+                    // mode. The cast is the point -- the wire carries
+                    // words the union no longer knows.
+                    sortMode: 'priority' as unknown as 'manual',
                     dateFrom: null,
                     dateTo: null,
                 },
             });
             const prefs = await repo.get();
             expect(prefs.activeFilters.tags).toEqual(['work', 'p1']);
-            expect(prefs.activeFilters.sortMode).toBe('priority');
+            expect(prefs.activeFilters.sortMode).toBe('manual');
         });
 
         test('updates tagKinds and tagKindMap', async () => {
@@ -262,13 +266,13 @@ export function runUserPreferencesRepositoryContractTests(
                 activeFilters: {
                     tags: [],
                     showCompleted: true,
-                    sortMode: 'priority',
+                    sortMode: 'manual',
                     dateFrom: '2026-10-01',
                     dateTo: '2026-10-31',
                 },
             });
             const prefs = await repo.get();
-            expect(prefs.activeFilters.sortMode).toBe('priority');
+            expect(prefs.activeFilters.sortMode).toBe('manual');
             expect(prefs.activeFilters.dateFrom).toBe('2026-10-01');
             expect(prefs.activeFilters.dateTo).toBe('2026-10-31');
         });

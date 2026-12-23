@@ -25,13 +25,57 @@ export class TaskService {
      *  toggle is the default for new tasks, rolloverEnabled stays a
      *  per-task override (set explicitly in the task detail modal). */
     async createTask(input: CreateTaskInput): Promise<Task> {
-        const effective: CreateTaskInput =
+        let effective: CreateTaskInput =
             input.rolloverEnabled === undefined
                 ? {
                       ...input,
                       rolloverEnabled: (await this.preferencesRepository.get()).rolloverEnabled,
                   }
                 : input;
+
+        // Arrival placement, once (USER-26, ADR-013): a dated, timed
+        // task slots in BY TIME among its day's timed positioned rows.
+        // Everything else sinks (position stays null = the bottom).
+        // Existing rows never move: the renumber preserves their
+        // displayed order exactly -- only the dense indices are
+        // rewritten around the slot.
+        if (effective.date != null && effective.startTime != null && effective.parentId == null) {
+            const dayTasks = await this.taskRepo.find({ date: effective.date });
+            const placed = dayTasks
+                .filter(t => t.parentId === null && t.position !== null)
+                .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+
+            // The slot: before the first positioned TIMED row whose
+            // time is later; untimed and unplaced rows never anchor it.
+            let slot = placed.length;
+            for (let i = 0; i < placed.length; i++) {
+                const row = placed[i];
+                if (
+                    row !== undefined &&
+                    row.startTime !== null &&
+                    (row.startTime ?? '') > effective.startTime
+                ) {
+                    slot = i;
+                    break;
+                }
+            }
+
+            if (slot < placed.length) {
+                // Renumber the day around the slot, preserving the
+                // displayed order of every existing row (automation
+                // places ARRIVALS; handwriting stays put).
+                for (let i = 0; i < placed.length; i++) {
+                    const row = placed[i];
+                    if (row === undefined) continue;
+                    const target = i < slot ? i : i + 1;
+                    if (row.position !== target) {
+                        await this.taskRepo.update(row.id, { position: target });
+                    }
+                }
+                effective = { ...effective, position: slot };
+            }
+        }
+
         return this.taskRepo.create(effective);
     }
 

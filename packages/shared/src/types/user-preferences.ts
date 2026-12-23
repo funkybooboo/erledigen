@@ -56,7 +56,11 @@ export interface ActiveFilters {
     showCompleted: boolean;
     /** How tasks order within a day section: 'manual' = the default
      *  position/creation order; 'priority' = p1 -> p2 -> p3 -> untagged. */
-    sortMode: 'manual' | 'priority';
+    /** The priority sort mode retired in v0.17.0 (ADR-013: a
+     *  continuous sort rewrites handwriting); the field stays for
+     *  snapshot stability, 'manual' is the only mode, and a
+     *  pre-retirement 'priority' reads as 'manual' on restore. */
+    sortMode: 'manual';
     /** Inclusive date-range filter bounds (YYYY-MM-DD). null = open end.
      *  Tasks without a date (Someday) are never hidden by the range. */
     dateFrom: string | null;
@@ -72,7 +76,7 @@ export function normalizeActiveFilters(raw: unknown): ActiveFilters {
     return {
         tags: isStringArray(rec?.['tags']) ? rec['tags'] : [],
         showCompleted: typeof rec?.['showCompleted'] === 'boolean' ? rec['showCompleted'] : true,
-        sortMode: rec?.['sortMode'] === 'priority' ? 'priority' : 'manual',
+        sortMode: 'manual',
         dateFrom: typeof rec?.['dateFrom'] === 'string' ? rec['dateFrom'] : null,
         dateTo: typeof rec?.['dateTo'] === 'string' ? rec['dateTo'] : null,
     };

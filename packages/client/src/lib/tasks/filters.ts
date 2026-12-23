@@ -1,12 +1,4 @@
-import { type ActiveFilters, PRIORITY_TAGS, type Task } from '@erledigen/shared';
-
-/** Sort rank of a task: 0 for #p1 .. 2 for #p3, 3 for untagged. */
-function priorityRank(task: Task): number {
-    for (const [index, tag] of PRIORITY_TAGS.entries()) {
-        if (task.tags.includes(tag)) return index;
-    }
-    return PRIORITY_TAGS.length;
-}
+import type { ActiveFilters, Task } from '@erledigen/shared';
 
 /**
  * Apply the active filters to a task list. Completed tasks are NEVER hidden -- they
@@ -33,33 +25,4 @@ export function applyFilters(tasks: Task[], filters: ActiveFilters): Task[] {
         });
     }
     return out;
-}
-
-/**
- * Order tasks for display within one day section. 'manual' keeps the
- * default position/creation order; 'priority' sorts #p1 -> #p2 -> #p3 ->
- * untagged. Sub-tasks stay attached: a parent and its children move as
- * one block ranked by the parent's priority (groupTasksByDate always
- * places a parent before its children, so blocks form in one pass).
- * Array#sort is stable, so equal ranks keep their existing order.
- */
-export function sortTasksForView(tasks: Task[], sortMode: ActiveFilters['sortMode']): Task[] {
-    if (sortMode !== 'priority') return tasks;
-    const blocks: Task[][] = [];
-    for (const task of tasks) {
-        const parentBlock =
-            task.parentId === null
-                ? undefined
-                : blocks.find(b => b[0]?.id === task.parentId && b[0]?.parentId === null);
-        if (parentBlock) parentBlock.push(task);
-        else blocks.push([task]);
-    }
-    return blocks
-        .sort((a, b) => {
-            const headA = a[0];
-            const headB = b[0];
-            if (!headA || !headB) return 0;
-            return priorityRank(headA) - priorityRank(headB);
-        })
-        .flat();
 }

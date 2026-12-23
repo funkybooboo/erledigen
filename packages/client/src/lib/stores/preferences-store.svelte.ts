@@ -100,11 +100,6 @@ class PreferencesStore {
         void this.save({ activeFilters: { ...this.activeFilters, tags } });
     }
 
-    /** Switch the within-day ordering (Filter modal's Sort section). */
-    setSortMode(sortMode: ActiveFilters['sortMode']) {
-        void this.save({ activeFilters: { ...this.activeFilters, sortMode } });
-    }
-
     /** Set the date-range bounds (null clears an end). */
     setDateRange(dateFrom: string | null, dateTo: string | null) {
         void this.save({ activeFilters: { ...this.activeFilters, dateFrom, dateTo } });
