@@ -32,10 +32,6 @@
         preferencesStore.setTags(activeTags.filter(t => t !== tag));
     }
 
-    function setSortMode(mode: ActiveFilters['sortMode']) {
-        preferencesStore.setSortMode(mode);
-    }
-
     function handleDateChange(which: 'dateFrom' | 'dateTo', event: Event) {
         const value = (event.currentTarget as HTMLInputElement).value || null;
         preferencesStore.setDateRange(
@@ -122,32 +118,6 @@
                     {/each}
                 </div>
             {/if}
-        </fieldset>
-
-        <fieldset class="section" aria-labelledby="filter-sort-heading">
-            <legend class="modal-section-heading" id="filter-sort-heading">{i18nStore.t('filter.sort')}</legend>
-            <div class="sort-options" role="radiogroup" aria-labelledby="filter-sort-heading">
-                <label class="sort-option">
-                    <input
-                        type="radio"
-                        name="sort-mode"
-                        value="manual"
-                        checked={preferencesStore.activeFilters.sortMode !== 'priority'}
-                        onchange={() => setSortMode('manual')}
-                    />
-                    {i18nStore.t('filter.defaultOrder')}
-                </label>
-                <label class="sort-option">
-                    <input
-                        type="radio"
-                        name="sort-mode"
-                        value="priority"
-                        checked={preferencesStore.activeFilters.sortMode === 'priority'}
-                        onchange={() => setSortMode('priority')}
-                    />
-                    {i18nStore.t('filter.priorityFirst')}
-                </label>
-            </div>
         </fieldset>
 
         <fieldset class="section" aria-labelledby="filter-range-heading">
@@ -320,21 +290,6 @@
         flex-wrap: wrap;
         gap: 6px;
         margin-top: 8px;
-    }
-
-    .sort-options {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .sort-option {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        color: var(--color-text);
-        cursor: pointer;
     }
 
     .range-row {

@@ -227,6 +227,56 @@ test('the blend: typed words and controls never disagree (USER-22)', async ({ pa
     await expect(card.locator('.routine-name')).not.toContainText('every Wed');
 });
 
+test.describe('arrivals placed once, order sovereign (USER-26)', () => {
+    test('a timed arrival slots by time among the day timed rows', async ({ page, request }) => {
+        const date = todayISO();
+        const morning = uniq('ArriveMorning');
+        const evening = uniq('ArriveEvening');
+        const noon = uniq('ArriveNoon');
+        for (const [text, time] of [
+            [evening, '17:00'],
+            [morning, '09:00'],
+        ] as const) {
+            const res = await request.post(`${SERVER_URL}/api/tasks`, {
+                data: { text, date, startTime: time },
+            });
+            expect(res.status()).toBe(201);
+        }
+
+        // A timed arrival through the create door (the plain-task
+        // inline path keeps time words in its text; the API and the
+        // detail form are the timed doors).
+        const res = await request.post(`${SERVER_URL}/api/tasks`, {
+            data: { text: noon, date, startTime: '12:00' },
+        });
+        expect(res.status()).toBe(201);
+
+        await hydrated(page);
+
+        const names = page.locator('.day-section.today .task-row .task-text').allTextContents();
+        const flat = (await names).map(t => t.trim());
+        const morningIndex = flat.findIndex(t => t.includes(morning));
+        const noonIndex = flat.findIndex(t => t.includes(noon));
+        const eveningIndex = flat.findIndex(t => t.includes(evening));
+        expect(morningIndex).toBeGreaterThanOrEqual(0);
+        expect(noonIndex).toBeGreaterThanOrEqual(0);
+        expect(eveningIndex).toBeGreaterThanOrEqual(0);
+        expect(morningIndex).toBeLessThan(noonIndex);
+        expect(noonIndex).toBeLessThan(eveningIndex);
+    });
+
+    test('the priority sort mode is retired from the Filter modal', async ({ page }) => {
+        await hydrated(page);
+        await page.getByRole('button', { name: 'Filter', exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Filter', exact: true });
+        await expect(dialog).toBeVisible();
+
+        // The sort section is gone: no radiogroup, no priority option.
+        await expect(dialog.getByRole('radio', { name: /priority/i })).toHaveCount(0);
+        await expect(dialog.getByText('Priority first')).toHaveCount(0);
+    });
+});
+
 test.describe('routine rows read as routine rows (USER-25)', () => {
     test('the row icon opens the Routines modal at that routine detail', async ({
         page,

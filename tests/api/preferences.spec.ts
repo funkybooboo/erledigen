@@ -17,7 +17,7 @@ test.describe('user preferences -- GET /api/preferences', () => {
         expect(['midnight', '9am', 'manual']).toContain(prefs.rolloverTriggerTime);
         expect(prefs.activeFilters).toHaveProperty('tags');
         expect(prefs.activeFilters).toHaveProperty('showCompleted');
-        expect(['manual', 'priority']).toContain(prefs.activeFilters.sortMode);
+        expect(prefs.activeFilters.sortMode).toBe('manual');
         expect(['object', 'null']).toContain(typeof prefs.activeFilters.dateFrom);
         expect(['object', 'null']).toContain(typeof prefs.activeFilters.dateTo);
         expect(Array.isArray(prefs.tagKinds)).toBe(true);
@@ -48,7 +48,7 @@ test.describe('user preferences -- PATCH /api/preferences', () => {
             activeFilters: {
                 tags: ['#test'],
                 showCompleted: false,
-                sortMode: 'priority',
+                sortMode: 'manual',
                 dateFrom: '2026-10-01',
                 dateTo: '2026-10-15',
             },
@@ -56,7 +56,7 @@ test.describe('user preferences -- PATCH /api/preferences', () => {
         expect(res.status).toBe(200);
         expect(res.body.data.activeFilters.tags).toEqual(['#test']);
         expect(res.body.data.activeFilters.showCompleted).toBe(false);
-        expect(res.body.data.activeFilters.sortMode).toBe('priority');
+        expect(res.body.data.activeFilters.sortMode).toBe('manual');
         expect(res.body.data.activeFilters.dateFrom).toBe('2026-10-01');
         expect(res.body.data.activeFilters.dateTo).toBe('2026-10-15');
 

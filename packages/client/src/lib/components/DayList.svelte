@@ -2,7 +2,7 @@
     import { onMount, onDestroy, tick, untrack } from 'svelte';
     import { taskStore, preferencesStore, dateViewStore, routineStore, uiStore, type TaskSection } from '#lib/stores/index.ts';
     import { addDays, dateRangeKeys, groupTasksByDate, SOMEDAY_KEY } from '@erledigen/shared';
-    import { applyFilters, sortTasksForView } from '#lib/tasks/filters.ts';
+    import { applyFilters } from '#lib/tasks/filters.ts';
     import { prefersReducedMotion } from '#lib/ui/motion.ts';
     import { container } from '#lib/app/container.ts';
     import { i18nStore } from '#lib/i18n/i18n-store.svelte.ts';
@@ -34,17 +34,7 @@
     const todayStr = $derived(preferencesStore.today);
 
     let filteredTasks = $derived(applyFilters(taskStore.tasks, preferencesStore.activeFilters));
-    let tasksByDate = $derived.by(() => {
-        const grouped = groupTasksByDate(filteredTasks);
-        // The priority sort applies within each day (block-aware: sub-tasks
-        // stay under their parent); the default order keeps position order.
-        if (preferencesStore.activeFilters.sortMode === 'priority') {
-            for (const [key, dayTasks] of grouped) {
-                grouped.set(key, sortTasksForView(dayTasks, 'priority'));
-            }
-        }
-        return grouped;
-    });
+    let tasksByDate = $derived(groupTasksByDate(filteredTasks));
     let dateKeys = $derived([...tasksByDate.keys()].filter(k => k !== SOMEDAY_KEY).sort());
 
     // The initial window anchors to mount-time today ON PURPOSE: a

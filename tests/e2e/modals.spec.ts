@@ -736,55 +736,6 @@ test.describe('Filter modal', () => {
         ).catch(() => {});
     });
 
-    test('priority sort reorders tasks within a day and adds accents', async ({ page }) => {
-        const p1Text = uniq('FilterP1');
-        const p2Text = uniq('FilterP2');
-        const plainText = uniq('FilterPlain');
-        // Creation order is plain, p2, p1 -- priority sort must flip it.
-        await createTask(page.request, { text: plainText, date: todayISO() }, SERVER_URL);
-        await createTask(
-            page.request,
-            { text: p2Text, date: todayISO(), tags: ['p2'] },
-            SERVER_URL,
-        );
-        await createTask(
-            page.request,
-            { text: p1Text, date: todayISO(), tags: ['p1'] },
-            SERVER_URL,
-        );
-        await hydrated(page);
-        const todaySection = page.locator(`section#day-${todayISO()}`);
-        await expect(todaySection.getByText(p1Text)).toBeVisible();
-
-        await page.getByRole('button', { name: 'Filter', exact: true }).click();
-        const modalEl = modal(page, 'Filter');
-        await expect(modalEl).toBeVisible();
-        await modalEl.locator('input[value="priority"]').check();
-
-        // Within today's section the p1 task now precedes p2, which
-        // precedes the untagged one (relative order -- immune to foreign
-        // tasks from other specs). The sorted re-render lands async, so
-        // poll instead of sampling once.
-        await expect
-            .poll(async () => {
-                // allTextContents keeps the template's whitespace around the
-                // task text -- trim before comparing.
-                const order = (await todaySection.locator('.task-text').allTextContents()).map(t =>
-                    t.trim(),
-                );
-                return (
-                    order.indexOf(p1Text) < order.indexOf(p2Text) &&
-                    order.indexOf(p2Text) < order.indexOf(plainText)
-                );
-            })
-            .toBe(true);
-
-        // The priority rows carry their accent while the sort is active.
-        await expect(page.locator('.task-row.prio-1', { hasText: p1Text })).toBeVisible();
-        await expect(page.locator('.task-row.prio-2', { hasText: p2Text })).toBeVisible();
-        await expect(page.locator('.task-row.prio-3')).toHaveCount(0);
-    });
-
     test('date range narrows the day list and Clear restores it', async ({ page }) => {
         const inRange = uniq('RangeIn');
         const outOfRange = uniq('RangeOut');

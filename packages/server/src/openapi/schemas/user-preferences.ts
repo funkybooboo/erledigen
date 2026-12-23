@@ -22,7 +22,7 @@ const TagColorSchema = z.enum(['coral', 'amber', 'lime', 'sage', 'sky', 'violet'
 const ActiveFiltersSchema = z.object({
     tags: z.array(z.string()),
     showCompleted: z.boolean(),
-    sortMode: z.enum(['manual', 'priority']),
+    sortMode: z.literal('manual'),
     dateFrom: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
