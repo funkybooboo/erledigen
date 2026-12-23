@@ -5,7 +5,7 @@ dates pulled into erledigen as tasks, so that coursework lives with
 everything else.
 
 **Status**: planned
-**Version**: v2.6.0
+**Version**: v2.4.0
 
 ## Acceptance criteria
 - [ ] CanvasCalendarAdapter (ImportAdapter interface): one-way pull
